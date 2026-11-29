@@ -41,9 +41,11 @@ interface QueryOptions {
   readonly serializationKey?: string | undefined
 }
 
+type GroupPayload<Rpcs extends Rpc.Any> = Rpc.PayloadConstructor<Rpc.ExtractTag<Rpcs, Rpcs['_tag']>>
+
 interface QueryKey<Rpcs extends Rpc.Any> {
   tag: Rpc.Tag<Rpcs>
-  payload: Rpc.PayloadConstructor<Rpcs>
+  payload: GroupPayload<Rpcs>
   headers: Headers.Headers | undefined
   reactivityKeys: ReactivityKey | undefined
   timeToLive: Duration.Duration | undefined
@@ -156,7 +158,7 @@ const serializationKeyFromQueryOptions = (
 
 const makeQueryKey = <Rpcs extends Rpc.Any>(
   tag: Rpc.Tag<Rpcs>,
-  payload: Rpc.PayloadConstructor<Rpcs>,
+  payload: GroupPayload<Rpcs>,
   options: QueryOptions | undefined,
 ): QueryKey<Rpcs> => ({
   tag,
@@ -335,9 +337,6 @@ export const Service = <Self>() =>
 
   const getRpc = (tag: Rpc.Tag<Rpcs>): Rpc.AnyWithProps => requireRpc(options.group.requests.get(tag), tag)
 
-  /** Every payload constructor any RPC in this group accepts. */
-  type AnyPayload = Rpc.PayloadConstructor<Rpcs>
-
   /** Every value any RPC in this group succeeds with - a stream for a streaming one. */
   type AnySuccess = Rpc.Success<Rpcs>
 
@@ -350,19 +349,9 @@ export const Service = <Self>() =>
   /** What a streaming call returns: the chunk types and exit errors of the streaming RPCs. */
   type AnyStreamResult = Stream.Stream<Rpc.SuccessChunk<Rpcs>, Rpc.ErrorExit<Rpcs> | RpcClientError, never>
 
-  /**
-   * `Flat`'s call with the two parameters that cannot resolve here replaced, and
-   * its per-tag return collapsed to the two shapes a tag can select. This service
-   * dispatches on a tag that only exists at runtime - `Atom.family` fixes one
-   * `Arg` per family, so the tag arrives inside a cache key - and `Flat` computes
-   * the payload constructor, an options object that differs for streaming
-   * requests, and the return from it. Deriving the type from `Flat` rather than
-   * restating it keeps the tag parameter exact and makes a change to `Flat`'s
-   * parameters break here.
-   */
   type ErasedFlatCall = SetParameterType<
     SetReturnType<RpcClient.RpcClient.Flat<Rpcs, RpcClientError>, AnyRequestResult | AnyStreamResult>,
-    { 1: AnyPayload; 2: { readonly headers?: Headers.Input | undefined } }
+    { 2: { readonly headers?: Headers.Input | undefined } }
   >
 
   /** `Flat` is a callable, so this narrowing is a check rather than a claim. */
@@ -380,21 +369,21 @@ export const Service = <Self>() =>
   function callFlat(
     client: RpcClient.RpcClient.Flat<Rpcs, RpcClientError>,
     tag: Rpc.Tag<Rpcs>,
-    payload: AnyPayload,
+    payload: GroupPayload<Rpcs>,
     headers: Headers.Input | undefined,
     shape: 'effect',
   ): AnyRequestResult
   function callFlat(
     client: RpcClient.RpcClient.Flat<Rpcs, RpcClientError>,
     tag: Rpc.Tag<Rpcs>,
-    payload: AnyPayload,
+    payload: GroupPayload<Rpcs>,
     headers: Headers.Input | undefined,
     shape: 'stream',
   ): AnyStreamResult
   function callFlat(
     client: RpcClient.RpcClient.Flat<Rpcs, RpcClientError>,
     tag: Rpc.Tag<Rpcs>,
-    payload: AnyPayload,
+    payload: GroupPayload<Rpcs>,
     headers: Headers.Input | undefined,
     _shape: 'effect' | 'stream',
   ): AnyRequestResult | AnyStreamResult {
@@ -409,7 +398,7 @@ export const Service = <Self>() =>
   const mutationFamily = Atom.family(<Tag extends Rpc.Tag<Rpcs>>(tag: Tag) => {
     const rpc = getRpc(tag)
     const fnAtom = runtime.fn<{
-      readonly payload: AnyPayload
+      readonly payload: Rpc.PayloadConstructor<Rpc.ExtractTag<Rpcs, Tag>>
       readonly reactivityKeys?: ReactivityKey | undefined
       readonly headers?: Headers.Input | undefined
     }>()(
@@ -555,7 +544,7 @@ export const Service = <Self>() =>
   ): QueryReturn<Tag>
   function query(
     tag: Rpc.Tag<Rpcs>,
-    payload: AnyPayload,
+    payload: GroupPayload<Rpcs>,
     options?: {
       readonly headers?: Headers.Input | undefined
       readonly reactivityKeys?: ReactivityKey | undefined

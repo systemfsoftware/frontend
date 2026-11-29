@@ -19,20 +19,23 @@ describe('Atom.make', () => {
   })
 
   it('Should_ReadAsAnAsyncResultWithEveryChannelPinned_When_TheInitialValueIsAnEffect', () => {
-    expect(Atom.make(Effect.succeed(1))).type.toBe<Atom.Atom<Atom.AsyncResult.Result<number, never>>>()
+    const one = Effect.succeed(1)
+    const made = Atom.make(one)
+    expect(made).type.toBe<Atom.Atom<Atom.AsyncResult.Result<number, never>>>()
   })
 })
 
 describe('Atom.get', () => {
   it('Should_AnswerThroughTheCurrentRegistryServiceWithEveryChannelPinned_When_GetIsCalled', () => {
-    expect(Atom.get(count)).type.toBe<Effect.Effect<number, never, Atom.Registry.Current>>()
+    expect(count.pipe(Atom.get)).type.toBe<Effect.Effect<number, never, Atom.Registry.Current>>()
   })
 })
 
 describe('Atom.Registry.layer', () => {
   it('Should_AcceptTheCurrentRegistryTagAndRefuseAnotherShape_When_LayerIsCalled', () => {
     expect(Atom.Registry.layer).type.toBeCallableWith(Atom.Registry.Current)
-    expect(Atom.Registry.layer(Atom.Registry.Current)).type.toBe<Layer.Layer<Atom.Registry.Current>>()
+    const currentLayer = Atom.Registry.layer(Atom.Registry.Current)
+    expect(currentLayer).type.toBe<Layer.Layer<Atom.Registry.Current>>()
     expect(Atom.Registry.layer).type.not.toBeCallableWith(NotRegistry)
   })
 })
@@ -41,7 +44,8 @@ describe('dual operations', () => {
   it('Should_AcceptDataFirstAndDataLastCalls_When_RegistryGetIsCalled', () => {
     expect(Atom.Registry.get).type.toBeCallableWith(registry, count)
     expect(Atom.Registry.get(registry, count)).type.toBe<number>()
-    expect(Atom.Registry.get(count)).type.toBe<(self: Atom.Registry.Registry) => number>()
+    const getCount = Atom.Registry.get(count)
+    expect(getCount).type.toBe<(self: Atom.Registry.Registry) => number>()
     expect(pipe(registry, Atom.Registry.get(count))).type.toBe<number>()
   })
 
@@ -57,7 +61,7 @@ describe('dual operations', () => {
 describe('an atom is a blueprint', () => {
   it('Should_KeepTheWritableVariantInEveryForm_When_ConfigurationStepIsApplied', () => {
     expect(draft.keepAlive()).type.toBe<Atom.Writable<number, string>>()
-    expect(Atom.keepAlive(draft)).type.toBe<Atom.Writable<number, string>>()
+    expect(draft.pipe(Atom.keepAlive)).type.toBe<Atom.Writable<number, string>>()
     expect(pipe(draft, Atom.keepAlive)).type.toBe<Atom.Writable<number, string>>()
     expect(Atom.setIdleTTL(draft, '1 second')).type.toBe<Atom.Writable<number, string>>()
     expect(pipe(draft, Atom.setIdleTTL('1 second'))).type.toBe<Atom.Writable<number, string>>()
@@ -122,7 +126,7 @@ describe('a runtime atom is a blueprint', () => {
 
   it('Should_KeepTheRuntimeVariantWithItsMembers_When_ConfigurationStepIsApplied', () => {
     expect(runtime.keepAlive()).type.toBe<Atom.AtomRuntime<NotRegistry, never>>()
-    expect(Atom.keepAlive(runtime)).type.toBe<Atom.AtomRuntime<NotRegistry, never>>()
+    expect(runtime.pipe(Atom.keepAlive)).type.toBe<Atom.AtomRuntime<NotRegistry, never>>()
     expect(pipe(runtime, Atom.keepAlive, Atom.withLabel('runtime'))).type.toBe<Atom.AtomRuntime<NotRegistry, never>>()
     expect(Atom.keepAlive(runtime).atom).type.toBe<typeof runtime.atom>()
     expect(Atom.keepAlive(runtime).fn).type.toBe<typeof runtime.fn>()
