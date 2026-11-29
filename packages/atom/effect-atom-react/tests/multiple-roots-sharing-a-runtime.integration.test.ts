@@ -71,7 +71,7 @@ Feature('Several roots on one page sharing one registry and one built layer')
         Given('a page registry shared by every root and a runtime kept alive')('ctx', () =>
           Effect.sync(() => {
             const { counts, layer } = makeGatewayLayer()
-            const runtime = Atom.keepAlive(Atom.context()(layer))
+            const runtime = layer.pipe(Atom.context(), Atom.keepAlive)
             const gateway = runtime.atom((_get) => GatewayService.use((service) => Effect.succeed(service)))
             return { counts, gateway, registry: ownRegistry() }
           })),
@@ -107,7 +107,7 @@ Feature('Several roots on one page sharing one registry and one built layer')
           () =>
             Effect.sync(() => {
               const { counts, layer } = makeGatewayLayer()
-              const runtime = Atom.keepAlive(Atom.context()(layer))
+              const runtime = layer.pipe(Atom.context(), Atom.keepAlive)
               const gateway = runtime.atom((_get) => GatewayService.use((service) => Effect.succeed(service)))
               return { counts, gateway }
             }),

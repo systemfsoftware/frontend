@@ -409,7 +409,7 @@ export const Service = <Self>() =>
   const mutationFamily = Atom.family(<Tag extends Rpc.Tag<Rpcs>>(tag: Tag) => {
     const rpc = getRpc(tag)
     const fnAtom = runtime.fn<{
-      readonly payload: Rpc.PayloadConstructor<Rpc.ExtractTag<Rpcs, Tag>>
+      readonly payload: AnyPayload
       readonly reactivityKeys?: ReactivityKey | undefined
       readonly headers?: Headers.Input | undefined
     }>()(
@@ -555,7 +555,7 @@ export const Service = <Self>() =>
   ): QueryReturn<Tag>
   function query(
     tag: Rpc.Tag<Rpcs>,
-    payload: Rpc.PayloadConstructor<Rpcs>,
+    payload: AnyPayload,
     options?: {
       readonly headers?: Headers.Input | undefined
       readonly reactivityKeys?: ReactivityKey | undefined

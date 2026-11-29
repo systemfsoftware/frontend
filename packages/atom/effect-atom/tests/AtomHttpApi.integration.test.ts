@@ -532,7 +532,7 @@ Feature('Reusing a fetched profile after the page reloads, without asking the se
                 return {
                   greeting: Client.runtime.factory(Layer.empty).atom(
                     Effect.contextWith((services: Context.Context<never>) =>
-                      Effect.succeed(Option.getOrNull(Context.getOption(services, Greeting)))
+                      services.pipe(Context.getOption(Greeting), Option.getOrNull, Effect.succeed)
                     ),
                   ),
                   profile: Client.query('group', 'get', { params: { id: 1 } }),

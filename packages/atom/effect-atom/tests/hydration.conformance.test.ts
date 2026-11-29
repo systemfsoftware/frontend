@@ -27,7 +27,9 @@ const pagesLayer: Layer.Layer<Pages> = Layer.effect(
   Pages,
   Effect.gen(function*() {
     const source = Deferred.makeUnsafe<number>()
-    const stillLoading = Atom.make(Deferred.await(source)).pipe(
+    const stillLoading = source.pipe(
+      Deferred.await,
+      (effect) => Atom.make(effect),
       Atom.serializable({
         key: 'k-pending',
         schema: Atom.AsyncResult.Schema({ success: Schema.Finite }),

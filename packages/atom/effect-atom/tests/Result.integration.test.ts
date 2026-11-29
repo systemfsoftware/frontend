@@ -47,7 +47,7 @@ const waitingPreservesTagAndValue = (
 }
 
 const exitRoundtripHolds = (result: SampleResult): boolean => {
-  const roundtripped = Atom.AsyncResult.fromExit(Atom.AsyncResult.toExit(result))
+  const roundtripped = result.pipe(Atom.AsyncResult.toExit, Atom.AsyncResult.fromExit)
   if (Atom.AsyncResult.isInitial(result)) {
     return Atom.AsyncResult.isFailure(roundtripped)
   }
@@ -58,7 +58,7 @@ const exitRoundtripHolds = (result: SampleResult): boolean => {
 }
 
 const errorOrDefect = <E = unknown>(cause: Cause.Cause<E>): 'error' | 'defect' => {
-  if (EffectResult.isSuccess(Cause.findError(cause))) {
+  if (cause.pipe(Cause.findError, EffectResult.isSuccess)) {
     return 'error'
   }
   return 'defect'
@@ -210,8 +210,8 @@ Feature('Keeping the last good answer on screen when a retry fails')
           (s) =>
             Effect.sync(() =>
               violations(s.samples, (result) => {
-                const enc = Option.getOrThrow(Schema.encodeOption(resultSchema)(result))
-                const dec = Option.getOrThrow(Schema.decodeOption(resultSchema)(enc))
+                const enc = result.pipe(Schema.encodeOption(resultSchema), Option.getOrThrow)
+                const dec = enc.pipe(Schema.decodeOption(resultSchema), Option.getOrThrow)
                 return Equal.equals(dec, result)
               })
             ),
@@ -388,7 +388,7 @@ Feature('Keeping the last good answer on screen when a retry fails')
                   'other' as const
                 )
                 const hasTypedError = Atom.AsyncResult.isFailure(result) &&
-                  EffectResult.isSuccess(Cause.findError(result.cause))
+                  result.cause.pipe(Cause.findError, EffectResult.isSuccess)
                 if (hasTypedError) {
                   return routed === 'typed'
                 }
@@ -479,7 +479,7 @@ Feature('Keeping the last good answer on screen when a retry fails')
               violations(s.samples, (message) =>
                 (() => {
                   const bare = Atom.AsyncResult.failure(Cause.fail(message))
-                  return Option.isNone(Atom.AsyncResult.value(bare)) &&
+                  return bare.pipe(Atom.AsyncResult.value, Option.isNone) &&
                     Equal.equals(Atom.AsyncResult.error(bare), Option.some(message))
                 })())
             ),
@@ -528,7 +528,7 @@ Feature('Keeping the last good answer on screen when a retry fails')
               violations(s.samples, (result) =>
                 (() => {
                   const fromNothing = Atom.AsyncResult.waitingFrom(Option.none())
-                  const fromResult = Atom.AsyncResult.waitingFrom(Option.some(result))
+                  const fromResult = result.pipe(Option.some, Atom.AsyncResult.waitingFrom)
                   return Atom.AsyncResult.isInitial(fromNothing) && fromNothing.waiting === true &&
                     Equal.equals(fromResult, Atom.AsyncResult.waiting(result))
                 })())
@@ -617,7 +617,7 @@ Feature('Keeping the last good answer on screen when a retry fails')
               violations(
                 s.samples,
                 (result) =>
-                  Option.isSome(Atom.AsyncResult.cause(result)) === Atom.AsyncResult.isFailure(result) &&
+                  result.pipe(Atom.AsyncResult.cause, Option.isSome) === Atom.AsyncResult.isFailure(result) &&
                   (!Atom.AsyncResult.isFailure(result) ||
                     Equal.equals(Atom.AsyncResult.cause(result), Option.some(result.cause))),
               )
@@ -637,7 +637,7 @@ Feature('Keeping the last good answer on screen when a retry fails')
               violations(s.samples, (result) => {
                 const err = Atom.AsyncResult.error(result)
                 const hasTypedCause = Atom.AsyncResult.isFailure(result) &&
-                  Option.isSome(Cause.findErrorOption(result.cause))
+                  result.cause.pipe(Cause.findErrorOption, Option.isSome)
                 if (hasTypedCause) {
                   return Option.isSome(err)
                 }
@@ -840,7 +840,7 @@ Feature('Keeping the last good answer on screen when a retry fails')
                 s.samples,
                 (result) =>
                   (Atom.AsyncResult.builder(result).onDefect(() => true).orElse(() => false)) ===
-                    (Atom.AsyncResult.isFailure(result) && EffectResult.isSuccess(Cause.findDefect(result.cause))),
+                    (Atom.AsyncResult.isFailure(result) && result.cause.pipe(Cause.findDefect, EffectResult.isSuccess)),
               )
             ),
         ),
@@ -865,7 +865,7 @@ Feature('Keeping the last good answer on screen when a retry fails')
                     return routed === 'o'
                   }
                   const handled = Atom.AsyncResult.builder(result).onDefect((received) => received).orElse(() => null)
-                  if (EffectResult.isSuccess(Cause.findDefect(result.cause))) {
+                  if (result.cause.pipe(Cause.findDefect, EffectResult.isSuccess)) {
                     return Equal.equals(handled, Cause.squash(result.cause))
                   }
                   return handled === null
@@ -975,7 +975,7 @@ Feature('Keeping the last good answer on screen when a retry fails')
               violations(s.samples, (result) =>
                 (() => {
                   const noValue = Atom.AsyncResult.Schema({ error: Schema.String })
-                  const encoded = Option.getOrThrow(Schema.encodeOption(resultSchema)(result))
+                  const encoded = result.pipe(Schema.encodeOption(resultSchema), Option.getOrThrow)
                   const decoded = Schema.decodeUnknownOption(noValue)(encoded)
                   const expectRejected = Atom.AsyncResult.isSuccess(result) ||
                     (Atom.AsyncResult.isFailure(result) && Option.isSome(result.previousSuccess))
@@ -1000,7 +1000,7 @@ Feature('Keeping the last good answer on screen when a retry fails')
               violations(s.samples, (result) =>
                 (() => {
                   const codex = Schema.toCodecJson(resultSchema)
-                  const enc = Option.getOrThrow(Schema.encodeOption(codex)(result))
+                  const enc = result.pipe(Schema.encodeOption(codex), Option.getOrThrow)
                   const dec = Option.getOrThrow(Schema.decodeOption(codex)(enc))
                   return Equal.equals(dec, result)
                 })())
@@ -1127,7 +1127,7 @@ Feature('Keeping the last good answer on screen when a retry fails')
                 message,
               ) => (Atom.AsyncResult.isFailure(Atom.AsyncResult.fail(message)) &&
                 Equal.equals(Atom.AsyncResult.error(Atom.AsyncResult.fail(message)), Option.some(message)) &&
-                Option.isNone(Atom.AsyncResult.value(Atom.AsyncResult.fail(message)))))
+                Atom.AsyncResult.fail(message).pipe(Atom.AsyncResult.value, Option.isNone)))
             ),
         ),
         Then('every draw satisfies the law')((s, expect) => expect(s.violations).toEqual([])),
@@ -1194,7 +1194,7 @@ Feature('Keeping the last good answer on screen when a retry fails')
             Effect.sync(() =>
               violations(s.samples, (_result) =>
                 (() => {
-                  const decoded = Schema.decodeUnknownOption(resultSchema)(Atom.AsyncResult.failure(Cause.fail(7)))
+                  const decoded = Cause.fail(7).pipe(Atom.AsyncResult.failure, Schema.decodeUnknownOption(resultSchema))
                   return Option.isNone(decoded)
                 })())
             ),

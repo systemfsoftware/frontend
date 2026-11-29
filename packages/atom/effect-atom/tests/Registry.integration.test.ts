@@ -87,11 +87,9 @@ Feature('Keeping a value that is still loading available to every reader')
           () =>
             Effect.sync(() => {
               let startCount = 0
-              const atom = Atom.keepAlive(
-                Atom.make(Effect.callback(() => {
-                  startCount++
-                })),
-              )
+              const atom = Effect.callback(() => {
+                startCount++
+              }).pipe(Atom.make, Atom.keepAlive)
               const registry = Atom.Registry.make({ defaultIdleTTL: 5 })
               return { registry, atom, timesStarted: () => startCount }
             }),
@@ -322,15 +320,17 @@ Feature('Keeping a value that is still loading available to every reader')
               const heard: number[] = []
               const first = Latch.makeUnsafe()
               const second = Latch.makeUnsafe()
-              const fiber = yield* Effect.forkChild(
-                Effect.scoped(
-                  Stream.runForEach(Atom.Registry.toStream(s.ctx.page, s.ctx.value), (n) =>
-                    Effect.sync(() => {
-                      heard.push(n)
-                      if (heard.length === 1) first.openUnsafe()
-                      if (n === 2) second.openUnsafe()
-                    })),
+              const fiber = yield* s.ctx.page.pipe(
+                Atom.Registry.toStream(s.ctx.value),
+                Stream.runForEach((n) =>
+                  Effect.sync(() => {
+                    heard.push(n)
+                    if (heard.length === 1) first.openUnsafe()
+                    if (n === 2) second.openUnsafe()
+                  })
                 ),
+                Effect.scoped,
+                Effect.forkChild,
               )
               yield* first.await
               Atom.Registry.set(s.ctx.page, s.ctx.value, 2)
@@ -379,7 +379,7 @@ Feature('Keeping a value that is still loading available to every reader')
               Atom.Registry.set(s.ctx.page, s.ctx.value, Atom.AsyncResult.success(2))
               const afterDuplicate = heard.length
               Atom.Registry.set(s.ctx.page, s.ctx.value, Atom.AsyncResult.failure<number, string>(Cause.fail('boom')))
-              const exit = yield* Effect.exit(Fiber.join(fiber))
+              const exit = yield* fiber.pipe(Fiber.join, Effect.exit)
               return { heard, afterDuplicate, exit }
             }),
         ),
@@ -398,18 +398,22 @@ Feature('Keeping a value that is still loading available to every reader')
       Gherkin.Do.pipe(
         Given('a result that is already failed')('ctx', () =>
           Effect.sync(() => {
-            const failing = Atom.make<Atom.AsyncResult.Result<number, string>>(
-              Atom.AsyncResult.failure<number, string>(Cause.fail('boom')),
+            const failing = Cause.fail('boom').pipe(
+              Atom.AsyncResult.failure<number, string>,
+              Atom.make<Atom.AsyncResult.Result<number, string>>,
             )
             const page = Atom.Registry.make()
             return { page, failing }
           })),
         When('a stream of its settled values is collected')('outcome', (s) =>
           Effect.gen(function*() {
-            const fiber = yield* Effect.forkChild(
-              Effect.scoped(Stream.runCollect(Atom.Registry.toStreamResult(s.ctx.page, s.ctx.failing))),
+            const fiber = yield* s.ctx.page.pipe(
+              Atom.Registry.toStreamResult(s.ctx.failing),
+              Stream.runCollect,
+              Effect.scoped,
+              Effect.forkChild,
             )
-            const exit = yield* Effect.exit(Fiber.join(fiber))
+            const exit = yield* fiber.pipe(Fiber.join, Effect.exit)
             return { exit }
           })),
         Then('the stream failed immediately with the failure')(
@@ -423,8 +427,9 @@ Feature('Keeping a value that is still loading available to every reader')
         Given('a value that exposes streams of a settled and of a failed result')('ctx', () =>
           Effect.sync(() => {
             const successResult = Atom.make<Atom.AsyncResult.Result<number, never>>(Atom.AsyncResult.success(3))
-            const failureResult = Atom.make<Atom.AsyncResult.Result<number, string>>(
-              Atom.AsyncResult.failure<number, string>(Cause.fail('boom')),
+            const failureResult = Cause.fail('boom').pipe(
+              Atom.AsyncResult.failure<number, string>,
+              Atom.make<Atom.AsyncResult.Result<number, string>>,
             )
             const successStream = Atom.keepAlive(Atom.readable((get) => get.streamResult(successResult)))
             const failureStream = Atom.keepAlive(Atom.readable((get) => get.streamResult(failureResult)))
@@ -435,21 +440,26 @@ Feature('Keeping a value that is still loading available to every reader')
           Effect.gen(function*() {
             const heard: number[] = []
             const got = Latch.makeUnsafe()
-            const successFiber = yield* Effect.forkChild(
-              Effect.scoped(
-                Stream.runForEach(Atom.Registry.get(s.ctx.page, s.ctx.successStream), (n) =>
-                  Effect.sync(() => {
-                    heard.push(n)
-                    got.openUnsafe()
-                  })),
+            const successFiber = yield* s.ctx.page.pipe(
+              Atom.Registry.get(s.ctx.successStream),
+              Stream.runForEach((n) =>
+                Effect.sync(() => {
+                  heard.push(n)
+                  got.openUnsafe()
+                })
               ),
+              Effect.scoped,
+              Effect.forkChild,
             )
             yield* got.await
             yield* Fiber.interrupt(successFiber)
-            const failureFiber = yield* Effect.forkChild(
-              Effect.scoped(Stream.runCollect(Atom.Registry.get(s.ctx.page, s.ctx.failureStream))),
+            const failureFiber = yield* s.ctx.page.pipe(
+              Atom.Registry.get(s.ctx.failureStream),
+              Stream.runCollect,
+              Effect.scoped,
+              Effect.forkChild,
             )
-            const exit = yield* Effect.exit(Fiber.join(failureFiber))
+            const exit = yield* failureFiber.pipe(Fiber.join, Effect.exit)
             return { chunk: heard, exit }
           })),
         Then('the settled stream delivered its value and the failed one failed')(
@@ -1177,8 +1187,9 @@ Feature('Keeping a value that is still loading available to every reader')
             const waiting = Atom.make<Atom.AsyncResult.Result<number, never>>(
               Atom.AsyncResult.successWith(1, { waiting: true }),
             )
-            const failed = Atom.make<Atom.AsyncResult.Result<number, string>>(
-              Atom.AsyncResult.failure<number, string>(Cause.fail('boom')),
+            const failed = Cause.fail('boom').pipe(
+              Atom.AsyncResult.failure<number, string>,
+              Atom.make<Atom.AsyncResult.Result<number, string>>,
             )
             const settledOption = Atom.make<Option.Option<number>>(Option.some(1))
             const noOption = Atom.make<Option.Option<number>>(Option.none())

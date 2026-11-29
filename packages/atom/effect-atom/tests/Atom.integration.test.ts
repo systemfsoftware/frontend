@@ -830,7 +830,7 @@ Feature('Deriving values from other values on a page')
         Given('a page with a value that streams its result when asked to run')('ctx', () =>
           Effect.sync(() => {
             const gate = Deferred.makeUnsafe<number>()
-            const count = Atom.fn((start: number) => Stream.fromEffect(Deferred.await(gate).pipe(Effect.as(start + 1))))
+            const count = Atom.fn((start: number) => Stream.fromEffect(gate.pipe(Deferred.await, Effect.as(start + 1))))
             const page = Atom.Registry.make()
             Atom.Registry.subscribe(page, count, () => {}, { immediate: true })
             return { gate, page, count }
@@ -863,7 +863,7 @@ Feature('Deriving values from other values on a page')
         Given('a page with a streamed value that waits for a signal before emitting')('ctx', () =>
           Effect.sync(() => {
             const gate = Deferred.makeUnsafe<number>()
-            const value = Atom.makeWith(Stream.fromEffect(Deferred.await(gate)), { initialValue: 0 })
+            const value = Atom.makeWith(gate.pipe(Deferred.await, Stream.fromEffect), { initialValue: 0 })
             const page = Atom.Registry.make()
             Atom.Registry.subscribe(page, value, () => {}, { immediate: true })
             return { gate, page, value }
@@ -1007,7 +1007,7 @@ Feature('Deriving values from other values on a page')
         Given('a page with a feed whose batches wait for a signal before arriving')('ctx', () =>
           Effect.sync(() => {
             const gate = Deferred.makeUnsafe<number>()
-            const feed = Atom.pull(() => Stream.fromEffectRepeat(Deferred.await(gate).pipe(Effect.as(7))))
+            const feed = Atom.pull(() => Stream.fromEffectRepeat(gate.pipe(Deferred.await, Effect.as(7))))
             const page = Atom.Registry.make()
             Atom.Registry.subscribe(page, feed, () => {}, { immediate: true })
             return { gate, page, feed }
@@ -1193,7 +1193,7 @@ Feature('Deriving values from other values on a page')
       Gherkin.Do.pipe(
         Given('a page whose services fail to start')('ctx', () =>
           Effect.sync(() => {
-            const brokenRuntime = Atom.context()(Layer.effectDiscard(Effect.fail('boom' as const)))
+            const brokenRuntime = Atom.context()(Effect.fail('boom' as const).pipe(Layer.effectDiscard))
             const count = brokenRuntime.atom(Effect.succeed(1))
             const add = brokenRuntime.fn((n: number) => Effect.succeed(n))
             const feed = brokenRuntime.pull(Stream.make(1))
@@ -1953,7 +1953,7 @@ Feature('Deriving values from other values on a page')
             const stationOf = (runtime: Atom.RuntimeFactory) =>
               runtime(Layer.empty).atom(
                 Effect.contextWith((services: Context.Context<never>) =>
-                  Effect.succeed(Option.getOrNull(Context.getOption(services, StationName)))
+                  services.pipe(Context.getOption(StationName), Option.getOrNull, Effect.succeed)
                 ),
               )
             const first = Atom.context()

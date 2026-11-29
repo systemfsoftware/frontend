@@ -338,8 +338,11 @@ const streamLayer: Layer.Layer<Streams> = Layer.unwrap(
 )
 
 const readCurrent = (handle: StreamHandle): Effect.Effect<ReadonlyArray<number>> =>
-  Effect.scoped(
-    Stream.runCollect(Atom.Registry.toStream(handle.registry, handle.value).pipe(Stream.take(1))),
+  handle.registry.pipe(
+    Atom.Registry.toStream(handle.value),
+    Stream.take(1),
+    Stream.runCollect,
+    Effect.scoped,
   )
 
 const runStreamCommand = (
@@ -377,7 +380,10 @@ class ContextStreams extends Context.Service<ContextStreams, ContextStreamHandle
 ) {}
 
 const freshContextStream = (ports: KernelPorts): ContextStreamHandle => {
-  const result = Atom.keepAlive(Atom.make<Atom.AsyncResult.Result<number, never>>(Atom.AsyncResult.success(3)))
+  const result = Atom.AsyncResult.success(3).pipe(
+    (value) => Atom.make<Atom.AsyncResult.Result<number, never>>(value),
+    Atom.keepAlive,
+  )
   const stream = Atom.keepAlive(
     Atom.readable((get) => {
       get(result)
@@ -398,7 +404,7 @@ const contextStreamLayer: Layer.Layer<ContextStreams> = Layer.unwrap(
 )
 
 const readSettled = (handle: ContextStreamHandle): Effect.Effect<ReadonlyArray<number>> =>
-  Effect.scoped(Stream.runCollect(Atom.Registry.get(handle.registry, handle.stream).pipe(Stream.take(1))))
+  handle.registry.pipe(Atom.Registry.get(handle.stream), Stream.take(1), Stream.runCollect, Effect.scoped)
 
 const runContextStreamCommand = (
   command: ContextStreamCommand,
@@ -453,7 +459,7 @@ const streamedOnce = (
   Effect.gen(function*() {
     const registry = Atom.Registry.make()
     yield* Ref.set(captured, Option.some(registry))
-    yield* Effect.scoped(Stream.runDrain(Atom.Registry.toStream(registry, value).pipe(Stream.take(1))))
+    yield* registry.pipe(Atom.Registry.toStream(value), Stream.take(1), Stream.runDrain, Effect.scoped)
   })
 
 const mountedOnce = (

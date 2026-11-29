@@ -190,7 +190,7 @@ const runStep = <TArgs>(
       const bridge = (): Promise<void> =>
         Effect.runPromiseExit(
           // An Exit is itself an Effect in v4 — yielding it re-raises its cause.
-          Effect.flatten(Deferred.await(done)),
+          done.pipe(Deferred.await, Effect.flatten),
         ).then(squashExit)
       return Effect.forkChild(
         step.run(values, stepCtx).pipe(

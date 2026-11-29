@@ -6,9 +6,9 @@ import { TestClock } from 'effect/testing'
 const Feature = makeFeature({ it })
 
 const throughText = (saved: ReadonlyArray<Atom.Hydration.DehydratedAtomValue>) =>
-  Schema.encodeUnknownEffect(Schema.fromJsonString(Schema.Array(Schema.Json)))(saved).pipe(
+  Schema.encodeUnknownEffect(Schema.Json.pipe(Schema.Array, Schema.fromJsonString))(saved).pipe(
     Effect.flatMap((text) =>
-      Schema.decodeEffect(Schema.fromJsonString(Schema.Array(Schema.Json)))(text).pipe(
+      Schema.decodeEffect(Schema.Json.pipe(Schema.Array, Schema.fromJsonString))(text).pipe(
         Effect.map((copy) => ({ text, copy })),
       )
     ),
@@ -99,7 +99,9 @@ Feature("Saving a page's values so a reloaded page starts with them already fill
           () =>
             Effect.gen(function*() {
               const source = yield* Deferred.make<number>()
-              const stillLoading = Atom.make(Deferred.await(source)).pipe(
+              const stillLoading = source.pipe(
+                Deferred.await,
+                Atom.make,
                 Atom.serializable({
                   key: 'k-pending',
                   schema: Atom.AsyncResult.Schema({ success: Schema.Finite }),
@@ -139,7 +141,9 @@ Feature("Saving a page's values so a reloaded page starts with them already fill
         Given('a page with a still-loading saved value, saved in the default way')('ctx', () =>
           Effect.gen(function*() {
             const source = yield* Deferred.make<number>()
-            const stillLoading = Atom.make(Deferred.await(source)).pipe(
+            const stillLoading = source.pipe(
+              Deferred.await,
+              Atom.make,
               Atom.serializable({
                 key: 'k-pending-default',
                 schema: Atom.AsyncResult.Schema({ success: Schema.Finite }),
@@ -161,7 +165,9 @@ Feature("Saving a page's values so a reloaded page starts with them already fill
           () =>
             Effect.gen(function*() {
               const source = yield* Deferred.make<number>()
-              const stillLoading = Atom.make(Deferred.await(source)).pipe(
+              const stillLoading = source.pipe(
+                Deferred.await,
+                Atom.make,
                 Atom.serializable({
                   key: 'k-refresh',
                   schema: Atom.AsyncResult.Schema({ success: Schema.Finite }),
@@ -385,7 +391,9 @@ Feature("Saving a page's values so a reloaded page starts with them already fill
         Given('a page saved while a value is still loading')('ctx', () =>
           Effect.gen(function*() {
             const source = yield* Deferred.make<number>()
-            const stillLoading = Atom.make(Deferred.await(source)).pipe(
+            const stillLoading = source.pipe(
+              Deferred.await,
+              Atom.make,
               Atom.serializable({
                 key: 'k-text-copy',
                 schema: Atom.AsyncResult.Schema({ success: Schema.Finite }),
@@ -438,7 +446,9 @@ Feature("Saving a page's values so a reloaded page starts with them already fill
         When('the saved state travels through a text copy onto a reloaded page')(
           'reading',
           (s) =>
-            throughText(Atom.Hydration.dehydrate(s.ctx.page)).pipe(
+            s.ctx.page.pipe(
+              Atom.Hydration.dehydrate,
+              throughText,
               Effect.map(({ copy }) => {
                 const reloadedPage = Atom.Registry.make()
                 Atom.Hydration.hydrate(reloadedPage, copy)
