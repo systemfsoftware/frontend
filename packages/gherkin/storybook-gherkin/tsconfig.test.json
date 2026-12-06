@@ -13,7 +13,7 @@
     "customConditions": [
       "@systemfsoftware/source"
     ],
-    "types": []
+    "types": ["vite/client"]
   },
   "include": [
     "test/browser",
