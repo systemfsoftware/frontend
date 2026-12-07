@@ -309,8 +309,10 @@ type PhaseTransition<K, S extends SequenceState> = [K] extends [never] ? Sequenc
  * An opaque array's element kind is judged as a whole because its length is
  * unknown, so the array is accepted only where every element it may hold is
  * legal. It advances the state to what its weakest element guarantees: an array
- * of `Then` proves an assertion, a mixed `Then`/continuation array may hold no
- * `Then` at all, so it leaves a `When`'s state open for a later `Then`.
+ * of `Then` proves an assertion, while a mixed `Then`/continuation array may
+ * hold no `Then` at all and so proves none on its own. After a `When` it is
+ * therefore refused as a second `When`, which a leading continuation would
+ * resolve to; after a `Then` it stays accepted.
  */
 type OpaqueArrayTransition<E, S extends SequenceState> = [E] extends [Step<'Given'>]
   ? [S] extends ['Initial'] ? SequenceOk<'Initial'>

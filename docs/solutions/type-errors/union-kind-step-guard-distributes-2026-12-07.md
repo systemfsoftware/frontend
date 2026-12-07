@@ -82,11 +82,12 @@ type OpaqueArrayTransition<E, S extends SequenceState> = [E] extends [Step<'Give
     : SequenceBad<'WhenAfterThen'>
   : [E] extends [Step<'Then'>] ? SequenceOk<'AfterThen'>
   : [E] extends [Step<'Then' | ContinuationKind>] ? [S] extends ['Initial'] ? SequenceBad<'GivenContinuation'>
+    : [S] extends ['AfterWhen'] ? SequenceBad<'SecondWhen'>
     : SequenceOk<S>
   : SequenceBad<'OpaqueSequence'>
 ```
 
-The array advances the state only to what its weakest element guarantees: an array of `Then` proves an assertion, a mixed `Then`/continuation array may hold no `Then` at all, so after a `When` it leaves the state at `AfterWhen` and a later `Then` is still required. `Step` is covariant in its keyword, so `Step<'Then' | 'Continuation'>` is a legal element kind and is not a member of `AnyStep`; the guard therefore takes `AnyKindStep = Step<StepKind>` (and arrays of it) as its argument type, and the union kind is refused by the table rather than by the constraint.
+The array advances the state only to what its weakest element guarantees: an array of `Then` proves an assertion, while a mixed `Then`/continuation array may hold no `Then` at all and so proves none on its own. A mixed array after a `When` is therefore refused as `SecondWhen`, because it may begin with a continuation that resolves to a second `When`; a `Then`-only array after a `When`, and a mixed array after a `Then`, stay accepted. `Step` is covariant in its keyword, so `Step<'Then' | 'Continuation'>` is a legal element kind and is not a member of `AnyStep`; the guard therefore takes `AnyKindStep = Step<StepKind>` (and arrays of it) as its argument type, and the union kind is refused by the table rather than by the constraint.
 
 ## The rule the fix generalizes to
 
