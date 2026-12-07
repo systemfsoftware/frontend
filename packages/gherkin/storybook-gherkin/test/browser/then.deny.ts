@@ -1,10 +1,9 @@
 import { Then } from '../../src/index.js'
 import type { Witness } from '../../src/index.js'
 
-const emptyWitness = (): Witness => {
+const emptyWitness = (): Witness =>
   // @ts-expect-error an empty value is not the witness an assertion helper mints
-  return undefined
-}
+  undefined
 
 const denyEmptyHandler = (): void => {
   // @ts-expect-error a Then must return the witness an assertion helper mints

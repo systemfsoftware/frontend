@@ -153,15 +153,16 @@ const matcherDiff = () =>
   )
 
 export const AFailedAssertionShowsItsMatcherDiff = meta.story({
-  play: async (ctx) => {
+  play: (ctx) => {
     const scenario = matcherDiff()
-    let failure: Error | undefined
-    try {
-      await scenario.play(ctx as Parameters<typeof scenario.play>[0])
-    } catch (error) {
-      failure = error instanceof Error ? error : undefined
-    }
-    await expect(failure).toBeInstanceOf(Error)
-    await expect(failure?.name).toBe('AssertionError')
+    return Promise.resolve(scenario.play(ctx as Parameters<typeof scenario.play>[0]))
+      .then(
+        (): Error | undefined => undefined,
+        (error) => (error instanceof Error ? error : undefined),
+      )
+      .then((failure) =>
+        Promise.all([expect(failure).toBeInstanceOf(Error), expect(failure?.name).toBe('AssertionError')])
+      )
+      .then(() => undefined)
   },
 })

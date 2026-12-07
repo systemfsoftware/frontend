@@ -11,7 +11,7 @@ type Mint = () => Promise<Witness>
 
 const mintedByFirstStep: { current?: Mint } = {}
 
-const playReusingAWitness = async (): Promise<void> => {
+const playReusingAWitness = (): Promise<void> => {
   const preview = definePreview({ addons: [] })
   const meta = preview.meta({ title: 'Conformance/ForeignWitness' })
   const f = feature(meta, {})
@@ -31,17 +31,14 @@ const playReusingAWitness = async (): Promise<void> => {
     ),
   )
   const composed = composeStory(story.input, { ...meta.input, args: {} })
-  await composed.play?.()
+  return Promise.resolve(composed.play?.()).then(() => undefined)
 }
 
-const caughtDefect = async (): Promise<Error | undefined> => {
-  try {
-    await playReusingAWitness()
-    return undefined
-  } catch (error) {
-    return error instanceof Error ? error : undefined
-  }
-}
+const caughtDefect = (): Promise<Error | undefined> =>
+  playReusingAWitness().then(
+    (): Error | undefined => undefined,
+    (error) => (error instanceof Error ? error : undefined),
+  )
 
 Feature('A Then witness minted in another step')
   .withLayer(Layer.empty)
