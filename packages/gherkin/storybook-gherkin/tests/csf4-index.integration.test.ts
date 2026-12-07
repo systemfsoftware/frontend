@@ -1,14 +1,15 @@
 import { Gherkin, Given, it, makeFeature, Then } from '@systemfsoftware/effect-gherkin-spec'
 import { Effect, Layer } from 'effect'
+import { readFileSync } from 'node:fs'
 import { loadCsf } from 'storybook/internal/csf-tools'
-
-import fixtureSource from './__fixtures__/csf4-index/journey.stories.ts?raw'
 
 const Feature = makeFeature({ it })
 
 const fixturePath = 'tests/__fixtures__/csf4-index/journey.stories.ts'
 
-const indexedFile = () => loadCsf(fixtureSource, { fileName: fixturePath, makeTitle: (title) => title }).parse()
+const fixtureSource = (): string => readFileSync(fixturePath, 'utf8')
+
+const indexedFile = () => loadCsf(fixtureSource(), { fileName: fixturePath, makeTitle: (title) => title }).parse()
 
 const indexedStories = () => indexedFile().stories
 
