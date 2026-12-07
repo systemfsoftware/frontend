@@ -36,10 +36,18 @@ export class MissingThen extends S.TaggedError<MissingThen, { readonly brand: un
 export class ManifestTagMissing
   extends S.TaggedError<ManifestTagMissing, { readonly brand: unique symbol }>()('ManifestTagMissing', {
     title: S.String,
+    reason: S.Literals(['no-tag', 'opted-in-without-tag', 'both-tags']),
   })
 {
   override get message(): string {
-    return `The meta "${this.title}" carries no !manifest tag; tag the meta '!manifest', or pass manifest: true to feature() and add the 'manifest' tag literally`
+    switch (this.reason) {
+      case 'no-tag':
+        return `The meta "${this.title}" carries no !manifest tag; tag the meta '!manifest', or pass manifest: true to feature() and add the 'manifest' tag literally`
+      case 'opted-in-without-tag':
+        return `The meta "${this.title}" opts in with manifest: true but carries no 'manifest' tag; add the 'manifest' tag literally to the preview.meta(...) call`
+      case 'both-tags':
+        return `The meta "${this.title}" carries both the 'manifest' and '!manifest' tags; keep exactly one`
+    }
   }
 }
 

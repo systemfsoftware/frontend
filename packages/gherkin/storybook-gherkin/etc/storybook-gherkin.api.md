@@ -495,10 +495,10 @@ export type WrittenKeyword<K extends StepKind> = K extends ContinuationKind ? 'A
 
 // Warnings were encountered during analysis:
 //
-// dist/index.d.ts:229:3 - (ae-forgotten-export) The symbol "beginWitnessScope" needs to be exported by the entry point index.d.ts
-// dist/index.d.ts:230:3 - (ae-forgotten-export) The symbol "thenExpect" needs to be exported by the entry point index.d.ts
-// dist/index.d.ts:231:3 - (ae-forgotten-export) The symbol "thenEventually" needs to be exported by the entry point index.d.ts
-// dist/index.d.ts:232:3 - (ae-forgotten-export) The symbol "thenReturnViolation" needs to be exported by the entry point index.d.ts
+// dist/index.d.ts:230:3 - (ae-forgotten-export) The symbol "beginWitnessScope" needs to be exported by the entry point index.d.ts
+// dist/index.d.ts:231:3 - (ae-forgotten-export) The symbol "thenExpect" needs to be exported by the entry point index.d.ts
+// dist/index.d.ts:232:3 - (ae-forgotten-export) The symbol "thenEventually" needs to be exported by the entry point index.d.ts
+// dist/index.d.ts:233:3 - (ae-forgotten-export) The symbol "thenReturnViolation" needs to be exported by the entry point index.d.ts
 
 // (No @packageDocumentation comment for this package)
 

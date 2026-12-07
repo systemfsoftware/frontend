@@ -62,8 +62,9 @@ export interface FeatureOptions {
   readonly context?: Context.Context<never>
   /**
    * Keeps the feature's stories in the component manifest. Opting in requires
-   * the literal `manifest` tag on the meta, because the indexer reads tags
-   * statically from the `preview.meta(...)` call.
+   * the literal `manifest` tag on the meta and no `!manifest` tag; the default
+   * keeps the stories out and requires `!manifest`. The indexer reads tags
+   * statically from the `preview.meta(...)` call, so the tag is never computed.
    */
   readonly manifest?: boolean
 }
@@ -803,17 +804,26 @@ const contextOf = (options: FeatureOptions): Context.Context<never> => {
   return options.context
 }
 
+const carriesTag = (meta: CSF4Meta, tag: string): boolean => meta.input.tags?.includes(tag) === true
+
+const manifestOptedIn = (meta: CSF4Meta): boolean => carriesTag(meta, 'manifest') && !carriesTag(meta, '!manifest')
+
 const manifestAllowed = (meta: CSF4Meta, options: FeatureOptions): boolean =>
-  Match.value(options.manifest).pipe(
-    Match.when(true, () => true),
-    Match.orElse(() => meta.input.tags?.includes('!manifest') === true),
-  )
+  options.manifest === true ? manifestOptedIn(meta) : carriesTag(meta, '!manifest')
+
+const manifestTagsConflict = (meta: CSF4Meta): boolean => carriesTag(meta, 'manifest') && carriesTag(meta, '!manifest')
+
+const defaultRefusal = (options: FeatureOptions): 'opted-in-without-tag' | 'no-tag' =>
+  options.manifest === true ? 'opted-in-without-tag' : 'no-tag'
+
+const manifestRefusal = (meta: CSF4Meta, options: FeatureOptions): ManifestTagMissing['reason'] =>
+  manifestTagsConflict(meta) ? 'both-tags' : defaultRefusal(options)
 
 const metaTitle = (meta: CSF4Meta): string => meta.input.title ?? '(untitled)'
 
 const assertManifestTag = <M extends CSF4Meta>(meta: M, options: FeatureOptions): void => {
   if (manifestAllowed(meta, options)) return
-  throw ManifestTagMissing.make({ title: metaTitle(meta) })
+  throw ManifestTagMissing.make({ title: metaTitle(meta), reason: manifestRefusal(meta, options) })
 }
 
 const featureImpl = <M extends CSF4Meta>(meta: M, options: FeatureOptions): Feature<M> => {

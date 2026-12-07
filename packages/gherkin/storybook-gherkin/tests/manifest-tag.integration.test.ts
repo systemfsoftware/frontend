@@ -47,13 +47,62 @@ Feature('A feature meta and the manifest tag')
     )
 
     scenario(
-      'The explicit manifest opt-in constructs the feature',
+      'The manifest opt-in without the manifest tag is refused',
       Gherkin.Do.pipe(
         Given('a meta without tags and the opt-in')(
           'outcome',
           () => Effect.sync(() => constructFeature(undefined, true)),
         ),
+        Then('the construction raises ManifestTagMissing for the missing tag')((s, expect) =>
+          expect(s.outcome.error).toMatchObject({ _tag: 'ManifestTagMissing', reason: 'opted-in-without-tag' })
+        ),
+      ),
+    )
+
+    scenario(
+      'The manifest opt-in contradicted by !manifest is refused',
+      Gherkin.Do.pipe(
+        Given('a meta tagged !manifest and the opt-in')(
+          'outcome',
+          () => Effect.sync(() => constructFeature(['!manifest'], true)),
+        ),
+        Then('the construction raises ManifestTagMissing for the missing manifest tag')((s, expect) =>
+          expect(s.outcome.error).toMatchObject({ _tag: 'ManifestTagMissing', reason: 'opted-in-without-tag' })
+        ),
+      ),
+    )
+
+    scenario(
+      'The manifest opt-in carrying both tags is refused',
+      Gherkin.Do.pipe(
+        Given('a meta tagged manifest and !manifest with the opt-in')(
+          'outcome',
+          () => Effect.sync(() => constructFeature(['manifest', '!manifest'], true)),
+        ),
+        Then('the construction raises ManifestTagMissing for the conflicting tags')((s, expect) =>
+          expect(s.outcome.error).toMatchObject({ _tag: 'ManifestTagMissing', reason: 'both-tags' })
+        ),
+      ),
+    )
+
+    scenario(
+      'The manifest opt-in beside the literal manifest tag constructs the feature',
+      Gherkin.Do.pipe(
+        Given('a meta tagged manifest and the opt-in')(
+          'outcome',
+          () => Effect.sync(() => constructFeature(['manifest'], true)),
+        ),
         Then('no error is raised')((s, expect) => expect(s.outcome).toEqual({ built: true })),
+      ),
+    )
+
+    scenario(
+      'A meta with another tag and no opt-in is refused',
+      Gherkin.Do.pipe(
+        Given('a meta tagged smoke')('outcome', () => Effect.sync(() => constructFeature(['smoke']))),
+        Then('the construction raises ManifestTagMissing for the absent tag')((s, expect) =>
+          expect(s.outcome.error).toMatchObject({ _tag: 'ManifestTagMissing', reason: 'no-tag' })
+        ),
       ),
     )
 
@@ -61,8 +110,8 @@ Feature('A feature meta and the manifest tag')
       'A manifest tag alone is not the opt-in',
       Gherkin.Do.pipe(
         Given('a meta whose only tag is manifest')('outcome', () => Effect.sync(() => constructFeature(['manifest']))),
-        Then('the construction raises ManifestTagMissing')((s, expect) =>
-          expect(s.outcome.error).toMatchObject({ _tag: 'ManifestTagMissing' })
+        Then('the construction raises ManifestTagMissing for the absent !manifest tag')((s, expect) =>
+          expect(s.outcome.error).toMatchObject({ _tag: 'ManifestTagMissing', reason: 'no-tag' })
         ),
       ),
     )
