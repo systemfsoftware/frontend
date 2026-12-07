@@ -1,4 +1,13 @@
-import { capture, control, feature, Given, Then, When } from '@systemfsoftware/storybook-gherkin'
+import {
+  And,
+  capture,
+  control,
+  feature,
+  Given,
+  GivenContinuation,
+  Then,
+  When,
+} from '@systemfsoftware/storybook-gherkin'
 import '@vitest/browser/matchers'
 import { createElement } from 'react'
 import { expect } from 'storybook/test'
@@ -91,3 +100,18 @@ const extendedBase = meta.story(
 )
 
 export const JourneyExtendedWithCarol = extendedBase.extend({ args: { name: 'Carol' } })
+
+const continuedGiven = () =>
+  f.scenario(
+    'a precondition continued by And',
+    { with: { user: 'alice' } },
+    Given`the user  has an account`(accountExists),
+    And`the account is funded`(() => {}),
+    Then`the greeting names the user`(() => {}),
+  )
+
+export const AGivenContinuedByAndIsRefused = meta.story({
+  play: async () => {
+    await expect(continuedGiven).toThrow(GivenContinuation)
+  },
+})
