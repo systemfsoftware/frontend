@@ -31,7 +31,7 @@ type OpaqueKindVerdict<K extends StepKind, S extends SequenceState> = K extends 
 
 A naked `X extends Y` over a union distributes: `KindOf<AnyStep>` was evaluated once per `Step` member, and `OpaqueKindVerdict` once per kind. The `Then` member yields a `SequenceOk` whose `then` is `true`, so the fold produced a union of states that included a satisfied one; `GuardVerdict` distributed too and answered `object | SequenceViolation<'NoThen'>`, which is assignable where the guard demands `object`. An `AnyStep[]` passed as one group and a single step argument typed `AnyStep` both type-checked.
 
-The single-argument path had the same shape for a different reason: `ArgVerdict` sent every non-array argument to `PhaseVerdict<KindOf<A>, S>`. That conditional distributes over the union kind, one member completes the fold with `then: true`, and the union of verdicts again satisfies `GuardVerdict`.
+The single-argument path had the same shape for a different reason: `ArgVerdict` sent every non-array argument to `PhaseVerdict<KindOf<A>, S>`. That conditional distributes over the union kind, one member completes the fold with `then: true`, and the union of verdicts again satisfies `GuardVerdict`. An argument typed as the whole `StepArg` union, `AnyStep | readonly AnyStep[]`, took that path too: `KindOf` of the array member is `never`, so the union kind still reached `PhaseVerdict` and the distributivity let it pass.
 
 ## Fix
 
@@ -39,13 +39,13 @@ Test the kind as a whole, not member by member:
 
 - tuple-wrap the kind test in `OpaqueKindVerdict`, so `[K] extends ['Given']`, `[K] extends ['When']` and `[K] extends ['Then']` each compare the full kind, and every other kind falls to `SequenceBad<'SecondWhen'>`;
 - tuple-wrap the element test in `OpaqueGroupVerdict`, so `[E] extends [AnyStep]` compares the full element type;
-- route a single opaque step argument through the same non-distributive test: when `[A] extends [AnyStep]` and `KindOf<A>` is a union, answer `SequenceBad<'SecondWhen'>` instead of the distributing `PhaseVerdict`.
+- route a single argument through the same non-distributive test: after the array branch, `[A] extends [AnyStep]` keeps one step, and `KindOf<A>` being a union answers `SequenceBad<'SecondWhen'>` instead of the distributing `PhaseVerdict`; an argument that is neither one step nor an array is refused the same way.
 
 Distribution inside `KindOf` is then harmless. It still produces the union kind, and the verdict test collapses that union into one refusal.
 
 ## How to check it
 
-The deny fixtures and the tstyche sequence suite pin every shape: an `AnyStep[]` group, a single `AnyStep` argument, and a `Step<'When' | 'Then'>[]` array each fail to type-check, while a concrete single step and a `Step<'Then'>[]` array stay accepted.
+The deny fixtures and the tstyche sequence suite pin every shape: an `AnyStep[]` group, a single `AnyStep` argument, an argument typed `AnyStep | readonly AnyStep[]`, and a `Step<'When' | 'Then'>[]` array each fail to type-check, while a concrete single step and a `Step<'Then'>[]` array stay accepted. A spread `AnyStep[]` fails as well, but with `NoThen`: a spread array is not a tuple, so the guard sees no `Then` at all.
 
 ```bash
 pnpm --filter @systemfsoftware/storybook-gherkin test:types

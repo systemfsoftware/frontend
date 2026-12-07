@@ -39,6 +39,11 @@ const denyWhenAfterThen = (): void => {
 
 const opaqueSteps: AnyStep[] = [given, firstWhen, thenStep]
 
+const denySpreadOpaqueStepArray = (): void => {
+  // @ts-expect-error a spread opaque array is not a tuple, so the guard sees no Then and answers NoThen
+  feature.scenario('an opaque step array spread into a scenario', ...opaqueSteps)
+}
+
 const denyOpaqueStepArray = (): void => {
   // @ts-expect-error an opaque AnyStep array carries a union kind, so it is refused as a second When
   feature.scenario('an opaque step array passed as one group', opaqueSteps)
@@ -49,6 +54,13 @@ declare const opaqueStepArg: AnyStep
 const denyOpaqueStepArg = (): void => {
   // @ts-expect-error a single step carrying a union kind cannot prove its phase, so it is refused as a second When
   feature.scenario('an opaque step passed as one argument', given, opaqueStepArg, thenStep)
+}
+
+declare const ambiguousStepArg: AnyStep | readonly AnyStep[]
+
+const denyAmbiguousStepArg = (): void => {
+  // @ts-expect-error an argument typed as a step or a step array is neither, so it is refused
+  feature.scenario('a step that may be a whole step group', given, ambiguousStepArg, thenStep)
 }
 
 const mixedKindSteps: readonly Step<'When' | 'Then'>[] = [firstWhen, thenStep]
@@ -71,8 +83,10 @@ void denyAndAfterWhen
 void denyGivenAfterWhen
 void denyNoThen
 void denyWhenAfterThen
+void denySpreadOpaqueStepArray
 void denyOpaqueStepArray
 void denyOpaqueStepArg
+void denyAmbiguousStepArg
 void denyMixedKindStepArray
 void allowGivenPreconditionsThen
 void allowWhenThenAnd
