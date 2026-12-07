@@ -66,6 +66,15 @@ export class GivenAfterAction
   }
 }
 
+export class WhenAfterThen extends S.TaggedError<WhenAfterThen, { readonly brand: unique symbol }>()('WhenAfterThen', {
+  scenario: S.String,
+  step: S.String,
+}) {
+  override get message(): string {
+    return `The step "${this.step}" is a When written after a Then in scenario "${this.scenario}"; an assertion must follow its action, so move the When above the first Then`
+  }
+}
+
 export class DuplicateCapture
   extends S.TaggedError<DuplicateCapture, { readonly brand: unique symbol }>()('DuplicateCapture', {
     step: S.String,
@@ -141,6 +150,16 @@ export class OutlineMissingCapture extends S.TaggedError<OutlineMissingCapture, 
 ) {
   override get message(): string {
     return `Outline "${this.outline}" row "${this.row}" has no value for capture "${this.capture}"`
+  }
+}
+
+export class ForeignWitness
+  extends S.TaggedError<ForeignWitness, { readonly brand: unique symbol }>()('ForeignWitness', {
+    step: S.String,
+  })
+{
+  override get message(): string {
+    return `The step "${this.step}" did not return an assertion witness minted for this step; return the result of ctx.expect or ctx.eventually`
   }
 }
 

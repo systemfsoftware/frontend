@@ -26,7 +26,9 @@ const greetingStory = () =>
     { with: { user: aliceGreeting.user, greeting: aliceGreeting.greeting } },
     Given`the user ${capture('user')} has an account`(accountExists),
     When`the system greets ${capture('user')}`(() => undefined),
-    Then`the greeting mentions ${capture('user')} and reads "${capture('greeting')}"`(() => undefined),
+    Then`the greeting mentions ${capture('user')} and reads "${capture('greeting')}"`((ctx) =>
+      ctx.expect(true).toBe(true)
+    ),
   )
 
 /**

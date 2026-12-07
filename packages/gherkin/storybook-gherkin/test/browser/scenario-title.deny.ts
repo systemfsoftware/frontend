@@ -34,9 +34,27 @@ const denySingleWordTitle = (): void => {
   feature.scenario('Login', [])
 }
 
+const denyDampOutlineTitle = (): void => {
+  // @ts-expect-error outline titles are prose, never DAMP Should_[Behavior]_When_[Condition]
+  feature.scenarioOutline('Should_ReportARegression_When_ACheckStartsFailing', [])
+}
+
+const denyDampRuleScenarioTitle = (): void => {
+  // @ts-expect-error rule scenario titles are prose, never DAMP Should_[Behavior]_When_[Condition]
+  feature.rule('a failing check').scenario('Should_ReportARegression_When_ACheckStartsFailing', [])
+}
+
+const denyDampRuleOutlineTitle = (): void => {
+  // @ts-expect-error rule outline titles are prose, never DAMP Should_[Behavior]_When_[Condition]
+  feature.rule('a failing check').scenarioOutline('Should_ReportARegression_When_ACheckStartsFailing', [])
+}
+
 void denyDampTitle
 void denyDampTitleWithOptions
 void denyConcatenatedDampTitle
 void denyCamelCaseDampTitle
 void denySnakeCaseDampTitle
 void denySingleWordTitle
+void denyDampOutlineTitle
+void denyDampRuleScenarioTitle
+void denyDampRuleOutlineTitle

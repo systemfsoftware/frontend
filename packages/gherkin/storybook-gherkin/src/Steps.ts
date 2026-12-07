@@ -3,12 +3,13 @@ import { dual } from 'effect/Function'
 import type { Canvas as StorybookCanvas } from 'storybook/internal/csf'
 import type { screen, UserEventObject } from 'storybook/test'
 import type { Simplify, UnionToIntersection } from 'type-fest'
-import type { Assertion, ExpectStatic } from 'vitest'
 
 import type { Capture } from './Capture.js'
 import { isControl } from './Control.js'
 import type { Control } from './Control.js'
-import { CaptureDecodeFailed, DuplicateCapture } from './Errors.schema.js'
+import { CaptureDecodeFailed, DuplicateCapture, ForeignWitness } from './Errors.schema.js'
+import { Witness } from './Witness.js'
+import type { ThenResult, WitnessEventually, WitnessExpect } from './Witness.js'
 
 export type Keyword = 'Given' | 'When' | 'Then' | 'And' | 'But' | 'Star'
 
@@ -134,9 +135,8 @@ export interface WhenContext {
 }
 
 export interface ThenContext extends WhenContext {
-  readonly expect: Omit<ExpectStatic, 'element'> & {
-    <T>(actual: T, message?: string): Assertion<Promise<void>, T>
-  }
+  readonly expect: WitnessExpect
+  readonly eventually: WitnessEventually
 }
 
 export type Hole = Capture | string | number
@@ -148,61 +148,86 @@ export type CapsOf<THoles extends readonly Hole[]> = THoles extends readonly [] 
     >
   >
 
-export type StepHandler<TCaps, TCtx extends WhenContext = WhenContext> = (
+export type StepPhase = 'Given' | 'When' | 'Then'
+export type ContinuationKind = 'Continuation'
+export type StepKind = StepPhase | ContinuationKind
+
+export type WrittenKeyword<K extends StepKind> = K extends ContinuationKind ? 'And' | 'But' | 'Star' : K
+
+/** A `Given` and a `When` assert nothing; a `Then` and a continuation mint witnesses. */
+export type StepResultOf<K extends StepKind> = [K] extends ['Given' | 'When'] ? void : ThenResult
+
+export type StepHandler<TCaps, TCtx extends WhenContext = WhenContext, TResult = void> = (
   ctx: TCtx,
   caps: TCaps,
-) => void | Promise<void>
+) => TResult | Promise<TResult>
 
 const STEP_TAG = 'Step'
 export const StepTag = { _tag: STEP_TAG } as const
 export type StepTag = typeof StepTag
 
-export interface Step<_TArgs = unknown> extends StepTag {
-  readonly model: StepModel
+export interface Step<K extends StepKind = StepPhase, _TArgs = unknown> extends StepTag {
+  readonly model: StepModel & { readonly keyword: WrittenKeyword<K> }
   readonly run: (
     values: Readonly<Record<string, string>>,
     ctx: WhenContext | ThenContext,
-  ) => Effect.Effect<void, CaptureDecodeFailed>
+  ) => Effect.Effect<void, CaptureDecodeFailed | ForeignWitness>
 }
+
+export type AnyStep<TArgs = unknown> =
+  | Step<'Given', TArgs>
+  | Step<'When', TArgs>
+  | Step<'Then', TArgs>
+  | Step<ContinuationKind, TArgs>
+
+/**
+ * A step whose kind is not yet known, or not a single kind. `Step` is covariant
+ * in its keyword, so every `AnyStep` member is one of these; a union kind, or a
+ * union of steps, is also one, and the sequence guard refuses it.
+ */
+export type AnyKindStep<TArgs = unknown> = Step<StepKind, TArgs>
 
 export interface StepBuilder<
   THoles extends readonly Hole[],
   TCtx extends WhenContext = WhenContext,
+  TKind extends StepKind = 'When',
   TArgs = unknown,
 > {
-  (handler: StepHandler<CapsOf<THoles>, TCtx>): Step<TArgs>
+  (handler: StepHandler<CapsOf<THoles>, TCtx, StepResultOf<TKind>>): Step<TKind, TArgs>
 }
 
 export type ThenStepBuilder<THoles extends readonly Hole[], TArgs = unknown> = StepBuilder<
   THoles,
   ThenContext,
+  'Then',
   TArgs
 >
 
 export type ContinuationStepBuilder<THoles extends readonly Hole[], TArgs = unknown> = StepBuilder<
   THoles,
   ThenContext,
+  ContinuationKind,
   TArgs
 >
 
 export interface GivenStepBuilder<THoles extends readonly Hole[], TArgs = unknown> {
-  (registered: Control<CapsOf<THoles>>): Step<TArgs>
+  (registered: Control<CapsOf<THoles>>): Step<'Given', TArgs>
 }
 
-export type StepCtor<TCtx extends WhenContext = WhenContext> = {
+export type StepCtor<TCtx extends WhenContext = WhenContext, TKind extends StepKind = 'When'> = {
   <const THoles extends readonly Hole[]>(
     statics: TemplateStringsArray,
     ...holes: THoles
-  ): StepBuilder<THoles, TCtx>
+  ): StepBuilder<THoles, TCtx, TKind>
   <TArgs, const THoles extends readonly Hole[] = readonly Hole[]>(
     statics: TemplateStringsArray,
     ...holes: THoles
-  ): StepBuilder<THoles, TCtx, TArgs>
+  ): StepBuilder<THoles, TCtx, TKind, TArgs>
 }
 
-export type ThenStepCtor = StepCtor<ThenContext>
+export type ThenStepCtor = StepCtor<ThenContext, 'Then'>
 
-export type ContinuationStepCtor = StepCtor<ThenContext>
+export type ContinuationStepCtor = StepCtor<ThenContext, ContinuationKind>
 
 export type GivenStepCtor = {
   <const THoles extends readonly Hole[]>(
@@ -214,6 +239,124 @@ export type GivenStepCtor = {
     ...holes: THoles
   ): GivenStepBuilder<THoles, TArgs>
 }
+
+export type SequenceRule =
+  | 'SecondWhen'
+  | 'GivenContinuation'
+  | 'GivenAfterWhen'
+  | 'WhenAfterThen'
+  | 'OpaqueSequence'
+  | 'NoThen'
+
+declare const sequenceViolation: unique symbol
+
+export type SequenceViolation<Rule extends SequenceRule> = {
+  readonly [sequenceViolation]: Rule
+}
+
+/**
+ * The whole journey as one literal: nothing yet, one `When`, or at least one
+ * `Then`. A `Given` leaves `Initial` unchanged because preconditions run before
+ * the first render, so they never follow an action.
+ */
+type SequenceState = 'Initial' | 'AfterWhen' | 'AfterThen'
+
+interface SequenceOk<S extends SequenceState> {
+  readonly ok: true
+  readonly state: S
+}
+
+interface SequenceBad<Rule extends SequenceRule> {
+  readonly ok: false
+  readonly rule: Rule
+}
+
+/**
+ * Rule for this guard: no conditional type may distribute over its input. A
+ * naked `X extends Y` over a union judges each member separately and answers a
+ * union of verdicts, and one acceptable member then satisfies the guard. Every
+ * tested parameter is therefore wrapped in a one-element tuple: write `[X]`
+ * around the tested type, never a bare `X extends`. One table then decides the
+ * next state from the whole kind and the whole current state, so a union kind
+ * matches no row and is refused instead of read one member at a time.
+ */
+type KindOfKeyword<W extends Keyword> = [W] extends ['And' | 'But' | 'Star'] ? ContinuationKind
+  : W
+
+type KindOf<S> = [S] extends [{ readonly model: { readonly keyword: infer W extends Keyword } }] ? KindOfKeyword<W>
+  : never
+
+/**
+ * The transition table: one row per phase, tested against the whole state. A
+ * continuation takes the phase before it, so `And` after a `Then` is a `Then`
+ * and after a `When` is a second `When`; with nothing before it, it would be a
+ * `Given` written as a step handler, which the runtime refuses and so does this
+ * table.
+ */
+type PhaseTransition<K, S extends SequenceState> = [K] extends [never] ? SequenceBad<'OpaqueSequence'>
+  : [K] extends ['Given'] ? [S] extends ['Initial'] ? SequenceOk<'Initial'>
+    : SequenceBad<'GivenAfterWhen'>
+  : [K] extends ['When'] ? [S] extends ['Initial'] ? SequenceOk<'AfterWhen'>
+    : [S] extends ['AfterWhen'] ? SequenceBad<'SecondWhen'>
+    : SequenceBad<'WhenAfterThen'>
+  : [K] extends ['Then'] ? SequenceOk<'AfterThen'>
+  : [K] extends [ContinuationKind] ? [S] extends ['Initial'] ? SequenceBad<'GivenContinuation'>
+    : [S] extends ['AfterWhen'] ? SequenceBad<'SecondWhen'>
+    : SequenceOk<'AfterThen'>
+  : SequenceBad<'OpaqueSequence'>
+
+/**
+ * An opaque array's element kind is judged as a whole because its length is
+ * unknown, so the array is accepted only where every element it may hold is
+ * legal. It advances the state to what its weakest element guarantees: an array
+ * of `Then` proves an assertion, while a mixed `Then`/continuation array may
+ * hold no `Then` at all and so proves none on its own. After a `When` it is
+ * therefore refused as a second `When`, which a leading continuation would
+ * resolve to; after a `Then` it stays accepted.
+ */
+type OpaqueArrayTransition<E, S extends SequenceState> = [E] extends [Step<'Given'>]
+  ? [S] extends ['Initial'] ? SequenceOk<'Initial'>
+  : SequenceBad<'GivenAfterWhen'>
+  : [E] extends [Step<'When'>] ? [S] extends ['Initial' | 'AfterWhen'] ? SequenceBad<'SecondWhen'>
+    : SequenceBad<'WhenAfterThen'>
+  : [E] extends [Step<'Then'>] ? SequenceOk<'AfterThen'>
+  : [E] extends [Step<'Then' | ContinuationKind>] ? [S] extends ['Initial'] ? SequenceBad<'GivenContinuation'>
+    : [S] extends ['AfterWhen'] ? SequenceBad<'SecondWhen'>
+    : SequenceOk<S>
+  : SequenceBad<'OpaqueSequence'>
+
+type SequenceArg = AnyKindStep | readonly AnyKindStep[]
+type SequenceArgs = readonly SequenceArg[]
+
+type ArgGroup<A> = Extract<A, readonly AnyKindStep[]>
+
+type ArgVerdict<A, S extends SequenceState> = [A] extends [readonly AnyKindStep[]]
+  ? number extends ArgGroup<A>['length'] ? OpaqueArrayTransition<ArgGroup<A>[number], S>
+  : SequenceVerdict<ArgGroup<A>, S>
+  : SingleArgVerdict<A, S>
+
+type SingleArgVerdict<A, S extends SequenceState> = [A] extends [AnyKindStep]
+  ? [KindOf<A>] extends [never] ? SequenceBad<'OpaqueSequence'>
+  : PhaseTransition<KindOf<A>, S>
+  : SequenceBad<'OpaqueSequence'>
+
+type SequenceVerdict<Args extends SequenceArgs, S extends SequenceState> = [Args] extends [
+  readonly [infer H, ...infer R],
+] ? NextSequenceVerdict<ArgVerdict<H, S>, R>
+  : SequenceOk<S>
+
+type NextSequenceVerdict<V, Rest> = [V] extends [SequenceOk<infer S2 extends SequenceState>]
+  ? [Rest] extends [SequenceArgs] ? SequenceVerdict<Rest, S2>
+  : SequenceOk<S2>
+  : [V] extends [SequenceBad<SequenceRule>] ? V
+  : SequenceBad<'OpaqueSequence'>
+
+type GuardVerdict<V> = [V] extends [SequenceOk<infer S extends SequenceState>] ? [S] extends ['AfterThen'] ? object
+  : SequenceViolation<'NoThen'>
+  : [V] extends [SequenceBad<infer Rule extends SequenceRule>] ? SequenceViolation<Rule>
+  : SequenceViolation<'OpaqueSequence'>
+
+export type SequenceGuard<Args extends SequenceArgs> = GuardVerdict<SequenceVerdict<Args, 'Initial'>>
 
 const partAt = (statics: TemplateStringsArray, index: number): string => emptyIfMissing(statics[index])
 
@@ -257,11 +400,11 @@ const assertUniqueCaptures = (model: StepModel, captures: readonly CaptureModel[
   }
 }
 
-const buildModel = (
-  keyword: Keyword,
+const buildModel = <K extends Keyword>(
+  keyword: K,
   statics: TemplateStringsArray,
   holes: readonly Hole[],
-): StepModel => {
+): StepModel & { readonly keyword: K } => {
   const parts: string[] = []
   const captures: CaptureModel[] = []
   let current = partAt(statics, 0)
@@ -269,7 +412,7 @@ const buildModel = (
     current = consumeHole(current, hole, partAt(statics, i + 1), parts, captures)
   }
   parts.push(current)
-  const model: StepModel = { keyword, parts, captures }
+  const model: StepModel & { readonly keyword: K } = { keyword, parts, captures }
   assertUniqueCaptures(model, captures)
   return model
 }
@@ -326,26 +469,24 @@ const asThenContext = (ctx: WhenContext | ThenContext): ThenContext => {
   throw new TypeError('A Then step ran without a Then context')
 }
 
-const asWhenContext = (ctx: WhenContext | ThenContext): WhenContext => ctx
-
-const makeWhenStepCtor = (keyword: Keyword): StepCtor => {
+const makeWhenStepCtor = (): StepCtor<WhenContext, 'When'> => {
   function ctor<const THoles extends readonly Hole[]>(
     statics: TemplateStringsArray,
     ...holes: THoles
-  ): StepBuilder<THoles>
+  ): StepBuilder<THoles, WhenContext, 'When'>
   function ctor<TArgs, const THoles extends readonly Hole[]>(
     statics: TemplateStringsArray,
     ...holes: THoles
-  ): StepBuilder<THoles, WhenContext, TArgs>
+  ): StepBuilder<THoles, WhenContext, 'When', TArgs>
   function ctor(statics: TemplateStringsArray, ...holes: readonly Hole[]): AnyValue {
-    return (handler: StepHandler<Record<string, AnyValue>, WhenContext>): Step => {
-      const model = buildModel(keyword, statics, holes)
-      const _step: Step = {
+    return (handler: StepHandler<Record<string, AnyValue>, WhenContext>): Step<'When'> => {
+      const model = buildModel('When', statics, holes)
+      const _step: Step<'When'> = {
         ...StepTag,
         model,
-        run: (values: Readonly<Record<string, string>>, ctx: WhenContext | ThenContext) =>
+        run: (values: Readonly<Record<string, string>>, ctx) =>
           decodeCaps(model, values).pipe(
-            Effect.flatMap((caps) => Effect.promise(() => Promise.resolve(handler(asWhenContext(ctx), caps)))),
+            Effect.flatMap((caps) => Effect.promise(() => Promise.resolve(handler(ctx, caps)))),
           ),
       }
       return _step
@@ -354,28 +495,58 @@ const makeWhenStepCtor = (keyword: Keyword): StepCtor => {
   return ctor
 }
 
-const makeThenStepCtor = (keyword: Keyword): ThenStepCtor => {
+const makeWitnessStep = <K extends 'Then' | ContinuationKind>(
+  keyword: WrittenKeyword<K>,
+  statics: TemplateStringsArray,
+  holes: readonly Hole[],
+  handler: StepHandler<Record<string, AnyValue>, ThenContext, ThenResult>,
+): Step<K> => {
+  const model = buildModel(keyword, statics, holes)
+  const _step: Step<K> = {
+    ...StepTag,
+    model,
+    run: (values: Readonly<Record<string, string>>, ctx: WhenContext | ThenContext) => {
+      const thenCtx = asThenContext(ctx)
+      return decodeCaps(model, values).pipe(
+        Effect.flatMap((caps) => Effect.promise(() => Promise.resolve(handler(thenCtx, caps)))),
+        Effect.flatMap((returned) => {
+          const failure = Witness.violation(thenCtx, returned, displayPattern(model))
+          return failure === undefined ? Effect.void : Effect.fail(failure)
+        }),
+      )
+    },
+  }
+  return _step
+}
+
+const makeThenStepCtor = (): ThenStepCtor => {
   function ctor<const THoles extends readonly Hole[]>(
     statics: TemplateStringsArray,
     ...holes: THoles
-  ): StepBuilder<THoles, ThenContext>
+  ): ThenStepBuilder<THoles>
   function ctor<TArgs, const THoles extends readonly Hole[]>(
     statics: TemplateStringsArray,
     ...holes: THoles
-  ): StepBuilder<THoles, ThenContext, TArgs>
+  ): ThenStepBuilder<THoles, TArgs>
   function ctor(statics: TemplateStringsArray, ...holes: readonly Hole[]): AnyValue {
-    return (handler: StepHandler<Record<string, AnyValue>, ThenContext>): Step => {
-      const model = buildModel(keyword, statics, holes)
-      const _step: Step = {
-        ...StepTag,
-        model,
-        run: (values: Readonly<Record<string, string>>, ctx: WhenContext | ThenContext) =>
-          decodeCaps(model, values).pipe(
-            Effect.flatMap((caps) => Effect.promise(() => Promise.resolve(handler(asThenContext(ctx), caps)))),
-          ),
-      }
-      return _step
-    }
+    return (handler: StepHandler<Record<string, AnyValue>, ThenContext, ThenResult>): Step<'Then'> =>
+      makeWitnessStep('Then', statics, holes, handler)
+  }
+  return ctor
+}
+
+const makeContinuationStepCtor = (keyword: 'And' | 'But' | 'Star'): ContinuationStepCtor => {
+  function ctor<const THoles extends readonly Hole[]>(
+    statics: TemplateStringsArray,
+    ...holes: THoles
+  ): ContinuationStepBuilder<THoles>
+  function ctor<TArgs, const THoles extends readonly Hole[]>(
+    statics: TemplateStringsArray,
+    ...holes: THoles
+  ): ContinuationStepBuilder<THoles, TArgs>
+  function ctor(statics: TemplateStringsArray, ...holes: readonly Hole[]): AnyValue {
+    return (handler: StepHandler<Record<string, AnyValue>, ThenContext, ThenResult>): Step<ContinuationKind> =>
+      makeWitnessStep<ContinuationKind>(keyword, statics, holes, handler)
   }
   return ctor
 }
@@ -390,12 +561,12 @@ const makeGivenStepCtor = (): GivenStepCtor => {
     ...holes: THoles
   ): GivenStepBuilder<THoles, TArgs>
   function ctor(statics: TemplateStringsArray, ...holes: readonly Hole[]): AnyValue {
-    return (registered: Control<Record<string, AnyValue>>): Step => {
+    return (registered: Control<Record<string, AnyValue>>): Step<'Given'> => {
       if (!isControl(registered)) {
         throw new TypeError(`Given takes a registered control, not a step handler`)
       }
       const model = buildModel('Given', statics, holes)
-      const _step: Step = {
+      const _step: Step<'Given'> = {
         ...StepTag,
         model,
         run: (values: Readonly<Record<string, string>>) =>
@@ -410,13 +581,13 @@ const makeGivenStepCtor = (): GivenStepCtor => {
 }
 
 export const Given: GivenStepCtor = makeGivenStepCtor()
-export const When: StepCtor = makeWhenStepCtor('When')
-export const Then: ThenStepCtor = makeThenStepCtor('Then')
-export const And: ContinuationStepCtor = makeThenStepCtor('And')
-export const But: ContinuationStepCtor = makeThenStepCtor('But')
-export const Star: ContinuationStepCtor = makeThenStepCtor('Star')
+export const When: StepCtor<WhenContext, 'When'> = makeWhenStepCtor()
+export const Then: ThenStepCtor = makeThenStepCtor()
+export const And: ContinuationStepCtor = makeContinuationStepCtor('And')
+export const But: ContinuationStepCtor = makeContinuationStepCtor('But')
+export const Star: ContinuationStepCtor = makeContinuationStepCtor('Star')
 
-export const Steps = <TArgs>(...steps: readonly Step<TArgs>[]): Step<TArgs>[] => [...steps]
+export const Steps = <const TSteps extends readonly AnyStep[]>(...steps: TSteps): TSteps => steps
 
 const isNonNullObject = (value: unknown): value is object => {
   if (typeof value !== 'object') return false
@@ -433,7 +604,7 @@ const hasStepFields = (value: object): boolean => {
   return hasModelAndRun(value)
 }
 
-export const isStep = <TArgs>(value: unknown): value is Step<TArgs> => {
+export const isStep = <TArgs>(value: unknown): value is AnyStep<TArgs> => {
   if (!isNonNullObject(value)) return false
   return hasStepFields(value)
 }

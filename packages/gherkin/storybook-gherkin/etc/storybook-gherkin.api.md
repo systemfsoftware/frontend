@@ -8,7 +8,6 @@ import { Assertion } from 'vitest';
 import { Canvas as Canvas_2 } from 'storybook/internal/csf';
 import { Context } from 'effect';
 import { Effect } from 'effect';
-import { ExpectStatic } from 'vitest';
 import { Meta } from 'storybook/internal/csf';
 import { PlayFunction } from 'storybook/internal/csf';
 import { Renderer } from 'storybook/internal/csf';
@@ -21,6 +20,12 @@ import { YieldableError } from 'effect/Cause';
 
 // @public (undocumented)
 export const And: ContinuationStepCtor;
+
+// @public
+export type AnyKindStep<TArgs = unknown> = Step<StepKind, TArgs>;
+
+// @public (undocumented)
+export type AnyStep<TArgs = unknown> = Step<'Given', TArgs> | Step<'When', TArgs> | Step<'Then', TArgs> | Step<ContinuationKind, TArgs>;
 
 // Warning: (ae-forgotten-export) The symbol "BackgroundNotGiven_base" needs to be exported by the entry point index.d.ts
 //
@@ -93,10 +98,13 @@ export interface CaptureModel {
 export type ConcreteKeyword = 'Given' | 'When' | 'Then';
 
 // @public (undocumented)
-export type ContinuationStepBuilder<THoles extends readonly Hole[], TArgs = unknown> = StepBuilder<THoles, ThenContext, TArgs>;
+export type ContinuationKind = 'Continuation';
 
 // @public (undocumented)
-export type ContinuationStepCtor = StepCtor<ThenContext>;
+export type ContinuationStepBuilder<THoles extends readonly Hole[], TArgs = unknown> = StepBuilder<THoles, ThenContext, ContinuationKind, TArgs>;
+
+// @public (undocumented)
+export type ContinuationStepCtor = StepCtor<ThenContext, ContinuationKind>;
 
 // Warning: (ae-forgotten-export) The symbol "ControlTag" needs to be exported by the entry point index.d.ts
 //
@@ -141,7 +149,7 @@ export type ExampleRow = {
 // @public (undocumented)
 export interface Feature<M extends CSF4Meta, TArgs = unknown> {
     // (undocumented)
-    readonly background: (...steps: readonly Step<TArgs>[]) => void;
+    readonly background: (...steps: readonly AnyStep<TArgs>[]) => void;
     // (undocumented)
     readonly meta: M;
     // (undocumented)
@@ -163,6 +171,14 @@ export const feature: {
 // @public (undocumented)
 export interface FeatureOptions {
     readonly context?: Context.Context<never>;
+}
+
+// Warning: (ae-forgotten-export) The symbol "ForeignWitness_base" needs to be exported by the entry point index.d.ts
+//
+// @public (undocumented)
+export class ForeignWitness extends ForeignWitness_base {
+    // (undocumented)
+    get message(): string;
 }
 
 // @public (undocumented)
@@ -187,7 +203,7 @@ export class GivenContinuation extends GivenContinuation_base {
 // @public (undocumented)
 export interface GivenStepBuilder<THoles extends readonly Hole[], TArgs = unknown> {
     // (undocumented)
-    (registered: Control<CapsOf<THoles>>): Step<TArgs>;
+    (registered: Control<CapsOf<THoles>>): Step<'Given', TArgs>;
 }
 
 // @public (undocumented)
@@ -237,9 +253,9 @@ export interface OutlineFn<TArgs> {
     // Warning: (ae-forgotten-export) The symbol "ScenarioTitle" needs to be exported by the entry point index.d.ts
     //
     // (undocumented)
-    <TName extends string>(name: ScenarioTitle<TName>, ...steps: readonly StepArg<TArgs>[]): OutlineBuilder<TArgs>;
+    <TName extends string, const TSteps extends readonly StepArg<TArgs>[]>(name: ScenarioTitle<TName>, ...steps: TSteps & SequenceGuard<TSteps>): OutlineBuilder<TArgs>;
     // (undocumented)
-    <TName extends string>(name: ScenarioTitle<TName>, options: ScenarioOptions, ...steps: readonly StepArg<TArgs>[]): OutlineBuilder<TArgs>;
+    <TName extends string, const TSteps extends readonly StepArg<TArgs>[]>(name: ScenarioTitle<TName>, options: ScenarioOptions, ...steps: TSteps & SequenceGuard<TSteps>): OutlineBuilder<TArgs>;
 }
 
 // Warning: (ae-forgotten-export) The symbol "OutlineInconsistentKeys_base" needs to be exported by the entry point index.d.ts
@@ -290,9 +306,9 @@ export interface RuleScope<TArgs> {
 // @public (undocumented)
 export interface ScenarioFn<TArgs> {
     // (undocumented)
-    <TName extends string>(name: ScenarioTitle<TName>, ...steps: readonly StepArg<TArgs>[]): StoryInput<TArgs>;
+    <TName extends string, const TSteps extends readonly StepArg<TArgs>[]>(name: ScenarioTitle<TName>, ...steps: TSteps & SequenceGuard<TSteps>): StoryInput<TArgs>;
     // (undocumented)
-    <TName extends string>(name: ScenarioTitle<TName>, options: ScenarioOptions, ...steps: readonly StepArg<TArgs>[]): StoryInput<TArgs>;
+    <TName extends string, const TSteps extends readonly StepArg<TArgs>[]>(name: ScenarioTitle<TName>, options: ScenarioOptions, ...steps: TSteps & SequenceGuard<TSteps>): StoryInput<TArgs>;
 }
 
 // @public (undocumented)
@@ -300,39 +316,59 @@ export interface ScenarioOptions {
     readonly with?: Readonly<Record<string, string>>;
 }
 
+// Warning: (ae-forgotten-export) The symbol "SequenceArgs" needs to be exported by the entry point index.d.ts
+// Warning: (ae-forgotten-export) The symbol "GuardVerdict" needs to be exported by the entry point index.d.ts
+// Warning: (ae-forgotten-export) The symbol "SequenceVerdict" needs to be exported by the entry point index.d.ts
+//
+// @public (undocumented)
+export type SequenceGuard<Args extends SequenceArgs> = GuardVerdict<SequenceVerdict<Args, 'Initial'>>;
+
+// @public (undocumented)
+export type SequenceRule = 'SecondWhen' | 'GivenContinuation' | 'GivenAfterWhen' | 'WhenAfterThen' | 'OpaqueSequence' | 'NoThen';
+
+// @public (undocumented)
+export type SequenceViolation<Rule extends SequenceRule> = {
+    readonly [sequenceViolation]: Rule;
+};
+
 // @public (undocumented)
 export const Star: ContinuationStepCtor;
 
 // Warning: (ae-forgotten-export) The symbol "StepTag" needs to be exported by the entry point index.d.ts
 //
 // @public (undocumented)
-export interface Step<_TArgs = unknown> extends StepTag {
+export interface Step<K extends StepKind = StepPhase, _TArgs = unknown> extends StepTag {
     // (undocumented)
-    readonly model: StepModel;
+    readonly model: StepModel & {
+        readonly keyword: WrittenKeyword<K>;
+    };
     // (undocumented)
-    readonly run: (values: Readonly<Record<string, string>>, ctx: WhenContext | ThenContext) => Effect.Effect<void, CaptureDecodeFailed>;
+    readonly run: (values: Readonly<Record<string, string>>, ctx: WhenContext | ThenContext) => Effect.Effect<void, CaptureDecodeFailed | ForeignWitness>;
 }
 
 // @public
-export type StepArg<TArgs> = Step<TArgs> | readonly Step<TArgs>[];
+export type StepArg<TArgs> = AnyKindStep<TArgs> | readonly AnyKindStep<TArgs>[];
 
 // @public (undocumented)
-export interface StepBuilder<THoles extends readonly Hole[], TCtx extends WhenContext = WhenContext, TArgs = unknown> {
+export interface StepBuilder<THoles extends readonly Hole[], TCtx extends WhenContext = WhenContext, TKind extends StepKind = 'When', TArgs = unknown> {
     // (undocumented)
-    (handler: StepHandler<CapsOf<THoles>, TCtx>): Step<TArgs>;
+    (handler: StepHandler<CapsOf<THoles>, TCtx, StepResultOf<TKind>>): Step<TKind, TArgs>;
 }
 
 // @public (undocumented)
-export type StepCtor<TCtx extends WhenContext = WhenContext> = {
-    <const THoles extends readonly Hole[]>(statics: TemplateStringsArray, ...holes: THoles): StepBuilder<THoles, TCtx>;
-    <TArgs, const THoles extends readonly Hole[] = readonly Hole[]>(statics: TemplateStringsArray, ...holes: THoles): StepBuilder<THoles, TCtx, TArgs>;
+export type StepCtor<TCtx extends WhenContext = WhenContext, TKind extends StepKind = 'When'> = {
+    <const THoles extends readonly Hole[]>(statics: TemplateStringsArray, ...holes: THoles): StepBuilder<THoles, TCtx, TKind>;
+    <TArgs, const THoles extends readonly Hole[] = readonly Hole[]>(statics: TemplateStringsArray, ...holes: THoles): StepBuilder<THoles, TCtx, TKind, TArgs>;
 };
 
 // @public (undocumented)
 export type StepFn = (label: string, fn: () => Promise<void>) => Promise<void> | void;
 
 // @public (undocumented)
-export type StepHandler<TCaps, TCtx extends WhenContext = WhenContext> = (ctx: TCtx, caps: TCaps) => void | Promise<void>;
+export type StepHandler<TCaps, TCtx extends WhenContext = WhenContext, TResult = void> = (ctx: TCtx, caps: TCaps) => TResult | Promise<TResult>;
+
+// @public (undocumented)
+export type StepKind = StepPhase | ContinuationKind;
 
 // @public (undocumented)
 export interface StepModel {
@@ -344,7 +380,13 @@ export interface StepModel {
 }
 
 // @public (undocumented)
-export const Steps: <TArgs>(...steps: readonly Step<TArgs>[]) => Step<TArgs>[];
+export type StepPhase = 'Given' | 'When' | 'Then';
+
+// @public
+export type StepResultOf<K extends StepKind> = [K] extends ['Given' | 'When'] ? void : ThenResult;
+
+// @public (undocumented)
+export const Steps: <const TSteps extends readonly AnyStep[]>(...steps: TSteps) => TSteps;
 
 // @public (undocumented)
 export interface StoryInput<TArgs = unknown> {
@@ -362,16 +404,22 @@ export const Then: ThenStepCtor;
 // @public (undocumented)
 export interface ThenContext extends WhenContext {
     // (undocumented)
-    readonly expect: Omit<ExpectStatic, 'element'> & {
-        <T>(actual: T, message?: string): Assertion<Promise<void>, T>;
-    };
+    readonly eventually: WitnessEventually;
+    // (undocumented)
+    readonly expect: WitnessExpect;
 }
 
 // @public (undocumented)
-export type ThenStepBuilder<THoles extends readonly Hole[], TArgs = unknown> = StepBuilder<THoles, ThenContext, TArgs>;
+export type ThenResult = Witness | readonly [Witness, ...Witness[]];
 
 // @public (undocumented)
-export type ThenStepCtor = StepCtor<ThenContext>;
+export type ThenReturn = ThenResult | Promise<ThenResult>;
+
+// @public (undocumented)
+export type ThenStepBuilder<THoles extends readonly Hole[], TArgs = unknown> = StepBuilder<THoles, ThenContext, 'Then', TArgs>;
+
+// @public (undocumented)
+export type ThenStepCtor = StepCtor<ThenContext, 'Then'>;
 
 // Warning: (ae-forgotten-export) The symbol "UnresolvedCapture_base" needs to be exported by the entry point index.d.ts
 //
@@ -382,7 +430,15 @@ export class UnresolvedCapture extends UnresolvedCapture_base {
 }
 
 // @public (undocumented)
-export const When: StepCtor;
+export const When: StepCtor<WhenContext, 'When'>;
+
+// Warning: (ae-forgotten-export) The symbol "WhenAfterThen_base" needs to be exported by the entry point index.d.ts
+//
+// @public (undocumented)
+export class WhenAfterThen extends WhenAfterThen_base {
+    // (undocumented)
+    get message(): string;
+}
 
 // @public (undocumented)
 export interface WhenContext {
@@ -394,6 +450,41 @@ export interface WhenContext {
     // (undocumented)
     readonly userEvent: UserEventObject;
 }
+
+// @public (undocumented)
+export interface Witness {
+    // (undocumented)
+    readonly [witnessTag]: string;
+}
+
+// @public (undocumented)
+export const Witness: {
+    begin: typeof beginWitnessScope;
+    expect: typeof thenExpect;
+    eventually: typeof thenEventually;
+    violation: typeof thenReturnViolation;
+};
+
+// Warning: (ae-forgotten-export) The symbol "WitnessMember" needs to be exported by the entry point index.d.ts
+//
+// @public (undocumented)
+export type WitnessAssertion<T> = { readonly [K in keyof Assertion<Promise<void>, T>]: WitnessMember<Assertion<Promise<void>, T>[K]>; };
+
+// @public
+export type WitnessEventually = (fn: () => Witness | Promise<Witness>) => Promise<Witness>;
+
+// @public (undocumented)
+export type WitnessExpect = <T>(actual: T, message?: string) => WitnessAssertion<T>;
+
+// @public (undocumented)
+export type WrittenKeyword<K extends StepKind> = K extends ContinuationKind ? 'And' | 'But' | 'Star' : K;
+
+// Warnings were encountered during analysis:
+//
+// dist/index.d.ts:216:3 - (ae-forgotten-export) The symbol "beginWitnessScope" needs to be exported by the entry point index.d.ts
+// dist/index.d.ts:217:3 - (ae-forgotten-export) The symbol "thenExpect" needs to be exported by the entry point index.d.ts
+// dist/index.d.ts:218:3 - (ae-forgotten-export) The symbol "thenEventually" needs to be exported by the entry point index.d.ts
+// dist/index.d.ts:219:3 - (ae-forgotten-export) The symbol "thenReturnViolation" needs to be exported by the entry point index.d.ts
 
 // (No @packageDocumentation comment for this package)
 
