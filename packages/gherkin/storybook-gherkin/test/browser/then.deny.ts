@@ -20,7 +20,15 @@ const denyUnsettledWitness = (): void => {
   Then`the page loads`(() => Promise.resolve())
 }
 
+const denyEmptyEventually = (): void => {
+  Then`the page loads`((ctx) =>
+    // @ts-expect-error an eventually callback must return the witness an assertion mints
+    ctx.eventually(() => {})
+  )
+}
+
 void emptyWitness
 void denyEmptyHandler
 void denyVoidHandler
 void denyUnsettledWitness
+void denyEmptyEventually

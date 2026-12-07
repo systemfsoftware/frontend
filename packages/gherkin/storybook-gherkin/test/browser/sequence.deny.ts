@@ -1,5 +1,5 @@
 import type { Feature } from '../../src/Feature.js'
-import { And, capture, control, Given, Then, When } from '../../src/index.js'
+import { And, But, capture, control, Given, Star, Then, When } from '../../src/index.js'
 import type { AnyStep, Step } from '../../src/index.js'
 
 declare const feature: Feature<never>
@@ -11,6 +11,8 @@ const firstWhen = When`the system greets the user`(() => {})
 const secondWhen = When`the system greets the user a second time`(() => {})
 const thenStep = Then`the greeting names the user`((ctx) => ctx.expect(true).toBe(true))
 const andThen = And`the greeting stays visible`((ctx) => ctx.expect(true).toBe(true))
+const butThen = But`the greeting stays visible`((ctx) => ctx.expect(true).toBe(true))
+const starThen = Star`the greeting stays visible`((ctx) => ctx.expect(true).toBe(true))
 
 const denyTwoWhens = (): void => {
   // @ts-expect-error a second When is refused; an And after a When counts as that second When
@@ -37,6 +39,55 @@ const denyWhenAfterThen = (): void => {
   feature.scenario('an action written after an asserted outcome', thenStep, firstWhen, thenStep)
 }
 
+const denyLeadingAnd = (): void => {
+  // @ts-expect-error an And with no keyword before it has nothing to continue
+  feature.scenario('a continuation with nothing before it', andThen, thenStep)
+}
+
+const denyLeadingBut = (): void => {
+  // @ts-expect-error a But with no keyword before it has nothing to continue
+  feature.scenario('a continuation with nothing before it', butThen, thenStep)
+}
+
+const denyLeadingStar = (): void => {
+  // @ts-expect-error a * with no keyword before it has nothing to continue
+  feature.scenario('a continuation with nothing before it', starThen, thenStep)
+}
+
+const denyAndAfterGiven = (): void => {
+  // @ts-expect-error an And after a Given continues it into a step handler; write its own Given
+  feature.scenario('a precondition continued by And', given, andThen, thenStep)
+}
+
+const denyButAfterGiven = (): void => {
+  // @ts-expect-error a But after a Given continues it into a step handler; write its own Given
+  feature.scenario('a precondition continued by But', given, butThen, thenStep)
+}
+
+const denyStarAfterGiven = (): void => {
+  // @ts-expect-error a * after a Given continues it into a step handler; write its own Given
+  feature.scenario('a precondition continued by *', given, starThen, thenStep)
+}
+
+const whenOnlySteps: readonly Step<'When'>[] = [firstWhen]
+
+const denyWhenOnlyStepArray = (): void => {
+  // @ts-expect-error an opaque array of actions cannot prove a single When
+  feature.scenario('an array of actions only', whenOnlySteps, thenStep)
+}
+
+const continuationSteps: readonly Step<'Continuation'>[] = [andThen]
+
+const allowContinuationArrayAfterThen = (): void => {
+  feature.scenario('assertions continued as an opaque array', given, firstWhen, thenStep, continuationSteps)
+}
+
+const thenOrContinuationSteps: readonly Step<'Then' | 'Continuation'>[] = [thenStep, andThen]
+
+const allowThenOrContinuationArrayAfterThen = (): void => {
+  feature.scenario('assertions continued as a mixed opaque array', given, firstWhen, thenStep, thenOrContinuationSteps)
+}
+
 const opaqueSteps: AnyStep[] = [given, firstWhen, thenStep]
 
 const denySpreadOpaqueStepArray = (): void => {
@@ -45,14 +96,14 @@ const denySpreadOpaqueStepArray = (): void => {
 }
 
 const denyOpaqueStepArray = (): void => {
-  // @ts-expect-error an opaque AnyStep array carries a union kind, so it is refused as a second When
+  // @ts-expect-error an opaque AnyStep array's element kind is a union, so no single phase is proven
   feature.scenario('an opaque step array passed as one group', opaqueSteps)
 }
 
 declare const opaqueStepArg: AnyStep
 
 const denyOpaqueStepArg = (): void => {
-  // @ts-expect-error a single step carrying a union kind cannot prove its phase, so it is refused as a second When
+  // @ts-expect-error a single step carrying a union kind cannot prove its phase
   feature.scenario('an opaque step passed as one argument', given, opaqueStepArg, thenStep)
 }
 
@@ -90,6 +141,15 @@ void denyAndAfterWhen
 void denyGivenAfterWhen
 void denyNoThen
 void denyWhenAfterThen
+void denyLeadingAnd
+void denyLeadingBut
+void denyLeadingStar
+void denyAndAfterGiven
+void denyButAfterGiven
+void denyStarAfterGiven
+void denyWhenOnlyStepArray
+void allowContinuationArrayAfterThen
+void allowThenOrContinuationArrayAfterThen
 void denySpreadOpaqueStepArray
 void denyOpaqueStepArray
 void denyOpaqueStepArg

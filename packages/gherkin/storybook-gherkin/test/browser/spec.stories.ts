@@ -102,6 +102,7 @@ const continuedGiven = () =>
   f.scenario(
     'a precondition continued by And',
     { with: { user: 'alice' } },
+    // @ts-expect-error the And below continues this Given; this story proves the runtime guard too
     Given`the user ${capture('user')} has an account`(accountExists),
     And`the account is funded`((ctx) => ctx.expect(true).toBe(true)),
     Then`the greeting names the user`((ctx) => ctx.expect(true).toBe(true)),

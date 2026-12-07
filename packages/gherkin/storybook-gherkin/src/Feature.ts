@@ -20,6 +20,7 @@ import {
   WhenAfterThen,
 } from './Errors.schema.js'
 import type {
+  AnyKindStep,
   AnyStep,
   ConcreteKeyword,
   ExampleRow,
@@ -59,7 +60,7 @@ export interface FeatureOptions {
  * Anything positional after the scenario name: a step, a step group from
  * `Steps(...)`, or — in first position only — an options object.
  */
-export type StepArg<TArgs> = AnyStep<TArgs> | readonly AnyStep<TArgs>[]
+export type StepArg<TArgs> = AnyKindStep<TArgs> | readonly AnyKindStep<TArgs>[]
 
 /**
  * A scenario title names a concrete situation in natural-language prose. Two

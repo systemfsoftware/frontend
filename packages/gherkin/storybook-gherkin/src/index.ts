@@ -18,6 +18,7 @@ export type {
 } from './Feature.js'
 export { And, But, Given, Star, Steps, Then, When } from './Steps.js'
 export type {
+  AnyKindStep,
   AnyStep,
   Canvas,
   CapsOf,

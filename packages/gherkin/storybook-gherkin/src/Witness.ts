@@ -18,7 +18,12 @@ export type WitnessAssertion<T> = {
 
 export type WitnessExpect = <T>(actual: T, message?: string) => WitnessAssertion<T>
 
-export type WitnessEventually = (fn: () => void | Promise<void>) => Promise<Witness>
+/**
+ * Retries until the callback stops throwing, then answers the witness. The
+ * callback must return the witness an assertion mints, so an eventual `Then`
+ * with no assertion in it does not compile.
+ */
+export type WitnessEventually = (fn: () => Witness | Promise<Witness>) => Promise<Witness>
 
 export type RealExpect = <A = unknown>(actual: A, message?: string) => object
 
@@ -31,7 +36,6 @@ type Reflected<A = unknown> = A
 type Callable = (this: object, ...args: MemberValue[]) => MemberValue
 
 type WitnessMember<M> = M extends Assertion<infer _R, infer V> ? WitnessAssertion<V>
-  : M extends (...args: infer A) => Promise<void> ? (...args: A) => Promise<Witness>
   : M extends (...args: infer A) => infer R ? R extends Promise<void> ? (...args: A) => Promise<Witness>
     : M
   : M

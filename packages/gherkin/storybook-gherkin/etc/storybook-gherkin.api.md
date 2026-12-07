@@ -21,6 +21,9 @@ import { YieldableError } from 'effect/Cause';
 // @public (undocumented)
 export const And: ContinuationStepCtor;
 
+// @public
+export type AnyKindStep<TArgs = unknown> = Step<StepKind, TArgs>;
+
 // @public (undocumented)
 export type AnyStep<TArgs = unknown> = Step<'Given', TArgs> | Step<'When', TArgs> | Step<'Then', TArgs> | Step<ContinuationKind, TArgs>;
 
@@ -316,13 +319,12 @@ export interface ScenarioOptions {
 // Warning: (ae-forgotten-export) The symbol "SequenceArgs" needs to be exported by the entry point index.d.ts
 // Warning: (ae-forgotten-export) The symbol "GuardVerdict" needs to be exported by the entry point index.d.ts
 // Warning: (ae-forgotten-export) The symbol "SequenceVerdict" needs to be exported by the entry point index.d.ts
-// Warning: (ae-forgotten-export) The symbol "InitialSequenceState" needs to be exported by the entry point index.d.ts
 //
 // @public (undocumented)
-export type SequenceGuard<Args extends SequenceArgs> = GuardVerdict<SequenceVerdict<Args, InitialSequenceState>>;
+export type SequenceGuard<Args extends SequenceArgs> = GuardVerdict<SequenceVerdict<Args, 'Initial'>>;
 
 // @public (undocumented)
-export type SequenceRule = 'SecondWhen' | 'GivenAfterWhen' | 'WhenAfterThen' | 'NoThen';
+export type SequenceRule = 'SecondWhen' | 'GivenContinuation' | 'GivenAfterWhen' | 'WhenAfterThen' | 'OpaqueSequence' | 'NoThen';
 
 // @public (undocumented)
 export type SequenceViolation<Rule extends SequenceRule> = {
@@ -345,7 +347,7 @@ export interface Step<K extends StepKind = StepPhase, _TArgs = unknown> extends 
 }
 
 // @public
-export type StepArg<TArgs> = AnyStep<TArgs> | readonly AnyStep<TArgs>[];
+export type StepArg<TArgs> = AnyKindStep<TArgs> | readonly AnyKindStep<TArgs>[];
 
 // @public (undocumented)
 export interface StepBuilder<THoles extends readonly Hole[], TCtx extends WhenContext = WhenContext, TKind extends StepKind = 'When', TArgs = unknown> {
@@ -380,8 +382,8 @@ export interface StepModel {
 // @public (undocumented)
 export type StepPhase = 'Given' | 'When' | 'Then';
 
-// @public (undocumented)
-export type StepResultOf<K extends StepKind> = K extends 'When' | 'Given' ? void : ThenResult;
+// @public
+export type StepResultOf<K extends StepKind> = [K] extends ['Given' | 'When'] ? void : ThenResult;
 
 // @public (undocumented)
 export const Steps: <const TSteps extends readonly AnyStep[]>(...steps: TSteps) => TSteps;
@@ -468,8 +470,8 @@ export const Witness: {
 // @public (undocumented)
 export type WitnessAssertion<T> = { readonly [K in keyof Assertion<Promise<void>, T>]: WitnessMember<Assertion<Promise<void>, T>[K]>; };
 
-// @public (undocumented)
-export type WitnessEventually = (fn: () => void | Promise<void>) => Promise<Witness>;
+// @public
+export type WitnessEventually = (fn: () => Witness | Promise<Witness>) => Promise<Witness>;
 
 // @public (undocumented)
 export type WitnessExpect = <T>(actual: T, message?: string) => WitnessAssertion<T>;
@@ -479,10 +481,10 @@ export type WrittenKeyword<K extends StepKind> = K extends ContinuationKind ? 'A
 
 // Warnings were encountered during analysis:
 //
-// dist/index.d.ts:211:3 - (ae-forgotten-export) The symbol "beginWitnessScope" needs to be exported by the entry point index.d.ts
-// dist/index.d.ts:212:3 - (ae-forgotten-export) The symbol "thenExpect" needs to be exported by the entry point index.d.ts
-// dist/index.d.ts:213:3 - (ae-forgotten-export) The symbol "thenEventually" needs to be exported by the entry point index.d.ts
-// dist/index.d.ts:214:3 - (ae-forgotten-export) The symbol "thenReturnViolation" needs to be exported by the entry point index.d.ts
+// dist/index.d.ts:216:3 - (ae-forgotten-export) The symbol "beginWitnessScope" needs to be exported by the entry point index.d.ts
+// dist/index.d.ts:217:3 - (ae-forgotten-export) The symbol "thenExpect" needs to be exported by the entry point index.d.ts
+// dist/index.d.ts:218:3 - (ae-forgotten-export) The symbol "thenEventually" needs to be exported by the entry point index.d.ts
+// dist/index.d.ts:219:3 - (ae-forgotten-export) The symbol "thenReturnViolation" needs to be exported by the entry point index.d.ts
 
 // (No @packageDocumentation comment for this package)
 
