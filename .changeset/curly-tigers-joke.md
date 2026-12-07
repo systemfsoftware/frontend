@@ -2,4 +2,4 @@
 "@systemfsoftware/storybook-gherkin": major
 ---
 
-Feature stories leave the component manifest unless the meta carries a literal '!manifest' tag or the feature opts in with manifest: true; feature construction throws ManifestTagMissing otherwise.
+A feature's stories leave the component manifest: its meta carries the literal '!manifest' tag. A meta without that tag, and without `manifest: true` plus the literal 'manifest' tag, throws ManifestTagMissing at construction.

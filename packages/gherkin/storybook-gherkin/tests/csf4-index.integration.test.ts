@@ -6,7 +6,7 @@ import { loadCsf } from 'storybook/internal/csf-tools'
 
 const Feature = makeFeature({ it })
 
-const fixturePath = 'tests/__fixtures__/csf4-index/journey.stories.ts'
+const fixturePath = `${import.meta.dirname}/__fixtures__/csf4-index/journey.stories.ts`
 
 const indexedFile = Effect.gen(function*() {
   const fs = yield* FileSystem
