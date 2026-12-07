@@ -258,33 +258,43 @@ interface SequenceBad<Rule extends SequenceRule> {
 
 type InitialSequenceState = { readonly prev: 'Given'; readonly when: false; readonly then: false }
 
-type KindOfKeyword<W extends Keyword> = W extends 'And' | 'But' | 'Star' ? ContinuationKind
-  : W extends StepPhase ? W
+/**
+ * Rule for this guard: no conditional type may distribute over its input. A
+ * naked `X extends Y` over a union judges each member separately and answers a
+ * union of verdicts, and one acceptable member then satisfies the guard. Every
+ * tested parameter is therefore wrapped in a one-element tuple: write `[X]`
+ * around the tested type, never a bare `X extends`. `IsUnion` is the deliberate
+ * exception: distributing over its input is how it detects a union, and its
+ * answer feeds a refusal.
+ */
+type KindOfKeyword<W extends Keyword> = [W] extends ['And' | 'But' | 'Star'] ? ContinuationKind
+  : W
+
+type KindOf<S> = [S] extends [{ readonly model: { readonly keyword: infer W extends Keyword } }] ? KindOfKeyword<W>
   : never
 
-type KindOf<S> = S extends { readonly model: { readonly keyword: infer W extends Keyword } } ? KindOfKeyword<W>
+type ResolvePhase<K extends StepKind, Prev extends ConcreteKeyword> = [K] extends [ContinuationKind] ? Prev
+  : [K] extends [StepPhase] ? K
   : never
 
-type ResolvePhase<K extends StepKind, Prev extends ConcreteKeyword> = K extends ContinuationKind ? Prev
-  : K extends StepPhase ? K
-  : never
-
-type PhaseVerdict<K extends StepKind, S extends SequenceState> = ResolvePhase<K, S['prev']> extends
-  infer R extends ConcreteKeyword ? R extends 'Given' ? S['when'] extends true ? SequenceBad<'GivenAfterWhen'>
-    : S['then'] extends true ? SequenceBad<'GivenAfterWhen'>
-    : SequenceOk<{ prev: 'Given'; when: false; then: false }>
-  : R extends 'When' ? S['when'] extends true ? SequenceBad<'SecondWhen'>
-    : S['then'] extends true ? SequenceBad<'WhenAfterThen'>
+type ResolvePhaseVerdict<R, S extends SequenceState> = [R] extends ['Given']
+  ? [S['when']] extends [true] ? SequenceBad<'GivenAfterWhen'>
+  : [S['then']] extends [true] ? SequenceBad<'GivenAfterWhen'>
+  : SequenceOk<{ prev: 'Given'; when: false; then: false }>
+  : [R] extends ['When'] ? [S['when']] extends [true] ? SequenceBad<'SecondWhen'>
+    : [S['then']] extends [true] ? SequenceBad<'WhenAfterThen'>
     : SequenceOk<{ prev: 'When'; when: true; then: false }>
-  : SequenceOk<{ prev: 'Then'; when: S['when']; then: true }>
-  : never
+  : [R] extends ['Then'] ? SequenceOk<{ prev: 'Then'; when: S['when']; then: true }>
+  : SequenceBad<'SecondWhen'>
 
-type OpaqueKindVerdict<K extends StepKind, S extends SequenceState> = [K] extends ['Given']
-  ? S['when'] extends true ? SequenceBad<'GivenAfterWhen'>
-  : S['then'] extends true ? SequenceBad<'GivenAfterWhen'>
-  : SequenceOk<S>
-  : [K] extends ['When'] ? S['when'] extends true ? SequenceBad<'SecondWhen'>
-    : S['then'] extends true ? SequenceBad<'WhenAfterThen'>
+type PhaseVerdict<K extends StepKind, S extends SequenceState> = ResolvePhaseVerdict<ResolvePhase<K, S['prev']>, S>
+
+type OpaqueKindVerdict<K, S extends SequenceState> = [K] extends [never] ? SequenceBad<'SecondWhen'>
+  : [K] extends ['Given'] ? [S['when']] extends [true] ? SequenceBad<'GivenAfterWhen'>
+    : [S['then']] extends [true] ? SequenceBad<'GivenAfterWhen'>
+    : SequenceOk<S>
+  : [K] extends ['When'] ? [S['when']] extends [true] ? SequenceBad<'SecondWhen'>
+    : [S['then']] extends [true] ? SequenceBad<'WhenAfterThen'>
     : SequenceOk<{ prev: 'When'; when: true; then: false }>
   : [K] extends ['Then'] ? SequenceOk<{ prev: 'Then'; when: S['when']; then: true }>
   : SequenceBad<'SecondWhen'>
@@ -302,7 +312,8 @@ type GroupVerdict<A extends readonly AnyStep[], S extends SequenceState> = numbe
 type IsUnion<T, U = T> = T extends T ? ([U] extends [T] ? false : true) : never
 
 type SingleArgVerdict<A, S extends SequenceState> = [A] extends [AnyStep]
-  ? IsUnion<KindOf<A>> extends true ? SequenceBad<'SecondWhen'>
+  ? [KindOf<A>] extends [never] ? SequenceBad<'SecondWhen'>
+  : IsUnion<KindOf<A>> extends true ? SequenceBad<'SecondWhen'>
   : PhaseVerdict<Extract<KindOf<A>, StepKind>, S>
   : SequenceBad<'SecondWhen'>
 
@@ -310,19 +321,21 @@ type ArgVerdict<A, S extends SequenceState> = [A] extends [readonly AnyStep[]]
   ? GroupVerdict<Extract<A, readonly AnyStep[]>, S>
   : SingleArgVerdict<A, S>
 
-type SequenceVerdict<Args extends SequenceArgs, S extends SequenceState> = Args extends readonly [infer H, ...infer R]
-  ? NextSequenceVerdict<ArgVerdict<H, S>, R>
+type SequenceVerdict<Args extends SequenceArgs, S extends SequenceState> = [Args] extends [
+  readonly [infer H, ...infer R],
+] ? NextSequenceVerdict<ArgVerdict<H, S>, R>
   : SequenceOk<S>
 
-type NextSequenceVerdict<V, Rest> = V extends SequenceOk<infer S2 extends SequenceState>
-  ? Rest extends SequenceArgs ? SequenceVerdict<Rest, S2>
+type NextSequenceVerdict<V, Rest> = [V] extends [SequenceOk<infer S2 extends SequenceState>]
+  ? [Rest] extends [SequenceArgs] ? SequenceVerdict<Rest, S2>
   : SequenceOk<S2>
-  : V
+  : [V] extends [SequenceBad<SequenceRule>] ? V
+  : SequenceBad<'SecondWhen'>
 
-type GuardVerdict<V> = V extends SequenceOk<infer S extends SequenceState> ? S['then'] extends true ? object
+type GuardVerdict<V> = [V] extends [SequenceOk<infer S extends SequenceState>] ? [S['then']] extends [true] ? object
   : SequenceViolation<'NoThen'>
-  : V extends SequenceBad<infer Rule extends SequenceRule> ? SequenceViolation<Rule>
-  : object
+  : [V] extends [SequenceBad<infer Rule extends SequenceRule>] ? SequenceViolation<Rule>
+  : SequenceViolation<'SecondWhen'>
 
 export type SequenceGuard<Args extends SequenceArgs> = GuardVerdict<SequenceVerdict<Args, InitialSequenceState>>
 

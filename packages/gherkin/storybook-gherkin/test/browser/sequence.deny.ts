@@ -63,6 +63,13 @@ const denyAmbiguousStepArg = (): void => {
   feature.scenario('a step that may be a whole step group', given, ambiguousStepArg, thenStep)
 }
 
+declare const phaseTuples: [Step<'Given'>] | [Step<'Then'>]
+
+const denyUnionOfTupleSpreads = (): void => {
+  // @ts-expect-error a union of argument tuples spread into a scenario has no single sequence
+  feature.scenario('a union of argument tuples spread into a scenario', ...phaseTuples)
+}
+
 const mixedKindSteps: readonly Step<'When' | 'Then'>[] = [firstWhen, thenStep]
 
 const denyMixedKindStepArray = (): void => {
@@ -87,6 +94,7 @@ void denySpreadOpaqueStepArray
 void denyOpaqueStepArray
 void denyOpaqueStepArg
 void denyAmbiguousStepArg
+void denyUnionOfTupleSpreads
 void denyMixedKindStepArray
 void allowGivenPreconditionsThen
 void allowWhenThenAnd
