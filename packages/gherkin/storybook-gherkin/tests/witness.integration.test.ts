@@ -14,7 +14,7 @@ const mintedByFirstStep: { current?: Mint } = {}
 
 const playReusingAWitness = (): Promise<void> => {
   const preview = definePreview({ addons: [] })
-  const meta = preview.meta({ title: 'Conformance/ForeignWitness' })
+  const meta = preview.meta({ title: 'Conformance/ForeignWitness', tags: ['!manifest'] })
   const f = feature(meta, {})
   const story = meta.story(
     f.scenario(

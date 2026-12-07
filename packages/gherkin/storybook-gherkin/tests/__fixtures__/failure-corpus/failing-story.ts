@@ -12,7 +12,7 @@ const STEP = 'Then the greeting mentions {greeting}'
 const accountExists = control('the user has an account', () => {})
 
 const greetingStory = () =>
-  feature({ _tag: 'Meta' }, {}).scenario(
+  feature({ _tag: 'Meta', input: { tags: ['!manifest'] } }, {}).scenario(
     'Alice receives a greeting that names her',
     { with: { user: 'alice', greeting: 'Hello, alice' } },
     Given`the user ${capture('user')} has an account`(accountExists),

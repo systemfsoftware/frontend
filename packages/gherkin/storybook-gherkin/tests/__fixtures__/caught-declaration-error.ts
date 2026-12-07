@@ -7,7 +7,7 @@ import { asAssertionGroup } from './as-assertion-group.js'
 
 const caughtDeclarationErrorImpl = (title: string, steps: readonly AnyStep[]): Error | undefined => {
   const preview = definePreview({ addons: [] })
-  const meta = preview.meta({ title })
+  const meta = preview.meta({ title, tags: ['!manifest'] })
   const f = feature(meta, {})
   try {
     f.scenario('a scenario the sequence guard refuses', asAssertionGroup(...steps))

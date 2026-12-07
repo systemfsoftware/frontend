@@ -21,7 +21,7 @@ export const freshVisit = (): StagedVisit => ({ handedToStorybook: [], movingOn:
 const accountExists = control('the user has an account', () => undefined)
 
 const greetingStory = () =>
-  feature({ _tag: 'Meta' }, {}).scenario(
+  feature({ _tag: 'Meta', input: { tags: ['!manifest'] } }, {}).scenario(
     'Alice receives a greeting that names her',
     { with: { user: aliceGreeting.user, greeting: aliceGreeting.greeting } },
     Given`the user ${capture('user')} has an account`(accountExists),

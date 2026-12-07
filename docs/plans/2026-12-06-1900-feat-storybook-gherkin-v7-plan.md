@@ -90,6 +90,8 @@ PR1 → PR2 → PR3 → PR4 → PR5 → PR6, each on its predecessor's branch: a
 
 ### PR1: Storybook 11 workspace and the CSF4 indexer contract
 
+Waits on: nothing
+
 ### U1. Catalog to Storybook 11.0.2
 
 - **Goal:** the workspace builds, lints and tests on `storybook`, `@storybook/react-vite` and `@storybook/addon-vitest` 11.0.2.
@@ -107,6 +109,8 @@ PR1 → PR2 → PR3 → PR4 → PR5 → PR6, each on its predecessor's branch: a
 
 ### PR2: CSF4 emission
 
+Waits on: PR1 (start after merge)
+
 ### U3. Scenarios and outlines as CSF4 story inputs
 
 - **Goal:** V1, V2, KTD1, KTD6.
@@ -123,6 +127,8 @@ PR1 → PR2 → PR3 → PR4 → PR5 → PR6, each on its predecessor's branch: a
 
 ### PR3: The step context and fixture controls
 
+Waits on: PR2 (start after merge)
+
 ### U5. Keyword-split contexts (V7, KTD5)
 
 - **Files:** `src/Steps.ts`, `src/Feature.ts` (`buildStepContext`), `etc/storybook-gherkin.api.md`.
@@ -136,6 +142,8 @@ PR1 → PR2 → PR3 → PR4 → PR5 → PR6, each on its predecessor's branch: a
 - **Test scenarios:** tstyche refusals in `test-types/steps.tst.ts`: a `Given` given a handler, and a `Given` given a control whose captures do not match its holes, both fail typecheck. A browser story proves a control runs before the first render (the rendered component reads state the control set, with no `When`).
 
 ### PR4: Sequence and witness rules
+
+Waits on: PR3 (start after merge)
 
 ### U7. One `When` (V3, KTD2)
 
@@ -156,6 +164,8 @@ PR1 → PR2 → PR3 → PR4 → PR5 → PR6, each on its predecessor's branch: a
 
 ### PR5: Manifest tag, docs and the major changeset
 
+Waits on: PR4 (start after merge)
+
 ### U10. `!manifest` by default (V8, KTD7)
 
 - **Files:** `src/Feature.ts`, `src/Errors.schema.ts` (`ManifestTagMissing`), `test/browser/spec.stories.ts` (its meta gains `tags: ['!manifest']`), a jsdom test for the throw and the opt-in.
@@ -167,6 +177,8 @@ PR1 → PR2 → PR3 → PR4 → PR5 → PR6, each on its predecessor's branch: a
 - **Verification:** the changeset gate in `check.yml` passes; the summary and README contain no private names (V10 review against `npm pack --dry-run` output).
 
 ### PR6: Release 7.0.0 as latest
+
+Waits on: PR5 (start after merge)
 
 ### U12. Merge the release PR and confirm npm
 
