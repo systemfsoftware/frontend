@@ -1,10 +1,11 @@
-import { capture, feature, Given, Then, When } from '@systemfsoftware/storybook-gherkin'
+import { capture, control, feature, Given, Then, When } from '@systemfsoftware/storybook-gherkin'
 import '@vitest/browser/matchers'
+import { createElement } from 'react'
 import { expect } from 'storybook/test'
 
 import preview from '../../.storybook/preview.js'
 import { ComponentGreetsBob } from './component.stories.js'
-import { Greeting } from './greeting.js'
+import { announce, AnnouncedGreeting, Greeting } from './greeting.js'
 
 const meta = preview.meta({
   title: 'StorybookGherkin/Greeting',
@@ -16,11 +17,17 @@ export default meta
 
 const f = feature(meta, {})
 
+const accountExists = control('the user has an account', () => {})
+
+const greetingIsAnnounced = control('the page announces the greeting', (caps: { greeting: string }) => {
+  announce(caps.greeting)
+})
+
 export const AliceReceivesAGreeting = meta.story(
   f.scenario(
     'Alice receives a greeting that names her',
     { with: { user: 'alice', greeting: 'Hello, alice' } },
-    Given`the user ${capture('user')} has an account`(() => {}),
+    Given`the user ${capture('user')} has an account`(accountExists),
     When`the system greets ${capture('user')}`(() => {}),
     Then`the greeting mentions ${capture('user')} and reads "${capture('greeting')}"`(
       (_ctx, caps) => {
@@ -33,7 +40,7 @@ export const AliceReceivesAGreeting = meta.story(
 const GreetingsByName = f
   .scenarioOutline(
     'a greeting names the user it addresses',
-    Given`the user ${capture('user')} has an account`(() => {}),
+    Given`the user ${capture('user')} has an account`(accountExists),
     When`the system greets ${capture('user')}`(() => {}),
     Then`the greeting mentions ${capture('user')} and reads "${capture('greeting')}"`(
       (_ctx, caps) => {
@@ -49,22 +56,18 @@ const GreetingsByName = f
 export const AliceIsGreetedByName = meta.story(GreetingsByName['Alice is greeted by name']!)
 export const BobIsGreetedByName = meta.story(GreetingsByName['Bob is greeted by name']!)
 
-export const GreetingIsAnnounced = meta.story(
-  f.scenario(
+export const GreetingIsAnnounced = meta.story({
+  ...f.scenario(
     'the greeting is announced to the user',
     { with: { greeting: 'Hello, alice' } },
-    Given`the page announces "${capture('greeting')}"`((ctx, caps) => {
-      const announcement = document.createElement('p')
-      announcement.setAttribute('role', 'status')
-      announcement.textContent = caps.greeting
-      ctx.canvasElement.appendChild(announcement)
-    }),
+    Given`the page announces "${capture('greeting')}"`(greetingIsAnnounced),
     Then`the announcement is visible`((ctx) => ctx.expect(ctx.canvas.getByRole('status')).toBeVisible()),
     Then`the announcement reads "${capture('greeting')}"`((ctx, caps) =>
       ctx.expect(ctx.canvas.getByRole('status')).toMatchAriaInlineSnapshot(`- status: ${caps.greeting}`)
     ),
   ),
-)
+  render: () => createElement(AnnouncedGreeting),
+})
 
 export const JourneyReusesTheComponentStoryArgs = meta.story({
   ...f.scenario(

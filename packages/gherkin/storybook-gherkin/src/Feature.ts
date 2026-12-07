@@ -1,6 +1,6 @@
-import { Cause, Context, Deferred, Effect, Exit, Fiber } from 'effect'
+import { Cause, Context, Deferred, Effect, Exit, Fiber, Match } from 'effect'
 import { dual } from 'effect/Function'
-import type { Meta, Renderer } from 'storybook/internal/csf'
+import type { Meta, PlayFunction, Renderer } from 'storybook/internal/csf'
 import { expect as storybookExpect, screen } from 'storybook/test'
 import type { TestContext } from 'vitest'
 
@@ -15,12 +15,13 @@ import {
   OutlineMissingCapture,
   UnresolvedCapture,
 } from './Errors.schema.js'
-import type { ConcreteKeyword, ExampleRow, PlayContext, Step, StepContext, StepModel } from './Steps.js'
+import type { ConcreteKeyword, ExampleRow, PlayContext, Step, StepModel, ThenContext, WhenContext } from './Steps.js'
 import { displayPattern, isStep, renderStepText, resolveKeywords } from './Steps.js'
 
 export interface StoryInput<TArgs = unknown> {
   readonly name: string
-  readonly play: (context: PlayContext<TArgs>) => Promise<void>
+  readonly beforeEach: PlayFunction<Renderer, TArgs>
+  readonly play: PlayFunction<Renderer, TArgs>
 }
 
 export type CSF4Meta = Pick<Meta<Renderer>, '_tag'>
@@ -106,7 +107,7 @@ const displayKeyword = (model: StepModel): string => {
   return model.keyword
 }
 
-type StepExpect = StepContext['expect']
+type StepExpect = ThenContext['expect']
 
 const vitestBrowserMode = (): boolean => Reflect.get(globalThis, '__vitest_browser__') === true
 
@@ -153,21 +154,26 @@ const storybookExpectStatic = (): StepExpect => {
 
 const resolveExpect = (): StepExpect => vitestExpect() ?? storybookExpectStatic()
 
-const buildStepContext = <TArgs>(ctx: PlayContext<TArgs>, expect: StepExpect): StepContext<TArgs> => ({
+const whenContext = <TArgs>(ctx: PlayContext<TArgs>): WhenContext => ({
   canvas: ctx.canvas,
   screen,
-  expect,
   userEvent: ctx.userEvent,
-  step: ctx.step,
-  args: ctx.args,
-  globals: ctx.globals,
-  parameters: ctx.parameters,
-  loaded: ctx.loaded,
-  canvasElement: ctx.canvasElement,
   abortSignal: ctx.abortSignal,
-  reporting: ctx.reporting,
-  context: ctx,
 })
+
+const thenContext = <TArgs>(ctx: PlayContext<TArgs>, expect: StepExpect): ThenContext => ({
+  ...whenContext(ctx),
+  expect,
+})
+
+const stepContext = <TArgs>(
+  resolved: ConcreteKeyword,
+  ctx: PlayContext<TArgs>,
+  expect: StepExpect,
+): WhenContext | ThenContext => {
+  if (resolved === 'Then') return thenContext(ctx, expect)
+  return whenContext(ctx)
+}
 
 type AnyExit<A, E = unknown> = Exit.Exit<A, E>
 
@@ -183,7 +189,8 @@ const squashExit = <A>(exit: AnyExit<A>): A | undefined =>
 const runStep = <TArgs>(
   step: Step<TArgs>,
   values: Readonly<Record<string, string>>,
-  stepCtx: StepContext<TArgs>,
+  stepCtx: WhenContext | ThenContext,
+  stepFn: PlayContext<TArgs>['step'],
 ): Effect.Effect<void, CaptureDecodeFailed> => {
   const label = `${displayKeyword(step.model)} ${renderStepText(step.model, values)}`
   return Deferred.make<Exit.Exit<void, CaptureDecodeFailed>>().pipe(
@@ -201,7 +208,7 @@ const runStep = <TArgs>(
         ),
       ).pipe(
         Effect.flatMap((fiber) =>
-          Effect.promise(() => Promise.resolve(stepCtx.step(label, bridge))).pipe(
+          Effect.promise(() => Promise.resolve(stepFn(label, bridge))).pipe(
             Effect.flatMap(() => Fiber.join(fiber)),
             Effect.ensuring(Fiber.interrupt(fiber).pipe(Effect.asVoid)),
           )
@@ -212,13 +219,66 @@ const runStep = <TArgs>(
   )
 }
 
+const resolvedEntries = <TArgs>(
+  ordered: readonly Step<TArgs>[],
+): readonly { readonly resolved: ConcreteKeyword }[] => resolveKeywords(ordered.map((s) => s.model))
+
+const keywordAt = (
+  resolved: readonly { readonly resolved: ConcreteKeyword }[],
+  index: number,
+): ConcreteKeyword | undefined => resolved[index]?.resolved
+
+const runPlayStep = <TArgs>(
+  step: Step<TArgs>,
+  keyword: ConcreteKeyword | undefined,
+  values: Readonly<Record<string, string>>,
+  ctx: PlayContext<TArgs>,
+  expect: StepExpect,
+): Effect.Effect<void, CaptureDecodeFailed> =>
+  Match.value(keyword).pipe(
+    Match.when(undefined, () => Effect.void),
+    Match.when('Given', () => Effect.void),
+    Match.orElse((resolved) => runStep(step, values, stepContext(resolved, ctx, expect), ctx.step)),
+  )
+
+const runControlStep = <TArgs>(
+  step: Step<TArgs>,
+  keyword: ConcreteKeyword | undefined,
+  values: Readonly<Record<string, string>>,
+  ctx: PlayContext<TArgs>,
+  stepCtx: WhenContext,
+): Effect.Effect<void, CaptureDecodeFailed> =>
+  Match.value(keyword).pipe(
+    Match.when('Given', () => runStep(step, values, stepCtx, ctx.step)),
+    Match.orElse(() => Effect.void),
+  )
+
 const executeSteps = <TArgs>(
   ordered: readonly Step<TArgs>[],
   values: Readonly<Record<string, string>>,
   ctx: PlayContext<TArgs>,
 ): Effect.Effect<void, CaptureDecodeFailed> => {
-  const stepCtx = buildStepContext(ctx, resolveExpect())
-  return Effect.forEach(ordered, (s) => runStep(s, values, stepCtx), { discard: true })
+  const resolved = resolvedEntries(ordered)
+  const expect = resolveExpect()
+  return Effect.forEach(
+    ordered,
+    (s, i) => runPlayStep(s, keywordAt(resolved, i), values, ctx, expect),
+    { discard: true },
+  )
+}
+
+const executeControls = <TArgs>(
+  ordered: readonly Step<TArgs>[],
+  values: Readonly<Record<string, string>>,
+  ctx: PlayContext<TArgs>,
+): Effect.Effect<void, CaptureDecodeFailed> => {
+  const resolved = resolvedEntries(ordered)
+  const stepCtx = whenContext(ctx)
+  return Effect.forEach(
+    ordered,
+    (s, i) => runControlStep(s, keywordAt(resolved, i), values, ctx, stepCtx),
+    { discard: true },
+  )
 }
 
 const interpretPlay = <A, E>(
@@ -408,6 +468,8 @@ const makeScenario = <TArgs>(
     validateScenarioSteps(fullName, steps.map((s) => s.model), withRecord)
     return {
       name: fullName,
+      beforeEach: (ctx: PlayContext<TArgs>) =>
+        interpretPlay(context, executeControls([...background, ...steps], withRecord, ctx), ctx),
       play: (ctx: PlayContext<TArgs>) =>
         interpretPlay(context, executeSteps([...background, ...steps], withRecord, ctx), ctx),
     }
@@ -543,6 +605,12 @@ const makeOutline = <TArgs>(
       const values = { ...withRecord, ...rowValuesFor(row) }
       return {
         name: `${fullName} — ${row.name}`,
+        beforeEach: (ctx: PlayContext<TArgs>) =>
+          interpretPlay(
+            context,
+            executeControls([...background, ...steps], values, ctx),
+            ctx,
+          ),
         play: (ctx: PlayContext<TArgs>) =>
           interpretPlay(
             context,
