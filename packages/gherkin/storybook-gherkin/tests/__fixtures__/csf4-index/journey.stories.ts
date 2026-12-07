@@ -4,6 +4,7 @@ import preview from './preview.js'
 
 const meta = preview.meta({
   title: 'Conformance/Csf4Journey',
+  tags: ['!manifest'],
 })
 
 const f = feature(meta, {})

@@ -65,7 +65,7 @@
     }
   },
   "devDependencies": {
-    "tstyche": "catalog:",
+    "@effect/platform-node": "catalog:",
     "@microsoft/api-extractor": "catalog:",
     "@storybook/addon-vitest": "catalog:",
     "@storybook/react-vite": "catalog:",
@@ -93,6 +93,7 @@
     "rimraf": "catalog:",
     "storybook": "catalog:",
     "tsdown": "catalog:",
+    "tstyche": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
     "vitest": "catalog:"

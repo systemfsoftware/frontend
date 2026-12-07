@@ -10,7 +10,7 @@ const emptyWitness = (): Witness => undefined as AnyValue as Witness
 
 const playEmptyWitness = (): Promise<void> => {
   const preview = definePreview({ addons: [] })
-  const meta = preview.meta({ title: 'Conformance/EmptyWitness' })
+  const meta = preview.meta({ title: 'Conformance/EmptyWitness', tags: ['!manifest'] })
   const f = feature(meta, {})
   const story = meta.story(
     f.scenario(
