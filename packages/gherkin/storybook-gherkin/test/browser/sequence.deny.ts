@@ -31,6 +31,11 @@ const denyNoThen = (): void => {
   feature.scenario('an action with no asserted outcome', given, firstWhen)
 }
 
+const denyWhenAfterThen = (): void => {
+  // @ts-expect-error a When after a Then is refused; an assertion must follow its action
+  feature.scenario('an action written after an asserted outcome', thenStep, firstWhen, thenStep)
+}
+
 const allowGivenPreconditionsThen = (): void => {
   feature.scenario('preconditions then an asserted outcome', given, given, thenStep)
 }
@@ -43,5 +48,6 @@ void denyTwoWhens
 void denyAndAfterWhen
 void denyGivenAfterWhen
 void denyNoThen
+void denyWhenAfterThen
 void allowGivenPreconditionsThen
 void allowWhenThenAnd

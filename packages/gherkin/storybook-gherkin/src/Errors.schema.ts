@@ -66,6 +66,15 @@ export class GivenAfterAction
   }
 }
 
+export class WhenAfterThen extends S.TaggedError<WhenAfterThen, { readonly brand: unique symbol }>()('WhenAfterThen', {
+  scenario: S.String,
+  step: S.String,
+}) {
+  override get message(): string {
+    return `The step "${this.step}" is a When written after a Then in scenario "${this.scenario}"; an assertion must follow its action, so move the When above the first Then`
+  }
+}
+
 export class DuplicateCapture
   extends S.TaggedError<DuplicateCapture, { readonly brand: unique symbol }>()('DuplicateCapture', {
     step: S.String,

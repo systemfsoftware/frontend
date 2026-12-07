@@ -17,6 +17,7 @@ import {
   OutlineInconsistentKeys,
   OutlineMissingCapture,
   UnresolvedCapture,
+  WhenAfterThen,
 } from './Errors.schema.js'
 import type {
   AnyStep,
@@ -414,9 +415,29 @@ const assertGivensLeadTheScenario = (fullName: string, models: readonly StepMode
   models.slice(firstAction).forEach((model) => throwIfGiven(fullName, model))
 }
 
+const whenFollowsThen = (
+  resolved: readonly { readonly resolved: ConcreteKeyword }[],
+  index: number,
+): boolean => {
+  if (keywordAt(resolved, index) !== 'When') return false
+  return resolved.slice(0, index).some(isThen)
+}
+
+const throwWhenAfterThen = (fullName: string, model: StepModel): never => {
+  throw WhenAfterThen.make({ scenario: fullName, step: displayPattern(model) })
+}
+
+const assertWhenPrecedesThen = (fullName: string, models: readonly StepModel[]): void => {
+  const resolved = resolveKeywords(models)
+  models.forEach((model, i) => {
+    if (whenFollowsThen(resolved, i)) throwWhenAfterThen(fullName, model)
+  })
+}
+
 const assertStepOrder = (fullName: string, models: readonly StepModel[]): void => {
   assertNoGivenContinuation(models)
   assertGivensLeadTheScenario(fullName, models)
+  assertWhenPrecedesThen(fullName, models)
 }
 
 const validateScenarioSteps = (

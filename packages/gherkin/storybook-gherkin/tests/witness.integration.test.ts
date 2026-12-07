@@ -4,6 +4,7 @@ import { feature, Then as StoryThen } from '@systemfsoftware/storybook-gherkin'
 import type { Witness } from '@systemfsoftware/storybook-gherkin'
 import { Effect, Layer } from 'effect'
 import { composeStory } from 'storybook/preview-api'
+import { caughtEmptyWitnessDefect } from './__fixtures__/empty-witness.js'
 
 const Feature = makeFeature({ it })
 
@@ -50,6 +51,18 @@ Feature('A Then witness minted in another step')
         Given('a scenario whose second Then returns the witness minted by the first')(
           'defect',
           () => Effect.promise(caughtDefect),
+        ),
+        Then('the play failure is the ForeignWitness tagged error')((s, expect) =>
+          expect(s.defect).toMatchObject({ _tag: 'ForeignWitness' })
+        ),
+      ),
+    )
+    scenario(
+      'The play of a scenario whose Then returns an empty witness fails the step',
+      Gherkin.Do.pipe(
+        Given('a scenario whose Then returns an empty value cast to a witness')(
+          'defect',
+          () => Effect.promise(caughtEmptyWitnessDefect),
         ),
         Then('the play failure is the ForeignWitness tagged error')((s, expect) =>
           expect(s.defect).toMatchObject({ _tag: 'ForeignWitness' })

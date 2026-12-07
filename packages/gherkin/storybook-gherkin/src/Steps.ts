@@ -232,7 +232,7 @@ export type GivenStepCtor = {
   ): GivenStepBuilder<THoles, TArgs>
 }
 
-export type SequenceRule = 'SecondWhen' | 'GivenAfterWhen' | 'NoThen'
+export type SequenceRule = 'SecondWhen' | 'GivenAfterWhen' | 'WhenAfterThen' | 'NoThen'
 
 declare const sequenceViolation: unique symbol
 
@@ -274,15 +274,22 @@ type PhaseVerdict<K extends StepKind, S extends SequenceState> = ResolvePhase<K,
     : S['then'] extends true ? SequenceBad<'GivenAfterWhen'>
     : SequenceOk<{ prev: 'Given'; when: false; then: false }>
   : R extends 'When' ? S['when'] extends true ? SequenceBad<'SecondWhen'>
+    : S['then'] extends true ? SequenceBad<'WhenAfterThen'>
     : SequenceOk<{ prev: 'When'; when: true; then: false }>
   : SequenceOk<{ prev: 'Then'; when: S['when']; then: true }>
   : never
 
-type OpaqueGroupVerdict<E, S extends SequenceState> = E extends AnyStep
-  ? KindOf<E> extends 'Given' ? S['when'] extends true ? SequenceBad<'GivenAfterWhen'>
-    : S['then'] extends true ? SequenceBad<'GivenAfterWhen'>
-    : SequenceOk<S>
+type OpaqueKindVerdict<K extends StepKind, S extends SequenceState> = K extends 'Given'
+  ? S['when'] extends true ? SequenceBad<'GivenAfterWhen'>
+  : S['then'] extends true ? SequenceBad<'GivenAfterWhen'>
+  : SequenceOk<S>
+  : K extends 'When' ? S['when'] extends true ? SequenceBad<'SecondWhen'>
+    : S['then'] extends true ? SequenceBad<'WhenAfterThen'>
+    : SequenceOk<{ prev: 'When'; when: true; then: false }>
+  : K extends 'Then' ? SequenceOk<{ prev: 'Then'; when: S['when']; then: true }>
   : SequenceBad<'SecondWhen'>
+
+type OpaqueGroupVerdict<E, S extends SequenceState> = E extends AnyStep ? OpaqueKindVerdict<KindOf<E>, S>
   : SequenceBad<'SecondWhen'>
 
 type SequenceArg = AnyStep | readonly AnyStep[]

@@ -322,7 +322,7 @@ export interface ScenarioOptions {
 export type SequenceGuard<Args extends SequenceArgs> = GuardVerdict<SequenceVerdict<Args, InitialSequenceState>>;
 
 // @public (undocumented)
-export type SequenceRule = 'SecondWhen' | 'GivenAfterWhen' | 'NoThen';
+export type SequenceRule = 'SecondWhen' | 'GivenAfterWhen' | 'WhenAfterThen' | 'NoThen';
 
 // @public (undocumented)
 export type SequenceViolation<Rule extends SequenceRule> = {
@@ -430,6 +430,14 @@ export class UnresolvedCapture extends UnresolvedCapture_base {
 // @public (undocumented)
 export const When: StepCtor<WhenContext, 'When'>;
 
+// Warning: (ae-forgotten-export) The symbol "WhenAfterThen_base" needs to be exported by the entry point index.d.ts
+//
+// @public (undocumented)
+export class WhenAfterThen extends WhenAfterThen_base {
+    // (undocumented)
+    get message(): string;
+}
+
 // @public (undocumented)
 export interface WhenContext {
     readonly abortSignal: AbortSignal;
@@ -471,10 +479,10 @@ export type WrittenKeyword<K extends StepKind> = K extends ContinuationKind ? 'A
 
 // Warnings were encountered during analysis:
 //
-// dist/index.d.ts:202:3 - (ae-forgotten-export) The symbol "beginWitnessScope" needs to be exported by the entry point index.d.ts
-// dist/index.d.ts:203:3 - (ae-forgotten-export) The symbol "thenExpect" needs to be exported by the entry point index.d.ts
-// dist/index.d.ts:204:3 - (ae-forgotten-export) The symbol "thenEventually" needs to be exported by the entry point index.d.ts
-// dist/index.d.ts:205:3 - (ae-forgotten-export) The symbol "thenReturnViolation" needs to be exported by the entry point index.d.ts
+// dist/index.d.ts:211:3 - (ae-forgotten-export) The symbol "beginWitnessScope" needs to be exported by the entry point index.d.ts
+// dist/index.d.ts:212:3 - (ae-forgotten-export) The symbol "thenExpect" needs to be exported by the entry point index.d.ts
+// dist/index.d.ts:213:3 - (ae-forgotten-export) The symbol "thenEventually" needs to be exported by the entry point index.d.ts
+// dist/index.d.ts:214:3 - (ae-forgotten-export) The symbol "thenReturnViolation" needs to be exported by the entry point index.d.ts
 
 // (No @packageDocumentation comment for this package)
 

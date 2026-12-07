@@ -1,5 +1,5 @@
 import { And, capture, control, Given, Then, When } from '@systemfsoftware/storybook-gherkin'
-import type { Feature, ThenContext } from '@systemfsoftware/storybook-gherkin'
+import type { Feature, Step, ThenContext } from '@systemfsoftware/storybook-gherkin'
 import { describe, expect, it } from 'tstyche'
 
 declare const feature: Feature<never>
@@ -60,6 +60,11 @@ describe('scenario step sequence', () => {
       thenStep,
       andThen,
     )
+  })
+
+  it('Should_AcceptAThenOnlyArray_When_NoActionPrecedesTheAssertions', () => {
+    const thenOnly: readonly Step<'Then'>[] = [thenStep]
+    expect(feature.scenario).type.toBeCallableWith('assertions built from a step array', thenOnly)
   })
 })
 
