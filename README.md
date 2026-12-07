@@ -48,25 +48,26 @@ Saved state, islands, and the rest of the registry's lifecycle are in the [`effe
 
 ## Feature specs as stories
 
-`storybook-gherkin` writes a story as a scenario. Steps carry typed captures, and a scenario outline expands one set of steps over a table of examples.
+`storybook-gherkin` writes a CSF4 story as a scenario. Steps carry typed captures, a `Given` is a fixture control, a `Then` must return an assertion witness, and a scenario outline expands one set of steps over a table of examples. The [package README](packages/gherkin/storybook-gherkin/README.md) has the full API and the migration from v6.
 
 ```ts
-import { capture, feature, Given, Then, When } from '@systemfsoftware/storybook-gherkin'
-import { expect } from 'storybook/test'
+import { capture, control, feature, Given, Then, When } from '@systemfsoftware/storybook-gherkin'
 
-const f = feature({}, {})
+import preview from '../.storybook/preview'
 
-export default { ...f, title: 'StorybookGherkin/Greeting', render: () => null }
+const meta = preview.meta({ title: 'StorybookGherkin/Greeting', render: () => null, tags: ['!manifest'] })
 
-export const AliceReceivesAGreeting = f.scenario(
-  'Alice receives a greeting that names her',
-  { with: { user: 'alice', greeting: 'Hello, alice' } },
-  Given`the user ${capture('user')} has an account`(() => {}),
-  When`the system greets ${capture('user')}`(() => {}),
-  Then`the greeting mentions ${capture('user')} and reads "${capture('greeting')}"`(
-    (_ctx, caps) => {
-      void expect(caps.greeting).toContain(caps.user)
-    },
+export default meta
+
+const f = feature(meta, {})
+
+export const AliceReceivesAGreeting = meta.story(
+  f.scenario(
+    'Alice receives a greeting that names her',
+    { with: { user: 'alice', greeting: 'Hello, alice' } },
+    Given`the user  has an account`(control('the user has an account', () => {})),
+    When`the system greets `(async () => {}),
+    Then`the greeting mentions  and reads ""`((ctx, caps) => ctx.expect(caps.greeting).toContain(caps.user)),
   ),
 )
 ```
