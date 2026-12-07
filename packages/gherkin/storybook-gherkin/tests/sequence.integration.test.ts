@@ -3,6 +3,8 @@ import { Gherkin, Given, it, makeFeature, Then } from '@systemfsoftware/effect-g
 import { feature, Then as StoryThen, When as StoryWhen } from '@systemfsoftware/storybook-gherkin'
 import { Effect, Layer } from 'effect'
 
+import { asAssertionGroup } from './__fixtures__/as-assertion-group.js'
+
 const Feature = makeFeature({ it })
 
 const caughtWhenAfterThen = (): Error | undefined => {
@@ -12,10 +14,11 @@ const caughtWhenAfterThen = (): Error | undefined => {
   try {
     f.scenario(
       'an action written after an asserted outcome',
-      // @ts-expect-error a When after a Then is a compile error; this case proves the runtime guard too
-      StoryThen`the greeting renders`((ctx) => ctx.expect(true).toBe(true)),
-      StoryWhen`the system greets the user`(() => {}),
-      StoryThen`the greeting names the user`((ctx) => ctx.expect(true).toBe(true)),
+      asAssertionGroup(
+        StoryThen`the greeting renders`((ctx) => ctx.expect(true).toBe(true)),
+        StoryWhen`the system greets the user`(() => {}),
+        StoryThen`the greeting names the user`((ctx) => ctx.expect(true).toBe(true)),
+      ),
     )
     return undefined
   } catch (error) {

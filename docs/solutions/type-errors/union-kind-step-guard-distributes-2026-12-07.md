@@ -94,15 +94,18 @@ The array advances the state only to what its weakest element guarantees: an arr
 
 ## How to check it
 
-The deny fixtures and the tstyche sequence suite pin every shape. At the head that preceded this redesign, `pnpm typecheck` reported ten failures: an unused `@ts-expect-error` on a leading `And`, `But` and `*`; on a `Given` continued by `And`, `But` and `*`; on `readonly Step<'When'>[]`; and on `ctx.eventually(() => {})`; plus two real errors where `readonly Step<'Continuation'>[]` and `readonly Step<'Then' | 'Continuation'>[]` after a `Then` were refused. All ten pass now, and `test/browser/spec.stories.ts` keeps the runtime `GivenContinuation` story behind an `@ts-expect-error`, so the compile refusal and the runtime refusal stay pinned together.
+The sequence suite in `sequence.tst.ts` pins every shape: each refusal is a TSTyche `expect(feature.scenario).type.not.toBeCallableWith(...)` and each acceptance a `toBeCallableWith`. Inline `@ts-expect-error` is not an option — the repository's `no-inline-suppression` gate forbids it, and TSTyche's `toRaiseError` is deprecated and needs a broken expression that `tsc -b` rejects. At the head that preceded this redesign, temporary deny fixtures made `pnpm typecheck` report ten failures: an unused `@ts-expect-error` on a leading `And`, `But` and `*`; on a `Given` continued by `And`, `But` and `*`; on `readonly Step<'When'>[]`; and on `ctx.eventually(() => {})`; plus two real errors where `readonly Step<'Continuation'>[]` and `readonly Step<'Then' | 'Continuation'>[]` after a `Then` were refused. All ten pass now.
+
+The runtime refusals stay pinned without a suppression. The `asAssertionGroup` helper returns the same step values as one group typed `readonly Step<'Then'>[]`, which the guard accepts, so the declaration compiles while the runtime still reads each step's written keyword and throws `GivenContinuation`, `GivenAfterAction` or `WhenAfterThen`.
 
 ```bash
 pnpm --filter @systemfsoftware/storybook-gherkin typecheck
 pnpm --filter @systemfsoftware/storybook-gherkin test:types
+pnpm run lint:suppressions
 ```
 
-`pnpm typecheck` (`tsc -b`) is what enforces the deny fixtures: `@ts-expect-error` with no error is a `TS2578`, and that is the failure mode of a reopened guard. `lint:tsgo` (`effect-tsgo diagnostics`) reported no error for a deliberate `const broken: number = 'a string'` in `test/browser`, so it does not gate these fixtures.
+`pnpm typecheck` (`tsc -b`) type-checks `sequence.tst.ts` as an ordinary source file, so a broken expression fails there; `test:types` evaluates the negative assertions themselves, so a refusal that stops refusing fails there. `lint:tsgo` (`effect-tsgo diagnostics`) reported no error for a deliberate `const broken: number = 'a string'` in the browser test directory, so it does not gate these fixtures.
 
 ## When this recurs
 
-Every new conditional over a `StepKind`, a `Step`, an argument list or a verdict is a candidate. Ask: is the tested parameter wrapped in a one-element tuple, can a union reach that test, and is the state a literal the table can exhaust? A naked `K extends 'When'` is the defect even when the guard also rejects the shape reported last time. Pin the shape that got through as a deny fixture, and treat a `TS2578` unused `@ts-expect-error` as the signal that the guard reopened.
+Every new conditional over a `StepKind`, a `Step`, an argument list or a verdict is a candidate. Ask: is the tested parameter wrapped in a one-element tuple, can a union reach that test, and is the state a literal the table can exhaust? A naked `K extends 'When'` is the defect even when the guard also rejects the shape reported last time. Pin the shape that got through as a TSTyche refusal assertion, and treat a negative assertion that starts passing as the signal that the guard reopened.

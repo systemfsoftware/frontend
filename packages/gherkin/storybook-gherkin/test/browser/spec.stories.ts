@@ -14,6 +14,7 @@ import { createElement } from 'react'
 import { expect } from 'storybook/test'
 
 import preview from '../../.storybook/preview.js'
+import { asAssertionGroup } from '../../tests/__fixtures__/as-assertion-group.js'
 import { ComponentGreetsBob } from './component.stories.js'
 import { announce, AnnouncedGreeting, Greeting } from './greeting.js'
 
@@ -102,10 +103,11 @@ const continuedGiven = () =>
   f.scenario(
     'a precondition continued by And',
     { with: { user: 'alice' } },
-    // @ts-expect-error the And below continues this Given; this story proves the runtime guard too
-    Given`the user ${capture('user')} has an account`(accountExists),
-    And`the account is funded`((ctx) => ctx.expect(true).toBe(true)),
-    Then`the greeting names the user`((ctx) => ctx.expect(true).toBe(true)),
+    asAssertionGroup(
+      Given`the user ${capture('user')} has an account`(accountExists),
+      And`the account is funded`((ctx) => ctx.expect(true).toBe(true)),
+      Then`the greeting names the user`((ctx) => ctx.expect(true).toBe(true)),
+    ),
   )
 
 export const AGivenContinuedByAndIsRefused = meta.story({
@@ -120,10 +122,11 @@ const givenAfterWhen = () =>
   f.scenario(
     'a precondition written after an action',
     { with: { user: 'alice' } },
-    // @ts-expect-error a Given after a When is a compile error; this story proves the runtime guard too
-    When`the system greets ${capture('user')}`(() => {}),
-    Given`the user ${capture('user')} has an account`(accountExists),
-    Then`the greeting names the user`((ctx) => ctx.expect(true).toBe(true)),
+    asAssertionGroup(
+      When`the system greets ${capture('user')}`(() => {}),
+      Given`the user ${capture('user')} has an account`(accountExists),
+      Then`the greeting names the user`((ctx) => ctx.expect(true).toBe(true)),
+    ),
   )
 
 export const AGivenAfterAWhenIsRefused = meta.story({
