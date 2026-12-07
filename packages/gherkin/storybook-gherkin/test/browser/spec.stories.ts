@@ -113,5 +113,6 @@ const continuedGiven = () =>
 export const AGivenContinuedByAndIsRefused = meta.story({
   play: async () => {
     await expect(continuedGiven).toThrow(GivenContinuation)
+    await expect(continuedGiven).toThrow('The step "the account is funded" is written with And and resolves to Given')
   },
 })

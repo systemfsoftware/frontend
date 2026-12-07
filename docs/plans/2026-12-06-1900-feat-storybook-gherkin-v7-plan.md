@@ -127,13 +127,13 @@ PR1 → PR2 → PR3 → PR4 → PR5 → PR6, each on its predecessor's branch: a
 
 - **Files:** `src/Steps.ts`, `src/Feature.ts` (`buildStepContext`), `etc/storybook-gherkin.api.md`.
 - **Approach:** replace `StepContext` with `WhenContext` and `ThenContext`; `buildStepContext` copies only their fields from the play context. `PlayContext` stays internal.
-- **Test scenarios:** a typecheck deny file `test/browser/step-context.deny.ts` with `@ts-expect-error` on `ctx.loaded`, `ctx.args`, `ctx.parameters`, `ctx.canvasElement` and `ctx.context`.
+- **Test scenarios:** tstyche refusals in `test-types/steps.tst.ts` (`pnpm test:types`): `ThenContext` and `WhenContext` lack `loaded`, `args`, `parameters`, `canvasElement` and `context`.
 
 ### U6. `control` and control-only `Given` (V4, KTD3)
 
 - **Files:** `src/Control.ts` (new), `src/Steps.ts`, `src/Feature.ts` (background and `beforeEach` assembly), `src/Errors.schema.ts`, `test/browser/spec.stories.ts`.
 - **Approach:** `control(name, apply)` brands a value; `` Given`…` `` overloads accept only `Control<CapsOf<Holes>>`. The story input's `beforeEach` runs background controls, then the scenario's `Given` controls with their decoded captures; `BackgroundNotGiven` stays.
-- **Test scenarios:** deny file `given.deny.ts`: a `Given` given a handler, and a `Given` given a control whose captures do not match its holes, both fail typecheck. A browser story proves a control runs before the first render (the rendered component reads state the control set, with no `When`).
+- **Test scenarios:** tstyche refusals in `test-types/steps.tst.ts`: a `Given` given a handler, and a `Given` given a control whose captures do not match its holes, both fail typecheck. A browser story proves a control runs before the first render (the rendered component reads state the control set, with no `When`).
 
 ### PR4: Sequence and witness rules
 

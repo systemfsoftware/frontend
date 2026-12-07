@@ -51,7 +51,7 @@ export class GivenContinuation
   })
 {
   override get message(): string {
-    return `The step "" continues a Given with ; write each precondition as its own Given with a control`
+    return `The step "${this.step}" is written with ${this.keyword} and resolves to Given; a Given takes a control, so write each precondition as its own Given`
   }
 }
 
