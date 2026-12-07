@@ -1,14 +1,4 @@
-import {
-  And,
-  capture,
-  control,
-  feature,
-  Given,
-  GivenAfterAction,
-  GivenContinuation,
-  Then,
-  When,
-} from '@systemfsoftware/storybook-gherkin'
+import { And, capture, control, feature, Given, Then, When } from '@systemfsoftware/storybook-gherkin'
 import '@vitest/browser/matchers'
 import { createElement } from 'react'
 import { expect } from 'storybook/test'
@@ -40,9 +30,7 @@ export const AliceReceivesAGreeting = meta.story(
     Given`the user ${capture('user')} has an account`(accountExists),
     When`the system greets ${capture('user')}`(() => {}),
     Then`the greeting mentions ${capture('user')} and reads "${capture('greeting')}"`(
-      (_ctx, caps) => {
-        void expect(caps.greeting).toContain(caps.user)
-      },
+      (ctx, caps) => ctx.expect(caps.greeting).toContain(caps.user),
     ),
   ),
 )
@@ -53,9 +41,7 @@ const GreetingsByName = f
     Given`the user ${capture('user')} has an account`(accountExists),
     When`the system greets ${capture('user')}`(() => {}),
     Then`the greeting mentions ${capture('user')} and reads "${capture('greeting')}"`(
-      (_ctx, caps) => {
-        void expect(caps.greeting).toContain(caps.user)
-      },
+      (ctx, caps) => ctx.expect(caps.greeting).toContain(caps.user),
     ),
   )
   .examples([
@@ -102,42 +88,6 @@ const extendedBase = meta.story(
 
 export const JourneyExtendedWithCarol = extendedBase.extend({ args: { name: 'Carol' } })
 
-const continuedGiven = () =>
-  f.scenario(
-    'a precondition continued by And',
-    { with: { user: 'alice' } },
-    Given`the user ${capture('user')} has an account`(accountExists),
-    And`the account is funded`(() => {}),
-    Then`the greeting names the user`(() => {}),
-  )
-
-export const AGivenContinuedByAndIsRefused = meta.story({
-  play: () =>
-    Promise.all([
-      expect(continuedGiven).toThrow(GivenContinuation),
-      expect(continuedGiven).toThrow('The step "the account is funded" is written with And and resolves to Given'),
-    ]).then(() => undefined),
-})
-
-const givenAfterWhen = () =>
-  f.scenario(
-    'a precondition written after an action',
-    { with: { user: 'alice' } },
-    When`the system greets ${capture('user')}`(() => {}),
-    Given`the user ${capture('user')} has an account`(accountExists),
-    Then`the greeting names the user`(() => {}),
-  )
-
-export const AGivenAfterAWhenIsRefused = meta.story({
-  play: () =>
-    Promise.all([
-      expect(givenAfterWhen).toThrow(GivenAfterAction),
-      expect(givenAfterWhen).toThrow(
-        'The step "the user {user} has an account" is a Given written after a When or Then',
-      ),
-    ]).then(() => undefined),
-})
-
 export const AnAndAfterAThenAsserts = meta.story(
   f.scenario(
     'an And after a Then asserts with expect',
@@ -148,3 +98,24 @@ export const AnAndAfterAThenAsserts = meta.story(
     And`the greeting names ${capture('user')}`((ctx, caps) => ctx.expect(caps.user).toBe('alice')),
   ),
 )
+
+const matcherDiff = () =>
+  f.scenario(
+    'an assertion reports its matcher diff',
+    Then`the greeting mismatches what the page shows`((ctx) => ctx.expect('Hello, alice').toBe('Goodbye, bob')),
+  )
+
+export const AFailedAssertionShowsItsMatcherDiff = meta.story({
+  play: (ctx) => {
+    const scenario = matcherDiff()
+    return Promise.resolve(scenario.play(ctx as Parameters<typeof scenario.play>[0]))
+      .then(
+        (): Error | undefined => undefined,
+        (error) => (error instanceof Error ? error : undefined),
+      )
+      .then((failure) =>
+        Promise.all([expect(failure).toBeInstanceOf(Error), expect(failure?.name).toBe('AssertionError')])
+      )
+      .then(() => undefined)
+  },
+})

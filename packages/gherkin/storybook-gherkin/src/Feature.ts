@@ -8,6 +8,7 @@ import {
   BackgroundNotGiven,
   CaptureDecodeFailed,
   EmptyScenario,
+  ForeignWitness,
   GivenAfterAction,
   GivenContinuation,
   MissingThen,
@@ -16,9 +17,22 @@ import {
   OutlineInconsistentKeys,
   OutlineMissingCapture,
   UnresolvedCapture,
+  WhenAfterThen,
 } from './Errors.schema.js'
-import type { ConcreteKeyword, ExampleRow, PlayContext, Step, StepModel, ThenContext, WhenContext } from './Steps.js'
+import type {
+  AnyKindStep,
+  AnyStep,
+  ConcreteKeyword,
+  ExampleRow,
+  PlayContext,
+  SequenceGuard,
+  StepModel,
+  ThenContext,
+  WhenContext,
+} from './Steps.js'
 import { displayPattern, isStep, renderStepText, resolveKeywords } from './Steps.js'
+import { Witness } from './Witness.js'
+import type { RealExpect } from './Witness.js'
 
 export interface StoryInput<TArgs = unknown> {
   readonly name: string
@@ -46,7 +60,7 @@ export interface FeatureOptions {
  * Anything positional after the scenario name: a step, a step group from
  * `Steps(...)`, or — in first position only — an options object.
  */
-export type StepArg<TArgs> = Step<TArgs> | readonly Step<TArgs>[]
+export type StepArg<TArgs> = AnyKindStep<TArgs> | readonly AnyKindStep<TArgs>[]
 
 /**
  * A scenario title names a concrete situation in natural-language prose. Two
@@ -69,11 +83,14 @@ export type ScenarioTitle<T extends string> = T extends `Should${string}` ? Scen
   : ScenarioTitleRejected<T>
 
 export interface ScenarioFn<TArgs> {
-  <TName extends string>(name: ScenarioTitle<TName>, ...steps: readonly StepArg<TArgs>[]): StoryInput<TArgs>
-  <TName extends string>(
+  <TName extends string, const TSteps extends readonly StepArg<TArgs>[]>(
+    name: ScenarioTitle<TName>,
+    ...steps: TSteps & SequenceGuard<TSteps>
+  ): StoryInput<TArgs>
+  <TName extends string, const TSteps extends readonly StepArg<TArgs>[]>(
     name: ScenarioTitle<TName>,
     options: ScenarioOptions,
-    ...steps: readonly StepArg<TArgs>[]
+    ...steps: TSteps & SequenceGuard<TSteps>
   ): StoryInput<TArgs>
 }
 
@@ -82,11 +99,14 @@ export interface OutlineBuilder<TArgs> {
 }
 
 export interface OutlineFn<TArgs> {
-  <TName extends string>(name: ScenarioTitle<TName>, ...steps: readonly StepArg<TArgs>[]): OutlineBuilder<TArgs>
-  <TName extends string>(
+  <TName extends string, const TSteps extends readonly StepArg<TArgs>[]>(
+    name: ScenarioTitle<TName>,
+    ...steps: TSteps & SequenceGuard<TSteps>
+  ): OutlineBuilder<TArgs>
+  <TName extends string, const TSteps extends readonly StepArg<TArgs>[]>(
     name: ScenarioTitle<TName>,
     options: ScenarioOptions,
-    ...steps: readonly StepArg<TArgs>[]
+    ...steps: TSteps & SequenceGuard<TSteps>
   ): OutlineBuilder<TArgs>
 }
 
@@ -98,7 +118,7 @@ export interface RuleScope<TArgs> {
 export interface Feature<M extends CSF4Meta, TArgs = unknown> {
   readonly meta: M
   readonly type: <TNext>() => Feature<M, TNext>
-  readonly background: (...steps: readonly Step<TArgs>[]) => void
+  readonly background: (...steps: readonly AnyStep<TArgs>[]) => void
   readonly scenario: ScenarioFn<TArgs>
   readonly scenarioOutline: OutlineFn<TArgs>
   readonly rule: (name: string) => RuleScope<TArgs>
@@ -109,7 +129,7 @@ const displayKeyword = (model: StepModel): string => {
   return model.keyword
 }
 
-type StepExpect = ThenContext['expect']
+type StepExpect = RealExpect
 
 const vitestBrowserMode = (): boolean => Reflect.get(globalThis, '__vitest_browser__') === true
 
@@ -163,10 +183,15 @@ const whenContext = <TArgs>(ctx: PlayContext<TArgs>): WhenContext => ({
   abortSignal: ctx.abortSignal,
 })
 
-const thenContext = <TArgs>(ctx: PlayContext<TArgs>, expect: StepExpect): ThenContext => ({
-  ...whenContext(ctx),
-  expect,
-})
+const thenContext = <TArgs>(ctx: PlayContext<TArgs>, real: StepExpect): ThenContext => {
+  const then: ThenContext = {
+    ...whenContext(ctx),
+    expect: Witness.expect(() => then, real),
+    eventually: Witness.eventually(() => then),
+  }
+  Witness.begin(then)
+  return then
+}
 
 const stepContext = <TArgs>(
   resolved: ConcreteKeyword,
@@ -189,13 +214,13 @@ const squashExit = <A>(exit: AnyExit<A>): A | undefined =>
   })
 
 const runStep = <TArgs>(
-  step: Step<TArgs>,
+  step: AnyStep<TArgs>,
   values: Readonly<Record<string, string>>,
   stepCtx: WhenContext | ThenContext,
   stepFn: PlayContext<TArgs>['step'],
-): Effect.Effect<void, CaptureDecodeFailed> => {
+): Effect.Effect<void, CaptureDecodeFailed | ForeignWitness> => {
   const label = `${displayKeyword(step.model)} ${renderStepText(step.model, values)}`
-  return Deferred.make<Exit.Exit<void, CaptureDecodeFailed>>().pipe(
+  return Deferred.make<Exit.Exit<void, CaptureDecodeFailed | ForeignWitness>>().pipe(
     Effect.flatMap((done) => {
       const bridge = (): Promise<void> =>
         Effect.runPromiseExit(
@@ -222,7 +247,7 @@ const runStep = <TArgs>(
 }
 
 const resolvedEntries = <TArgs>(
-  ordered: readonly Step<TArgs>[],
+  ordered: readonly AnyStep<TArgs>[],
 ): readonly { readonly resolved: ConcreteKeyword }[] => resolveKeywords(ordered.map((s) => s.model))
 
 const keywordAt = (
@@ -231,12 +256,12 @@ const keywordAt = (
 ): ConcreteKeyword | undefined => resolved[index]?.resolved
 
 const runPlayStep = <TArgs>(
-  step: Step<TArgs>,
+  step: AnyStep<TArgs>,
   keyword: ConcreteKeyword | undefined,
   values: Readonly<Record<string, string>>,
   ctx: PlayContext<TArgs>,
   expect: StepExpect,
-): Effect.Effect<void, CaptureDecodeFailed> =>
+): Effect.Effect<void, CaptureDecodeFailed | ForeignWitness> =>
   Match.value(keyword).pipe(
     Match.when(undefined, () => Effect.void),
     Match.when('Given', () => Effect.void),
@@ -252,22 +277,22 @@ const contextKeyword = (written: StepModel['keyword'], resolved: ConcreteKeyword
   )
 
 const runControlStep = <TArgs>(
-  step: Step<TArgs>,
+  step: AnyStep<TArgs>,
   keyword: ConcreteKeyword | undefined,
   values: Readonly<Record<string, string>>,
   ctx: PlayContext<TArgs>,
   stepCtx: WhenContext,
-): Effect.Effect<void, CaptureDecodeFailed> =>
+): Effect.Effect<void, CaptureDecodeFailed | ForeignWitness> =>
   Match.value(keyword).pipe(
     Match.when('Given', () => runStep(step, values, stepCtx, ctx.step)),
     Match.orElse(() => Effect.void),
   )
 
 const executeSteps = <TArgs>(
-  ordered: readonly Step<TArgs>[],
+  ordered: readonly AnyStep<TArgs>[],
   values: Readonly<Record<string, string>>,
   ctx: PlayContext<TArgs>,
-): Effect.Effect<void, CaptureDecodeFailed> => {
+): Effect.Effect<void, CaptureDecodeFailed | ForeignWitness> => {
   const resolved = resolvedEntries(ordered)
   const expect = resolveExpect()
   return Effect.forEach(
@@ -278,10 +303,10 @@ const executeSteps = <TArgs>(
 }
 
 const executeControls = <TArgs>(
-  ordered: readonly Step<TArgs>[],
+  ordered: readonly AnyStep<TArgs>[],
   values: Readonly<Record<string, string>>,
   ctx: PlayContext<TArgs>,
-): Effect.Effect<void, CaptureDecodeFailed> => {
+): Effect.Effect<void, CaptureDecodeFailed | ForeignWitness> => {
   const resolved = resolvedEntries(ordered)
   const stepCtx = whenContext(ctx)
   return Effect.forEach(
@@ -391,9 +416,29 @@ const assertGivensLeadTheScenario = (fullName: string, models: readonly StepMode
   models.slice(firstAction).forEach((model) => throwIfGiven(fullName, model))
 }
 
+const whenFollowsThen = (
+  resolved: readonly { readonly resolved: ConcreteKeyword }[],
+  index: number,
+): boolean => {
+  if (keywordAt(resolved, index) !== 'When') return false
+  return resolved.slice(0, index).some(isThen)
+}
+
+const throwWhenAfterThen = (fullName: string, model: StepModel): never => {
+  throw WhenAfterThen.make({ scenario: fullName, step: displayPattern(model) })
+}
+
+const assertWhenPrecedesThen = (fullName: string, models: readonly StepModel[]): void => {
+  const resolved = resolveKeywords(models)
+  models.forEach((model, i) => {
+    if (whenFollowsThen(resolved, i)) throwWhenAfterThen(fullName, model)
+  })
+}
+
 const assertStepOrder = (fullName: string, models: readonly StepModel[]): void => {
   assertNoGivenContinuation(models)
   assertGivensLeadTheScenario(fullName, models)
+  assertWhenPrecedesThen(fullName, models)
 }
 
 const validateScenarioSteps = (
@@ -435,21 +480,21 @@ const bodyAfterOptions = <TArgs>(
   return rest.slice(1)
 }
 
-const pushInnerStep = <TArgs, I = unknown>(steps: Step<TArgs>[], inner: I): void => {
+const pushInnerStep = <TArgs, I = unknown>(steps: AnyStep<TArgs>[], inner: I): void => {
   if (!isStep<TArgs>(inner)) {
     throw new TypeError(`Steps group contains a non-step value of type ${typeof inner}`)
   }
   steps.push(inner)
 }
 
-const pushStepGroup = <TArgs, I = unknown>(steps: Step<TArgs>[], item: readonly I[]): void => {
+const pushStepGroup = <TArgs, I = unknown>(steps: AnyStep<TArgs>[], item: readonly I[]): void => {
   for (const inner of item) {
     pushInnerStep(steps, inner)
   }
 }
 
 const pushIfGroup = <TArgs>(
-  steps: Step<TArgs>[],
+  steps: AnyStep<TArgs>[],
   item: StepArg<TArgs> | ScenarioOptions,
 ): void => {
   if (Array.isArray(item)) {
@@ -460,7 +505,7 @@ const pushIfGroup = <TArgs>(
 }
 
 const pushScenarioItem = <TArgs>(
-  steps: Step<TArgs>[],
+  steps: AnyStep<TArgs>[],
   item: StepArg<TArgs> | ScenarioOptions,
 ): void => {
   if (isStep<TArgs>(item)) {
@@ -472,10 +517,10 @@ const pushScenarioItem = <TArgs>(
 
 const parseScenarioArgs = <TArgs>(
   rest: readonly (StepArg<TArgs> | ScenarioOptions)[],
-): { readonly options: ScenarioOptions | undefined; readonly steps: readonly Step<TArgs>[] } => {
+): { readonly options: ScenarioOptions | undefined; readonly steps: readonly AnyStep<TArgs>[] } => {
   const options = readOptions(rest)
   const body = bodyAfterOptions(rest, options)
-  const steps: Step<TArgs>[] = []
+  const steps: AnyStep<TArgs>[] = []
   for (const item of body) {
     pushScenarioItem(steps, item)
   }
@@ -500,7 +545,7 @@ const withRecordOf = (options: ScenarioOptions | undefined): Readonly<Record<str
 }
 
 const makeScenario = <TArgs>(
-  background: readonly Step<TArgs>[],
+  background: readonly AnyStep<TArgs>[],
   prefix: string,
   context: Context.Context<never>,
 ): ScenarioFn<TArgs> => {
@@ -631,7 +676,7 @@ const collectCaptureNames = (models: readonly StepModel[]): Set<string> => {
 }
 
 const makeOutline = <TArgs>(
-  background: readonly Step<TArgs>[],
+  background: readonly AnyStep<TArgs>[],
   prefix: string,
   context: Context.Context<never>,
 ): OutlineFn<TArgs> => {
@@ -689,7 +734,7 @@ const makeOutline = <TArgs>(
   return outline
 }
 
-const assertResolvedGiven = <TArgs>(step: Step<TArgs>, resolved: ConcreteKeyword): void => {
+const assertResolvedGiven = <TArgs>(step: AnyStep<TArgs>, resolved: ConcreteKeyword): void => {
   if (resolved === 'Given') return
   throw BackgroundNotGiven.make({
     step: displayPattern(step.model),
@@ -698,7 +743,7 @@ const assertResolvedGiven = <TArgs>(step: Step<TArgs>, resolved: ConcreteKeyword
 }
 
 const assertBackgroundResolved = <TArgs>(
-  step: Step<TArgs>,
+  step: AnyStep<TArgs>,
   resolvedEntry: { readonly resolved: ConcreteKeyword } | undefined,
 ): void => {
   if (resolvedEntry === undefined) return
@@ -706,14 +751,14 @@ const assertBackgroundResolved = <TArgs>(
 }
 
 const assertBackgroundStep = <TArgs>(
-  step: Step<TArgs> | undefined,
+  step: AnyStep<TArgs> | undefined,
   resolvedEntry: { readonly resolved: ConcreteKeyword } | undefined,
 ): void => {
   if (step === undefined) return
   assertBackgroundResolved(step, resolvedEntry)
 }
 
-const makeBackground = <TArgs>(background: Step<TArgs>[]) => (...steps: readonly Step<TArgs>[]): void => {
+const makeBackground = <TArgs>(background: AnyStep<TArgs>[]) => (...steps: readonly AnyStep<TArgs>[]): void => {
   const resolvedKeywords = resolveKeywords(steps.map((s) => s.model))
   for (let i = 0; i < steps.length; i++) {
     assertBackgroundStep(steps[i], resolvedKeywords[i])
@@ -726,7 +771,7 @@ const makeFeature = <M extends CSF4Meta, TArgs = unknown>(
   meta: M,
   context: Context.Context<never>,
 ): Feature<M, TArgs> => {
-  const background: Step<TArgs>[] = []
+  const background: AnyStep<TArgs>[] = []
   const feature: Feature<M, TArgs> = {
     meta,
     type: <TNext>(): Feature<M, TNext> => makeFeature<M, TNext>(meta, context),

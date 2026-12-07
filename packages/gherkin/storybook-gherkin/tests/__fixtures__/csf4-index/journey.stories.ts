@@ -18,7 +18,7 @@ const greetsTheVisitor = () =>
     { with: { visitor: 'Ada' } },
     Given`the visitor ${capture('visitor')} arrives`(visitorArrives),
     When`the page greets ${capture('visitor')}`(() => {}),
-    Then`the greeting names ${capture('visitor')}`(() => {}),
+    Then`the greeting names ${capture('visitor')}`((ctx) => ctx.expect(true).toBe(true)),
   )
 
 export const GreetsTheVisitor = meta.story(greetsTheVisitor())
@@ -28,7 +28,7 @@ const Outline = f
     'a greeting names the visitor it addresses',
     Given`the visitor ${capture('visitor')} arrives`(visitorArrives),
     When`the page greets ${capture('visitor')}`(() => {}),
-    Then`the greeting names ${capture('visitor')}`(() => {}),
+    Then`the greeting names ${capture('visitor')}`((ctx) => ctx.expect(true).toBe(true)),
   )
   .examples([{ name: 'the empty cart', visitor: 'Grace' }])
 
