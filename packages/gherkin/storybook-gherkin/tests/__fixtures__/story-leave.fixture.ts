@@ -18,7 +18,7 @@ export interface StagedVisit {
 export const freshVisit = (): StagedVisit => ({ handedToStorybook: [], movingOn: new AbortController() })
 
 const greetingStory = () =>
-  feature({}, {}).scenario(
+  feature({ _tag: 'Meta' }, {}).scenario(
     'Alice receives a greeting that names her',
     { with: { user: aliceGreeting.user, greeting: aliceGreeting.greeting } },
     Given`the user ${capture('user')} has an account`(() => undefined),

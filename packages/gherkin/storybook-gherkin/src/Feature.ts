@@ -1,5 +1,6 @@
 import { Cause, Context, Deferred, Effect, Exit, Fiber } from 'effect'
 import { dual } from 'effect/Function'
+import type { Meta, Renderer } from 'storybook/internal/csf'
 import { expect as storybookExpect, screen } from 'storybook/test'
 import type { TestContext } from 'vitest'
 
@@ -15,12 +16,14 @@ import {
   UnresolvedCapture,
 } from './Errors.schema.js'
 import type { ConcreteKeyword, ExampleRow, PlayContext, Step, StepContext, StepModel } from './Steps.js'
-import { displayPattern, isStep, renderStepText, resolveKeywords, StepTag } from './Steps.js'
+import { displayPattern, isStep, renderStepText, resolveKeywords } from './Steps.js'
 
-export interface StorySpec<TArgs = unknown> {
+export interface StoryInput<TArgs = unknown> {
   readonly name: string
   readonly play: (context: PlayContext<TArgs>) => Promise<void>
 }
+
+export type CSF4Meta = Pick<Meta<Renderer>, '_tag'>
 
 export interface ScenarioOptions {
   /** Capture values for a plain (non-outline) scenario, keyed by capture name. */
@@ -38,7 +41,7 @@ export interface FeatureOptions {
 
 /**
  * Anything positional after the scenario name: a step, a step group from
- * `Steps(...)` / `From(...)`, or — in first position only — an options object.
+ * `Steps(...)`, or — in first position only — an options object.
  */
 export type StepArg<TArgs> = Step<TArgs> | readonly Step<TArgs>[]
 
@@ -63,18 +66,16 @@ export type ScenarioTitle<T extends string> = T extends `Should${string}` ? Scen
   : ScenarioTitleRejected<T>
 
 export interface ScenarioFn<TArgs> {
-  <TName extends string>(name: ScenarioTitle<TName>, ...steps: readonly StepArg<TArgs>[]): StorySpec<TArgs>
+  <TName extends string>(name: ScenarioTitle<TName>, ...steps: readonly StepArg<TArgs>[]): StoryInput<TArgs>
   <TName extends string>(
     name: ScenarioTitle<TName>,
     options: ScenarioOptions,
     ...steps: readonly StepArg<TArgs>[]
-  ): StorySpec<TArgs>
+  ): StoryInput<TArgs>
 }
 
 export interface OutlineBuilder<TArgs> {
-  readonly examples: (
-    rows: readonly ExampleRow[],
-  ) => Record<string, StorySpec<TArgs>>
+  readonly examples: (rows: readonly ExampleRow[]) => Record<string, StoryInput<TArgs>>
 }
 
 export interface OutlineFn<TArgs> {
@@ -91,7 +92,7 @@ export interface RuleScope<TArgs> {
   readonly scenarioOutline: OutlineFn<TArgs>
 }
 
-export interface Feature<M, TArgs = unknown> {
+export interface Feature<M extends CSF4Meta, TArgs = unknown> {
   readonly meta: M
   readonly type: <TNext>() => Feature<M, TNext>
   readonly background: (...steps: readonly Step<TArgs>[]) => void
@@ -391,16 +392,16 @@ const makeScenario = <TArgs>(
   function scenario(
     name: string,
     ...steps: readonly StepArg<TArgs>[]
-  ): StorySpec<TArgs>
+  ): StoryInput<TArgs>
   function scenario(
     name: string,
     options: ScenarioOptions,
     ...steps: readonly StepArg<TArgs>[]
-  ): StorySpec<TArgs>
+  ): StoryInput<TArgs>
   function scenario(
     name: string,
     ...rest: readonly (StepArg<TArgs> | ScenarioOptions)[]
-  ): StorySpec<TArgs> {
+  ): StoryInput<TArgs> {
     const { options, steps } = parseScenarioArgs(rest)
     const fullName = qualifyName(prefix, name)
     const withRecord = withRecordOf(options)
@@ -538,7 +539,7 @@ const makeOutline = <TArgs>(
     assertHasThen(fullName, models)
     const captureNames = collectCaptureNames(models)
 
-    const buildRowSpec = (row: ExampleRow): StorySpec<TArgs> => {
+    const buildRowSpec = (row: ExampleRow): StoryInput<TArgs> => {
       const values = { ...withRecord, ...rowValuesFor(row) }
       return {
         name: `${fullName} — ${row.name}`,
@@ -551,11 +552,9 @@ const makeOutline = <TArgs>(
       }
     }
 
-    const examples = (
-      rows: readonly ExampleRow[],
-    ): Record<string, StorySpec<TArgs>> => {
+    const examples = (rows: readonly ExampleRow[]): Record<string, StoryInput<TArgs>> => {
       validateOutlineRows(rows, captureNames, fullName)
-      const out: Record<string, StorySpec<TArgs>> = {}
+      const out: Record<string, StoryInput<TArgs>> = {}
       for (const row of rows) out[row.name] = buildRowSpec(row)
       return out
     }
@@ -598,7 +597,7 @@ const makeBackground = <TArgs>(background: Step<TArgs>[]) => (...steps: readonly
   background.push(...steps)
 }
 
-const makeFeature = <M, TArgs = unknown>(
+const makeFeature = <M extends CSF4Meta, TArgs = unknown>(
   meta: M,
   context: Context.Context<never>,
 ): Feature<M, TArgs> => {
@@ -622,31 +621,10 @@ const contextOf = (options: FeatureOptions): Context.Context<never> => {
   return options.context
 }
 
-const featureImpl = <M>(meta: M, options: FeatureOptions): Feature<M> => makeFeature<M>(meta, contextOf(options))
+const featureImpl = <M extends CSF4Meta>(meta: M, options: FeatureOptions): Feature<M> =>
+  makeFeature<M>(meta, contextOf(options))
 
-/**
- * Declare a feature: a story set whose scenarios execute as CSF `play`
- * functions. `options.context` (default `Context.empty()`) is the Effect
- * context interpreting each scenario's composed step program exactly once,
- * at the play edge.
- */
 export const feature: {
-  <M>(options: FeatureOptions): (meta: M) => Feature<M>
-  <M>(meta: M, options: FeatureOptions): Feature<M>
+  <M extends CSF4Meta>(options: FeatureOptions): (meta: M) => Feature<M>
+  <M extends CSF4Meta>(meta: M, options: FeatureOptions): Feature<M>
 } = dual(2, featureImpl)
-
-interface StoryWithPlay<TArgs> {
-  readonly play?: (context: PlayContext<TArgs>) => Promise<void> | void
-}
-
-export const From = <TArgs>(story: StoryWithPlay<TArgs>): Step<TArgs>[] => {
-  const play = story.play
-  if (play === undefined) return []
-  const step: Step<TArgs> = {
-    ...StepTag,
-    model: { keyword: 'Given', parts: ['the prior scenario completed'], captures: [] },
-    run: (_values: Readonly<Record<string, string>>, ctx: StepContext<TArgs>) =>
-      Effect.promise(() => Promise.resolve(play(ctx.context))),
-  }
-  return [step]
-}

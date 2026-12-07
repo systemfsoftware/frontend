@@ -1,8 +1,9 @@
 export { capture } from './Capture.js'
 export type { Capture } from './Capture.js'
 export * from './Errors.schema.js'
-export { feature, From } from './Feature.js'
+export { feature } from './Feature.js'
 export type {
+  CSF4Meta,
   Feature,
   FeatureOptions,
   OutlineBuilder,
@@ -11,7 +12,7 @@ export type {
   ScenarioFn,
   ScenarioOptions,
   StepArg,
-  StorySpec,
+  StoryInput,
 } from './Feature.js'
 export { And, But, Given, Star, Steps, Then, When } from './Steps.js'
 export type {
