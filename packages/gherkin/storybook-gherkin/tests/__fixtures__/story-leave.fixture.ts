@@ -73,9 +73,10 @@ export const playedOnce = (staged: StagedVisit): Effect.Effect<void, never, Scop
     Effect.sync(() => staged.movingOn),
     (movingOn) => Effect.sync(() => movingOn.abort()),
   ).pipe(
-    Effect.andThen(Effect.promise(async () => {
-      await greetingStory().play(asStoryContext(playContextFor(staged)))
-    })),
+    Effect.andThen(
+      Effect.promise(() => Promise.resolve(greetingStory().play(asStoryContext(playContextFor(staged))))),
+    ),
+    Effect.asVoid,
   )
 
 /**

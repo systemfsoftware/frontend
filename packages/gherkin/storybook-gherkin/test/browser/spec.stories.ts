@@ -112,10 +112,11 @@ const continuedGiven = () =>
   )
 
 export const AGivenContinuedByAndIsRefused = meta.story({
-  play: async () => {
-    await expect(continuedGiven).toThrow(GivenContinuation)
-    await expect(continuedGiven).toThrow('The step "the account is funded" is written with And and resolves to Given')
-  },
+  play: () =>
+    Promise.all([
+      expect(continuedGiven).toThrow(GivenContinuation),
+      expect(continuedGiven).toThrow('The step "the account is funded" is written with And and resolves to Given'),
+    ]).then(() => undefined),
 })
 
 const givenAfterWhen = () =>
@@ -128,12 +129,13 @@ const givenAfterWhen = () =>
   )
 
 export const AGivenAfterAWhenIsRefused = meta.story({
-  play: async () => {
-    await expect(givenAfterWhen).toThrow(GivenAfterAction)
-    await expect(givenAfterWhen).toThrow(
-      'The step "the user {user} has an account" is a Given written after a When or Then',
-    )
-  },
+  play: () =>
+    Promise.all([
+      expect(givenAfterWhen).toThrow(GivenAfterAction),
+      expect(givenAfterWhen).toThrow(
+        'The step "the user {user} has an account" is a Given written after a When or Then',
+      ),
+    ]).then(() => undefined),
 })
 
 export const AnAndAfterAThenAsserts = meta.story(

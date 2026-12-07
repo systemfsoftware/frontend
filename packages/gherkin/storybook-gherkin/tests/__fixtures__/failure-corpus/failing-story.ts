@@ -44,7 +44,5 @@ export const failingStory: CorpusFixture<never> = {
   defectFile,
   raisingFile: defectFile,
   program: () =>
-    Effect.promise(async () => {
-      await greetingStory().play(asStoryContext(playContext()))
-    }),
+    Effect.promise(() => Promise.resolve(greetingStory().play(asStoryContext(playContext())))).pipe(Effect.asVoid),
 }
