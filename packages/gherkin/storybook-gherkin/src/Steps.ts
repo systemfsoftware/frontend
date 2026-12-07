@@ -299,8 +299,16 @@ type GroupVerdict<A extends readonly AnyStep[], S extends SequenceState> = numbe
   ? OpaqueGroupVerdict<A[number], S>
   : SequenceVerdict<A, S>
 
-type ArgVerdict<A, S extends SequenceState> = A extends readonly AnyStep[] ? GroupVerdict<A, S>
+type IsUnion<T, U = T> = T extends T ? ([U] extends [T] ? false : true) : never
+
+type SingleArgVerdict<A, S extends SequenceState> = [A] extends [AnyStep]
+  ? IsUnion<KindOf<A>> extends true ? SequenceBad<'SecondWhen'>
+  : PhaseVerdict<Extract<KindOf<A>, StepKind>, S>
   : PhaseVerdict<KindOf<A>, S>
+
+type ArgVerdict<A, S extends SequenceState> = [A] extends [readonly AnyStep[]]
+  ? GroupVerdict<Extract<A, readonly AnyStep[]>, S>
+  : SingleArgVerdict<A, S>
 
 type SequenceVerdict<Args extends SequenceArgs, S extends SequenceState> = Args extends readonly [infer H, ...infer R]
   ? NextSequenceVerdict<ArgVerdict<H, S>, R>
