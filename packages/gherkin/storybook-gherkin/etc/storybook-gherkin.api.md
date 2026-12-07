@@ -168,6 +168,14 @@ export interface FeatureOptions {
 // @public (undocumented)
 export const Given: GivenStepCtor;
 
+// Warning: (ae-forgotten-export) The symbol "GivenContinuation_base" needs to be exported by the entry point index.d.ts
+//
+// @public
+export class GivenContinuation extends GivenContinuation_base {
+    // (undocumented)
+    get message(): string;
+}
+
 // @public (undocumented)
 export interface GivenStepBuilder<THoles extends readonly Hole[], TArgs = unknown> {
     // (undocumented)

@@ -39,6 +39,22 @@ export class BackgroundNotGiven
   }
 }
 
+/**
+ * A precondition seeds state before the first render, so it must be a registered
+ * control. An And, But or * that continues a Given carries a step handler, which
+ * would run before render; write each precondition as its own Given instead.
+ */
+export class GivenContinuation
+  extends S.TaggedError<GivenContinuation, { readonly brand: unique symbol }>()('GivenContinuation', {
+    step: S.String,
+    keyword: S.Literals(['And', 'But', 'Star']),
+  })
+{
+  override get message(): string {
+    return `The step "" continues a Given with ; write each precondition as its own Given with a control`
+  }
+}
+
 export class DuplicateCapture
   extends S.TaggedError<DuplicateCapture, { readonly brand: unique symbol }>()('DuplicateCapture', {
     step: S.String,

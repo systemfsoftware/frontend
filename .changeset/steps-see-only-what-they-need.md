@@ -1,0 +1,9 @@
+---
+"@systemfsoftware/storybook-gherkin": major
+---
+
+Steps see only what they need, and preconditions are controls.
+
+- **Breaking:** `StepContext` and `PlayContext` are no longer exported. A `When` step receives a `WhenContext` (`canvas`, `screen`, `userEvent`, `abortSignal`); a `Then` step receives a `ThenContext`, which adds `expect`. Neither exposes `loaded`, `args`, `parameters`, `canvasElement` or the raw story context.
+- **Breaking:** `Given` takes only a control made with `control(name, apply)`, never a step handler. Background and scenario `Given` controls run in `beforeEach`, before the first render, in background-then-scenario order.
+- **Breaking:** an `And`, `But` or `*` that continues a `Given` is refused with `GivenContinuation`; write each precondition as its own `Given`.

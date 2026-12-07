@@ -20,9 +20,16 @@ describe('step contexts', () => {
 })
 
 describe('Given', () => {
-  const given = Given`the user  has an account`
+  const given = Given`the user ${capture('user')} has an account`
+  const matchingCaptures = control('the user has an account', (caps: { user: string }) => {
+    void caps
+  })
   const wrongCaptures = control('the wrong captures', (caps: { accountId: number }) => {
     void caps
+  })
+
+  it('Should_AcceptAControl_When_ItsCapturesMatchTheHoles', () => {
+    expect(given).type.toBeCallableWith(matchingCaptures)
   })
 
   it('Should_RefuseAStepHandler_When_AGivenIsWritten', () => {

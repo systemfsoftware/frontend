@@ -1,6 +1,13 @@
 import { definePreview } from '@storybook/react-vite'
 import { Gherkin, Given, it, makeFeature, Then } from '@systemfsoftware/effect-gherkin-spec'
-import { feature, Then as StoryThen } from '@systemfsoftware/storybook-gherkin'
+import {
+  And as StoryAnd,
+  control,
+  feature,
+  Given as StoryGiven,
+  GivenContinuation,
+  Then as StoryThen,
+} from '@systemfsoftware/storybook-gherkin'
 import { Effect, Layer } from 'effect'
 import { composeStory } from 'storybook/preview-api'
 
@@ -33,6 +40,24 @@ const composedScenarioRun = () =>
     return ran
   })
 
+const continuedGivenRefusal = () =>
+  Effect.sync(() => {
+    const preview = definePreview({ addons: [] })
+    const meta = preview.meta({ title: 'Conformance/ContinuedGiven' })
+    const f = feature(meta, {})
+    try {
+      f.scenario(
+        'a precondition continued by And',
+        StoryGiven`the account exists`(control('the account exists', () => {})),
+        StoryAnd`the account is funded`(() => {}),
+        StoryThen`the balance shows`(() => {}),
+      )
+      return 'accepted'
+    } catch (error) {
+      return error instanceof GivenContinuation ? error.keyword : 'other error'
+    }
+  })
+
 Feature('A scenario story composed outside Storybook')
   .withLayer(Layer.empty)
   .live('the composed story plays through the real play edge and Storybook step bridge')
@@ -42,6 +67,14 @@ Feature('A scenario story composed outside Storybook')
       Gherkin.Do.pipe(
         Given('a composed scenario story')('ran', composedScenarioRun),
         Then('the steps ran in declaration order')((s, expect) => expect(s.ran).toEqual(['first', 'second', 'third'])),
+      ),
+    )
+
+    scenario(
+      'A precondition continued by And is refused, because its handler would run before the first render',
+      Gherkin.Do.pipe(
+        Given('a scenario whose Given is continued by an And with a handler')('outcome', continuedGivenRefusal),
+        Then('the scenario is refused as a Given continuation')((s, expect) => expect(s.outcome).toBe('And')),
       ),
     )
   })

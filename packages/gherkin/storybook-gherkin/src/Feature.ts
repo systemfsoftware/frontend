@@ -8,6 +8,7 @@ import {
   BackgroundNotGiven,
   CaptureDecodeFailed,
   EmptyScenario,
+  GivenContinuation,
   MissingThen,
   OutlineDuplicateRowName,
   OutlineEmpty,
@@ -342,6 +343,34 @@ const assertCapturesBound = (
   }
 }
 
+const continuationKeyword = (keyword: StepModel['keyword']): 'And' | 'But' | 'Star' | undefined =>
+  Match.value(keyword).pipe(
+    Match.when('And', (k) => k),
+    Match.when('But', (k) => k),
+    Match.when('Star', (k) => k),
+    Match.orElse(() => undefined),
+  )
+
+const throwIfResolvedGiven = (
+  model: StepModel,
+  keyword: 'And' | 'But' | 'Star',
+  resolved: ConcreteKeyword | undefined,
+): void => {
+  if (resolved !== 'Given') return
+  throw GivenContinuation.make({ step: displayPattern(model), keyword })
+}
+
+const assertNotGivenContinuation = (model: StepModel, resolved: ConcreteKeyword | undefined): void => {
+  const keyword = continuationKeyword(model.keyword)
+  if (keyword === undefined) return
+  throwIfResolvedGiven(model, keyword, resolved)
+}
+
+const assertNoGivenContinuation = (models: readonly StepModel[]): void => {
+  const resolved = resolveKeywords(models)
+  models.forEach((model, i) => assertNotGivenContinuation(model, keywordAt(resolved, i)))
+}
+
 const validateScenarioSteps = (
   fullName: string,
   models: readonly StepModel[],
@@ -349,6 +378,7 @@ const validateScenarioSteps = (
 ): void => {
   assertNonEmptyScenario(fullName, models)
   assertHasThen(fullName, models)
+  assertNoGivenContinuation(models)
   for (const stepModel of models) {
     assertCapturesBound(fullName, stepModel, withRecord)
   }
@@ -599,6 +629,7 @@ const makeOutline = <TArgs>(
     const models = steps.map((s) => s.model)
     assertNonEmptyScenario(fullName, models)
     assertHasThen(fullName, models)
+    assertNoGivenContinuation(models)
     const captureNames = collectCaptureNames(models)
 
     const buildRowSpec = (row: ExampleRow): StoryInput<TArgs> => {
@@ -662,6 +693,7 @@ const makeBackground = <TArgs>(background: Step<TArgs>[]) => (...steps: readonly
   for (let i = 0; i < steps.length; i++) {
     assertBackgroundStep(steps[i], resolvedKeywords[i])
   }
+  assertNoGivenContinuation(steps.map((s) => s.model))
   background.push(...steps)
 }
 
