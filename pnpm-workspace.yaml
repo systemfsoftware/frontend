@@ -14,12 +14,12 @@ catalog:
   "@commitlint/cli": 21.3.0
   "@commitlint/config-conventional": 21.3.0
   "@commitlint/types": 21.3.0
-  "@effect/opentelemetry": 4.1.0
-  "@effect/platform-node": 4.1.0
-  "@effect/platform-node-shared": 4.1.0
-  "@effect/sql-d1": 4.1.0
-  "@effect/sql-sqlite-do": 4.1.0
-  "@effect/tsgo": 0.63.0
+  "@effect/opentelemetry": 4.2.0
+  "@effect/platform-node": 4.2.0
+  "@effect/platform-node-shared": 4.2.0
+  "@effect/sql-d1": 4.2.0
+  "@effect/sql-sqlite-do": 4.2.0
+  "@effect/tsgo": 0.74.4
   "@microsoft/api-extractor": 7.59.4
   "@rolldown/plugin-babel": 0.2.4
   "@storybook/addon-vitest": 11.0.2
@@ -39,11 +39,11 @@ catalog:
   "@vitejs/plugin-react": 6.1.2
   alchemy: 2.0.0-beta.85
   babel-plugin-react-compiler: 1.0.0
-  effect: 4.1.0
+  effect: 4.2.0
   fast-check: 4.10.2
   lint-staged: 17.6.0
-  oxlint: ~1.90.0
-  oxlint-tsgolint: 7.0.2005
+  oxlint: ~1.96.0
+  oxlint-tsgolint: 7.0.2009
   playwright: 1.64.1
   react: ^19.3.0
   react-dom: ^19.3.0
@@ -61,9 +61,9 @@ catalog:
   wrangler: 4.147.0
 catalogs:
   oxlint:
-    "@oxlint/plugins": ~1.90.0
-    oxlint: ~1.90.0
-    oxlint-tsgolint: 7.0.2005
+    "@oxlint/plugins": ~1.96.0
+    oxlint: ~1.96.0
+    oxlint-tsgolint: 7.0.2009
   peers:
     effect: ^4
 catalogMode: prefer
