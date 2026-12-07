@@ -80,7 +80,7 @@ const meta = preview.meta({ title: 'Greeting', tags: ['manifest'] })
 const f = feature(meta, { manifest: true })
 ```
 
-`feature(meta, {})` throws `ManifestTagMissing` at import when the meta's tags carry neither `!manifest` nor the `manifest` opt-in. The tags must be literal in the `preview.meta(...)` call, because the indexer reads them statically; leaving the manifest never removes a story from test runs.
+`feature(meta, options)` throws `ManifestTagMissing` at import unless the meta's tags carry `!manifest`, or the feature passes `manifest: true` and the tags carry the literal `manifest` (and not `!manifest`). The tags must be literal in the `preview.meta(...)` call, because the indexer reads them statically; leaving the manifest never removes a story from test runs.
 
 ## Steps
 
@@ -104,7 +104,7 @@ Background and scenario controls run in the story's `beforeEach`, in background-
 
 ### When and Then see only their context
 
-A `When` handler receives `{ canvas, screen, userEvent, abortSignal }`. A `Then` — and every `And`, `But` or `*` that acts as one — receives the same plus `expect` and `eventually`. No step sees loader output, args, parameters, globals, the canvas element or the raw play context; data a step needs travels in its captures.
+A `When` handler receives `{ canvas, screen, userEvent, abortSignal }`. A `Then`, and every `And`, `But` or `*`, receives the same plus `expect` and `eventually`, and returns a witness. No step sees loader output, args, parameters, globals, the canvas element or the raw play context; data a step needs travels in its captures.
 
 ### Then must assert
 
