@@ -65,9 +65,11 @@ export const AliceReceivesAGreeting = meta.story(
   f.scenario(
     'Alice receives a greeting that names her',
     { with: { user: 'alice', greeting: 'Hello, alice' } },
-    Given`the user  has an account`(control('the user has an account', () => {})),
-    When`the system greets `(async () => {}),
-    Then`the greeting mentions  and reads ""`((ctx, caps) => ctx.expect(caps.greeting).toContain(caps.user)),
+    Given`the user ${capture('user')} has an account`(control('the user has an account', () => {})),
+    When`the system greets ${capture('user')}`(async () => {}),
+    Then`the greeting mentions ${capture('user')} and reads "${capture('greeting')}"`((ctx, caps) =>
+      ctx.expect(caps.greeting).toContain(caps.user)
+    ),
   ),
 )
 ```
