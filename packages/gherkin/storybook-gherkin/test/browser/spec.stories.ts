@@ -11,6 +11,7 @@ const meta = preview.meta({
   title: 'StorybookGherkin/Greeting',
   component: Greeting,
   args: { name: 'alice' },
+  tags: ['!manifest'],
 })
 
 export default meta

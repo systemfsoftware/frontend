@@ -8,8 +8,9 @@ const Feature = makeFeature({ it })
 
 const fixturePath = 'tests/__fixtures__/csf4-index/journey.stories.ts'
 
-const indexedStories = () =>
-  loadCsf(fixtureSource, { fileName: fixturePath, makeTitle: (title) => title }).parse().stories
+const indexedFile = () => loadCsf(fixtureSource, { fileName: fixturePath, makeTitle: (title) => title }).parse()
+
+const indexedStories = () => indexedFile().stories
 
 Feature('A CSF4 journey file is indexed by Storybook 11')
   .withLayer(Layer.empty)
@@ -61,6 +62,30 @@ Feature('A CSF4 journey file is indexed by Storybook 11')
             { exportName: 'GreetsTheVisitor', tags: undefined },
             { exportName: 'TaggedSmoke', tags: ['smoke'] },
           ])
+        }),
+      ),
+    )
+
+    scenario(
+      'The meta tag reaches every indexed story',
+      Gherkin.Do.pipe(
+        Given('the fixture journey file')('indexed', () => Effect.sync(indexedFile)),
+        Then('the meta carries !manifest and every story inherits it')((s, expect) => {
+          const metaTags = s.indexed.meta.tags ?? []
+          const effective = s.indexed.stories
+            .map((story) => ({
+              exportName: story.exportName,
+              manifest: [...metaTags, ...(story.tags ?? [])].includes('!manifest'),
+            }))
+            .sort((left, right) => left.exportName.localeCompare(right.exportName))
+          return expect({ meta: metaTags, effective }).toEqual({
+            meta: ['!manifest'],
+            effective: [
+              { exportName: 'EmptyCart', manifest: true },
+              { exportName: 'GreetsTheVisitor', manifest: true },
+              { exportName: 'TaggedSmoke', manifest: true },
+            ],
+          })
         }),
       ),
     )

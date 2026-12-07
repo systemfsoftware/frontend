@@ -28,6 +28,21 @@ export class MissingThen extends S.TaggedError<MissingThen, { readonly brand: un
   }
 }
 
+/**
+ * A feature's stories leave the component manifest by default. `preview.meta()`
+ * widens `tags` to `string[]`, so the indexer cannot check the tag; the feature
+ * reads it at construction instead.
+ */
+export class ManifestTagMissing
+  extends S.TaggedError<ManifestTagMissing, { readonly brand: unique symbol }>()('ManifestTagMissing', {
+    title: S.String,
+  })
+{
+  override get message(): string {
+    return `The meta "${this.title}" carries no !manifest tag; tag the meta '!manifest', or pass manifest: true to feature() and add the 'manifest' tag literally`
+  }
+}
+
 export class BackgroundNotGiven
   extends S.TaggedError<BackgroundNotGiven, { readonly brand: unique symbol }>()('BackgroundNotGiven', {
     step: S.String,

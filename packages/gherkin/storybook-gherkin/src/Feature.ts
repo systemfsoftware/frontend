@@ -11,6 +11,7 @@ import {
   ForeignWitness,
   GivenAfterAction,
   GivenContinuation,
+  ManifestTagMissing,
   MissingThen,
   OutlineDuplicateRowName,
   OutlineEmpty,
@@ -40,7 +41,12 @@ export interface StoryInput<TArgs = unknown> {
   readonly play: PlayFunction<Renderer, TArgs>
 }
 
-export type CSF4Meta = Pick<Meta<Renderer>, '_tag'>
+export type CSF4Meta = Pick<Meta<Renderer>, '_tag'> & {
+  readonly input: {
+    readonly title?: string | undefined
+    readonly tags?: readonly string[] | undefined
+  }
+}
 
 export interface ScenarioOptions {
   /** Capture values for a plain (non-outline) scenario, keyed by capture name. */
@@ -54,6 +60,12 @@ export interface FeatureOptions {
    * or a custom scheduler to make them available to the run.
    */
   readonly context?: Context.Context<never>
+  /**
+   * Keeps the feature's stories in the component manifest. Opting in requires
+   * the literal `manifest` tag on the meta, because the indexer reads tags
+   * statically from the `preview.meta(...)` call.
+   */
+  readonly manifest?: boolean
 }
 
 /**
@@ -791,8 +803,23 @@ const contextOf = (options: FeatureOptions): Context.Context<never> => {
   return options.context
 }
 
-const featureImpl = <M extends CSF4Meta>(meta: M, options: FeatureOptions): Feature<M> =>
-  makeFeature<M>(meta, contextOf(options))
+const manifestAllowed = (meta: CSF4Meta, options: FeatureOptions): boolean =>
+  Match.value(options.manifest).pipe(
+    Match.when(true, () => true),
+    Match.orElse(() => meta.input.tags?.includes('!manifest') === true),
+  )
+
+const metaTitle = (meta: CSF4Meta): string => meta.input.title ?? '(untitled)'
+
+const assertManifestTag = <M extends CSF4Meta>(meta: M, options: FeatureOptions): void => {
+  if (manifestAllowed(meta, options)) return
+  throw ManifestTagMissing.make({ title: metaTitle(meta) })
+}
+
+const featureImpl = <M extends CSF4Meta>(meta: M, options: FeatureOptions): Feature<M> => {
+  assertManifestTag(meta, options)
+  return makeFeature<M>(meta, contextOf(options))
+}
 
 export const feature: {
   <M extends CSF4Meta>(options: FeatureOptions): (meta: M) => Feature<M>

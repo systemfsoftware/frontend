@@ -9,7 +9,7 @@ const Feature = makeFeature({ it })
 const composedScenarioRun = () =>
   Effect.gen(function*() {
     const preview = definePreview({ addons: [] })
-    const meta = preview.meta({ title: 'Conformance/ComposedScenario' })
+    const meta = preview.meta({ title: 'Conformance/ComposedScenario', tags: ['!manifest'] })
     const f = feature(meta, {})
     const ran: string[] = []
 

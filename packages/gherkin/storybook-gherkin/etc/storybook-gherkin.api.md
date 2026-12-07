@@ -123,7 +123,12 @@ export const control: {
 };
 
 // @public (undocumented)
-export type CSF4Meta = Pick<Meta<Renderer>, '_tag'>;
+export type CSF4Meta = Pick<Meta<Renderer>, '_tag'> & {
+    readonly input: {
+        readonly title?: string | undefined;
+        readonly tags?: readonly string[] | undefined;
+    };
+};
 
 // Warning: (ae-forgotten-export) The symbol "DuplicateCapture_base" needs to be exported by the entry point index.d.ts
 //
@@ -171,6 +176,7 @@ export const feature: {
 // @public (undocumented)
 export interface FeatureOptions {
     readonly context?: Context.Context<never>;
+    readonly manifest?: boolean;
 }
 
 // Warning: (ae-forgotten-export) The symbol "ForeignWitness_base" needs to be exported by the entry point index.d.ts
@@ -217,6 +223,14 @@ export type Hole = Capture | string | number;
 
 // @public (undocumented)
 export type Keyword = 'Given' | 'When' | 'Then' | 'And' | 'But' | 'Star';
+
+// Warning: (ae-forgotten-export) The symbol "ManifestTagMissing_base" needs to be exported by the entry point index.d.ts
+//
+// @public
+export class ManifestTagMissing extends ManifestTagMissing_base {
+    // (undocumented)
+    get message(): string;
+}
 
 // Warning: (ae-forgotten-export) The symbol "MissingThen_base" needs to be exported by the entry point index.d.ts
 //
@@ -481,10 +495,10 @@ export type WrittenKeyword<K extends StepKind> = K extends ContinuationKind ? 'A
 
 // Warnings were encountered during analysis:
 //
-// dist/index.d.ts:216:3 - (ae-forgotten-export) The symbol "beginWitnessScope" needs to be exported by the entry point index.d.ts
-// dist/index.d.ts:217:3 - (ae-forgotten-export) The symbol "thenExpect" needs to be exported by the entry point index.d.ts
-// dist/index.d.ts:218:3 - (ae-forgotten-export) The symbol "thenEventually" needs to be exported by the entry point index.d.ts
-// dist/index.d.ts:219:3 - (ae-forgotten-export) The symbol "thenReturnViolation" needs to be exported by the entry point index.d.ts
+// dist/index.d.ts:229:3 - (ae-forgotten-export) The symbol "beginWitnessScope" needs to be exported by the entry point index.d.ts
+// dist/index.d.ts:230:3 - (ae-forgotten-export) The symbol "thenExpect" needs to be exported by the entry point index.d.ts
+// dist/index.d.ts:231:3 - (ae-forgotten-export) The symbol "thenEventually" needs to be exported by the entry point index.d.ts
+// dist/index.d.ts:232:3 - (ae-forgotten-export) The symbol "thenReturnViolation" needs to be exported by the entry point index.d.ts
 
 // (No @packageDocumentation comment for this package)
 
