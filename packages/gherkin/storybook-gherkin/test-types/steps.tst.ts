@@ -14,7 +14,7 @@ describe('step contexts', () => {
 
   it('Should_OfferExpect_When_AnAndContinuesAThen', () => {
     expect(And`the greeting names the user`).type.toBeCallableWith((ctx: ThenContext) => {
-      void ctx.expect
+      return ctx.expect(true).toBe(true)
     })
   })
 

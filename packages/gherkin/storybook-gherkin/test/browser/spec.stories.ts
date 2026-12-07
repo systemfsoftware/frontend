@@ -40,9 +40,7 @@ export const AliceReceivesAGreeting = meta.story(
     Given`the user ${capture('user')} has an account`(accountExists),
     When`the system greets ${capture('user')}`(() => {}),
     Then`the greeting mentions ${capture('user')} and reads "${capture('greeting')}"`(
-      (_ctx, caps) => {
-        void expect(caps.greeting).toContain(caps.user)
-      },
+      (ctx, caps) => ctx.expect(caps.greeting).toContain(caps.user),
     ),
   ),
 )
@@ -53,9 +51,7 @@ const GreetingsByName = f
     Given`the user ${capture('user')} has an account`(accountExists),
     When`the system greets ${capture('user')}`(() => {}),
     Then`the greeting mentions ${capture('user')} and reads "${capture('greeting')}"`(
-      (_ctx, caps) => {
-        void expect(caps.greeting).toContain(caps.user)
-      },
+      (ctx, caps) => ctx.expect(caps.greeting).toContain(caps.user),
     ),
   )
   .examples([
@@ -107,8 +103,8 @@ const continuedGiven = () =>
     'a precondition continued by And',
     { with: { user: 'alice' } },
     Given`the user ${capture('user')} has an account`(accountExists),
-    And`the account is funded`(() => {}),
-    Then`the greeting names the user`(() => {}),
+    And`the account is funded`((ctx) => ctx.expect(true).toBe(true)),
+    Then`the greeting names the user`((ctx) => ctx.expect(true).toBe(true)),
   )
 
 export const AGivenContinuedByAndIsRefused = meta.story({
@@ -123,9 +119,10 @@ const givenAfterWhen = () =>
   f.scenario(
     'a precondition written after an action',
     { with: { user: 'alice' } },
+    // @ts-expect-error a Given after a When is a compile error; this story proves the runtime guard too
     When`the system greets ${capture('user')}`(() => {}),
     Given`the user ${capture('user')} has an account`(accountExists),
-    Then`the greeting names the user`(() => {}),
+    Then`the greeting names the user`((ctx) => ctx.expect(true).toBe(true)),
   )
 
 export const AGivenAfterAWhenIsRefused = meta.story({
@@ -148,3 +145,23 @@ export const AnAndAfterAThenAsserts = meta.story(
     And`the greeting names ${capture('user')}`((ctx, caps) => ctx.expect(caps.user).toBe('alice')),
   ),
 )
+
+const matcherDiff = () =>
+  f.scenario(
+    'an assertion reports its matcher diff',
+    Then`the greeting mismatches what the page shows`((ctx) => ctx.expect('Hello, alice').toBe('Goodbye, bob')),
+  )
+
+export const AFailedAssertionShowsItsMatcherDiff = meta.story({
+  play: async (ctx) => {
+    const scenario = matcherDiff()
+    let failure: Error | undefined
+    try {
+      await scenario.play(ctx as Parameters<typeof scenario.play>[0])
+    } catch (error) {
+      failure = error instanceof Error ? error : undefined
+    }
+    await expect(failure).toBeInstanceOf(Error)
+    await expect(failure?.name).toBe('AssertionError')
+  },
+})

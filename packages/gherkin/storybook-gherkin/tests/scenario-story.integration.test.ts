@@ -16,14 +16,17 @@ const composedScenarioRun = () =>
     const story = meta.story(
       f.scenario(
         'the composed story runs every step in sequence',
-        StoryThen`the first step runs`(() => {
+        StoryThen`the first step runs`((ctx) => {
           ran.push('first')
+          return ctx.expect(true).toBe(true)
         }),
-        StoryThen`the second step runs`(() => {
+        StoryThen`the second step runs`((ctx) => {
           ran.push('second')
+          return ctx.expect(true).toBe(true)
         }),
-        StoryThen`the third step runs`(() => {
+        StoryThen`the third step runs`((ctx) => {
           ran.push('third')
+          return ctx.expect(true).toBe(true)
         }),
       ),
     )

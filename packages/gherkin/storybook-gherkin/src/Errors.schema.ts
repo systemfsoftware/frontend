@@ -144,6 +144,16 @@ export class OutlineMissingCapture extends S.TaggedError<OutlineMissingCapture, 
   }
 }
 
+export class ForeignWitness
+  extends S.TaggedError<ForeignWitness, { readonly brand: unique symbol }>()('ForeignWitness', {
+    step: S.String,
+  })
+{
+  override get message(): string {
+    return `The step "${this.step}" did not return an assertion witness minted for this step; return the result of ctx.expect or ctx.eventually`
+  }
+}
+
 export class CaptureDecodeFailed
   extends S.TaggedError<CaptureDecodeFailed, { readonly brand: unique symbol }>()('CaptureDecodeFailed', {
     step: S.String,

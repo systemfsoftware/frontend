@@ -18,10 +18,12 @@ export type {
 } from './Feature.js'
 export { And, But, Given, Star, Steps, Then, When } from './Steps.js'
 export type {
+  AnyStep,
   Canvas,
   CapsOf,
   CaptureModel,
   ConcreteKeyword,
+  ContinuationKind,
   ContinuationStepBuilder,
   ContinuationStepCtor,
   ExampleRow,
@@ -31,14 +33,22 @@ export type {
   Keyword,
   Report,
   ReportingAPI,
+  SequenceGuard,
+  SequenceRule,
+  SequenceViolation,
   Step,
   StepBuilder,
   StepCtor,
   StepFn,
   StepHandler,
+  StepKind,
   StepModel,
+  StepPhase,
+  StepResultOf,
   ThenContext,
   ThenStepBuilder,
   ThenStepCtor,
   WhenContext,
+  WrittenKeyword,
 } from './Steps.js'
+export type { ThenResult, ThenReturn, Witness, WitnessAssertion, WitnessEventually, WitnessExpect } from './Witness.js'
