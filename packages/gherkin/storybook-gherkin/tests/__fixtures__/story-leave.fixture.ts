@@ -1,7 +1,8 @@
-import { capture, feature, Given, Then, When } from '@systemfsoftware/storybook-gherkin'
-import type { PlayContext, StepFn } from '@systemfsoftware/storybook-gherkin'
+import { capture, control, feature, Given, Then, When } from '@systemfsoftware/storybook-gherkin'
+import type { StepFn } from '@systemfsoftware/storybook-gherkin'
 import { Effect } from 'effect'
 import type * as Scope from 'effect/Scope'
+import type { StoryContext } from 'storybook/internal/csf'
 import { screen, userEvent } from 'storybook/test'
 import { aliceGreeting } from './greeting-story.model.js'
 
@@ -17,11 +18,13 @@ export interface StagedVisit {
 
 export const freshVisit = (): StagedVisit => ({ handedToStorybook: [], movingOn: new AbortController() })
 
+const accountExists = control('the user has an account', () => undefined)
+
 const greetingStory = () =>
   feature({ _tag: 'Meta' }, {}).scenario(
     'Alice receives a greeting that names her',
     { with: { user: aliceGreeting.user, greeting: aliceGreeting.greeting } },
-    Given`the user ${capture('user')} has an account`(() => undefined),
+    Given`the user ${capture('user')} has an account`(accountExists),
     When`the system greets ${capture('user')}`(() => undefined),
     Then`the greeting mentions ${capture('user')} and reads "${capture('greeting')}"`(() => undefined),
   )
@@ -43,7 +46,7 @@ const recordingStep = (staged: StagedVisit): StepFn => (_label, promised) => {
  * conformance project's DOM environment, which is the only member the lane
  * cannot take from Storybook itself.
  */
-const playContextFor = (staged: StagedVisit): PlayContext => ({
+const playContextFor = (staged: StagedVisit) => ({
   canvas: screen,
   canvasElement: document.createElement('div'),
   step: recordingStep(staged),
@@ -56,6 +59,10 @@ const playContextFor = (staged: StagedVisit): PlayContext => ({
   reporting: { reports: [], addReport: () => undefined },
 })
 
+type AnyValue<V = unknown> = V
+
+const asStoryContext = (context: ReturnType<typeof playContextFor>): StoryContext => context as AnyValue as StoryContext
+
 /**
  * One play of the story, played once. The play runs with the visit's signal,
  * and closing the scope aborts that signal — the path Storybook's teardown
@@ -65,7 +72,12 @@ export const playedOnce = (staged: StagedVisit): Effect.Effect<void, never, Scop
   Effect.acquireRelease(
     Effect.sync(() => staged.movingOn),
     (movingOn) => Effect.sync(() => movingOn.abort()),
-  ).pipe(Effect.andThen(Effect.promise(() => greetingStory().play(playContextFor(staged)))))
+  ).pipe(
+    Effect.andThen(
+      Effect.promise(() => Promise.resolve(greetingStory().play(asStoryContext(playContextFor(staged))))),
+    ),
+    Effect.asVoid,
+  )
 
 /**
  * Every promise the play handed Storybook's step function, once every one of
