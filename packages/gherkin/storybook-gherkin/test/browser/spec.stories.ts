@@ -142,11 +142,7 @@ export const AnAndAfterAThenAsserts = meta.story(
     { with: { user: 'alice', greeting: 'Hello, alice' } },
     Given`the user ${capture('user')} has an account`(accountExists),
     When`the system greets ${capture('user')}`(() => {}),
-    Then`the greeting reads "${capture('greeting')}"`((ctx, caps) => {
-      void ctx.expect(caps.greeting).toContain('Hello')
-    }),
-    And`the greeting names ${capture('user')}`((ctx, caps) => {
-      void ctx.expect(caps.user).toBe('alice')
-    }),
+    Then`the greeting reads "${capture('greeting')}"`((ctx, caps) => ctx.expect(caps.greeting).toContain('Hello')),
+    And`the greeting names ${capture('user')}`((ctx, caps) => ctx.expect(caps.user).toBe('alice')),
   ),
 )
