@@ -1,4 +1,4 @@
-import { capture, feature, Given, Then, When } from '@systemfsoftware/storybook-gherkin'
+import { capture, control, feature, Given, Then, When } from '@systemfsoftware/storybook-gherkin'
 
 import preview from './preview.js'
 
@@ -8,13 +8,15 @@ const meta = preview.meta({
 
 const f = feature(meta, {})
 
+const visitorArrives = control('the visitor arrives', () => {})
+
 export default meta
 
 const greetsTheVisitor = () =>
   f.scenario(
     'the greeting names the visitor',
     { with: { visitor: 'Ada' } },
-    Given`the visitor ${capture('visitor')} arrives`(() => {}),
+    Given`the visitor ${capture('visitor')} arrives`(visitorArrives),
     When`the page greets ${capture('visitor')}`(() => {}),
     Then`the greeting names ${capture('visitor')}`(() => {}),
   )
@@ -24,7 +26,7 @@ export const GreetsTheVisitor = meta.story(greetsTheVisitor())
 const Outline = f
   .scenarioOutline(
     'a greeting names the visitor it addresses',
-    Given`the visitor ${capture('visitor')} arrives`(() => {}),
+    Given`the visitor ${capture('visitor')} arrives`(visitorArrives),
     When`the page greets ${capture('visitor')}`(() => {}),
     Then`the greeting names ${capture('visitor')}`(() => {}),
   )

@@ -10,6 +10,7 @@ import { Context } from 'effect';
 import { Effect } from 'effect';
 import { ExpectStatic } from 'vitest';
 import { Meta } from 'storybook/internal/csf';
+import { PlayFunction } from 'storybook/internal/csf';
 import { Renderer } from 'storybook/internal/csf';
 import { Schema } from 'effect';
 import { screen as screen_2 } from 'storybook/test';
@@ -19,7 +20,7 @@ import { UserEventObject } from 'storybook/test';
 import { YieldableError } from 'effect/Cause';
 
 // @public (undocumented)
-export const And: StepCtor;
+export const And: ContinuationStepCtor;
 
 // Warning: (ae-forgotten-export) The symbol "BackgroundNotGiven_base" needs to be exported by the entry point index.d.ts
 //
@@ -30,7 +31,7 @@ export class BackgroundNotGiven extends BackgroundNotGiven_base {
 }
 
 // @public (undocumented)
-export const But: StepCtor;
+export const But: ContinuationStepCtor;
 
 // @public (undocumented)
 export type Canvas = Canvas_2;
@@ -92,6 +93,28 @@ export interface CaptureModel {
 export type ConcreteKeyword = 'Given' | 'When' | 'Then';
 
 // @public (undocumented)
+export type ContinuationStepBuilder<THoles extends readonly Hole[], TArgs = unknown> = StepBuilder<THoles, ThenContext, TArgs>;
+
+// @public (undocumented)
+export type ContinuationStepCtor = StepCtor<ThenContext>;
+
+// Warning: (ae-forgotten-export) The symbol "ControlTag" needs to be exported by the entry point index.d.ts
+//
+// @public (undocumented)
+export interface Control<Caps> extends ControlTag {
+    // (undocumented)
+    readonly apply: (caps: Caps) => void | Promise<void>;
+    // (undocumented)
+    readonly name: string;
+}
+
+// @public (undocumented)
+export const control: {
+    <Caps>(name: string, apply: (caps: Caps) => void | Promise<void>): Control<Caps>;
+    <Caps>(apply: (caps: Caps) => void | Promise<void>): (name: string) => Control<Caps>;
+};
+
+// @public (undocumented)
 export type CSF4Meta = Pick<Meta<Renderer>, '_tag'>;
 
 // Warning: (ae-forgotten-export) The symbol "DuplicateCapture_base" needs to be exported by the entry point index.d.ts
@@ -143,7 +166,35 @@ export interface FeatureOptions {
 }
 
 // @public (undocumented)
-export const Given: StepCtor;
+export const Given: GivenStepCtor;
+
+// Warning: (ae-forgotten-export) The symbol "GivenAfterAction_base" needs to be exported by the entry point index.d.ts
+//
+// @public (undocumented)
+export class GivenAfterAction extends GivenAfterAction_base {
+    // (undocumented)
+    get message(): string;
+}
+
+// Warning: (ae-forgotten-export) The symbol "GivenContinuation_base" needs to be exported by the entry point index.d.ts
+//
+// @public
+export class GivenContinuation extends GivenContinuation_base {
+    // (undocumented)
+    get message(): string;
+}
+
+// @public (undocumented)
+export interface GivenStepBuilder<THoles extends readonly Hole[], TArgs = unknown> {
+    // (undocumented)
+    (registered: Control<CapsOf<THoles>>): Step<TArgs>;
+}
+
+// @public (undocumented)
+export type GivenStepCtor = {
+    <const THoles extends readonly Hole[]>(statics: TemplateStringsArray, ...holes: THoles): GivenStepBuilder<THoles>;
+    <TArgs, const THoles extends readonly Hole[] = readonly Hole[]>(statics: TemplateStringsArray, ...holes: THoles): GivenStepBuilder<THoles, TArgs>;
+};
 
 // @public (undocumented)
 export type Hole = Capture | string | number;
@@ -208,32 +259,6 @@ export class OutlineMissingCapture extends OutlineMissingCapture_base {
 }
 
 // @public (undocumented)
-export interface PlayContext<TArgs = unknown> {
-    // (undocumented)
-    readonly abortSignal: AbortSignal;
-    // (undocumented)
-    readonly args: TArgs;
-    // (undocumented)
-    readonly canvas: Canvas;
-    // (undocumented)
-    readonly canvasElement: HTMLElement;
-    // Warning: (ae-forgotten-export) The symbol "AnyValue" needs to be exported by the entry point index.d.ts
-    //
-    // (undocumented)
-    readonly globals: Record<string, AnyValue>;
-    // (undocumented)
-    readonly loaded: Record<string, AnyValue>;
-    // (undocumented)
-    readonly parameters: Record<string, AnyValue>;
-    // (undocumented)
-    readonly reporting: ReportingAPI;
-    // (undocumented)
-    readonly step: StepFn;
-    // (undocumented)
-    readonly userEvent: UserEventObject;
-}
-
-// @public (undocumented)
 interface Report_2<Result = unknown> {
     // (undocumented)
     readonly result: Result;
@@ -276,69 +301,38 @@ export interface ScenarioOptions {
 }
 
 // @public (undocumented)
-export const Star: StepCtor;
+export const Star: ContinuationStepCtor;
 
 // Warning: (ae-forgotten-export) The symbol "StepTag" needs to be exported by the entry point index.d.ts
 //
 // @public (undocumented)
-export interface Step<TArgs = unknown> extends StepTag {
+export interface Step<_TArgs = unknown> extends StepTag {
     // (undocumented)
     readonly model: StepModel;
     // (undocumented)
-    readonly run: (values: Readonly<Record<string, string>>, ctx: StepContext<TArgs>) => Effect.Effect<void, CaptureDecodeFailed>;
+    readonly run: (values: Readonly<Record<string, string>>, ctx: WhenContext | ThenContext) => Effect.Effect<void, CaptureDecodeFailed>;
 }
 
 // @public
 export type StepArg<TArgs> = Step<TArgs> | readonly Step<TArgs>[];
 
 // @public (undocumented)
-export interface StepBuilder<THoles extends readonly Hole[], TArgs = unknown> {
+export interface StepBuilder<THoles extends readonly Hole[], TCtx extends WhenContext = WhenContext, TArgs = unknown> {
     // (undocumented)
-    (handler: StepHandler<CapsOf<THoles>, TArgs>): Step<TArgs>;
+    (handler: StepHandler<CapsOf<THoles>, TCtx>): Step<TArgs>;
 }
 
 // @public (undocumented)
-export interface StepContext<TArgs = unknown> {
-    readonly abortSignal: AbortSignal;
-    // (undocumented)
-    readonly args: TArgs;
-    // (undocumented)
-    readonly canvas: Canvas;
-    // (undocumented)
-    readonly canvasElement: HTMLElement;
-    // (undocumented)
-    readonly context: PlayContext<TArgs>;
-    // (undocumented)
-    readonly expect: Omit<ExpectStatic, 'element'> & {
-        <T>(actual: T, message?: string): Assertion<Promise<void>, T>;
-    };
-    // (undocumented)
-    readonly globals: Record<string, AnyValue>;
-    // (undocumented)
-    readonly loaded: Record<string, AnyValue>;
-    // (undocumented)
-    readonly parameters: Record<string, AnyValue>;
-    // (undocumented)
-    readonly reporting: ReportingAPI;
-    // (undocumented)
-    readonly screen: typeof screen_2;
-    // (undocumented)
-    readonly step: StepFn;
-    // (undocumented)
-    readonly userEvent: UserEventObject;
-}
-
-// @public (undocumented)
-export type StepCtor = {
-    <const THoles extends readonly Hole[]>(statics: TemplateStringsArray, ...holes: THoles): StepBuilder<THoles>;
-    <TArgs, const THoles extends readonly Hole[] = readonly Hole[]>(statics: TemplateStringsArray, ...holes: THoles): StepBuilder<THoles, TArgs>;
+export type StepCtor<TCtx extends WhenContext = WhenContext> = {
+    <const THoles extends readonly Hole[]>(statics: TemplateStringsArray, ...holes: THoles): StepBuilder<THoles, TCtx>;
+    <TArgs, const THoles extends readonly Hole[] = readonly Hole[]>(statics: TemplateStringsArray, ...holes: THoles): StepBuilder<THoles, TCtx, TArgs>;
 };
 
 // @public (undocumented)
 export type StepFn = (label: string, fn: () => Promise<void>) => Promise<void> | void;
 
 // @public (undocumented)
-export type StepHandler<TCaps, TArgs = unknown> = (ctx: StepContext<TArgs>, caps: TCaps) => void | Promise<void>;
+export type StepHandler<TCaps, TCtx extends WhenContext = WhenContext> = (ctx: TCtx, caps: TCaps) => void | Promise<void>;
 
 // @public (undocumented)
 export interface StepModel {
@@ -355,13 +349,29 @@ export const Steps: <TArgs>(...steps: readonly Step<TArgs>[]) => Step<TArgs>[];
 // @public (undocumented)
 export interface StoryInput<TArgs = unknown> {
     // (undocumented)
+    readonly beforeEach: PlayFunction<Renderer, TArgs>;
+    // (undocumented)
     readonly name: string;
     // (undocumented)
-    readonly play: (context: PlayContext<TArgs>) => Promise<void>;
+    readonly play: PlayFunction<Renderer, TArgs>;
 }
 
 // @public (undocumented)
-export const Then: StepCtor;
+export const Then: ThenStepCtor;
+
+// @public (undocumented)
+export interface ThenContext extends WhenContext {
+    // (undocumented)
+    readonly expect: Omit<ExpectStatic, 'element'> & {
+        <T>(actual: T, message?: string): Assertion<Promise<void>, T>;
+    };
+}
+
+// @public (undocumented)
+export type ThenStepBuilder<THoles extends readonly Hole[], TArgs = unknown> = StepBuilder<THoles, ThenContext, TArgs>;
+
+// @public (undocumented)
+export type ThenStepCtor = StepCtor<ThenContext>;
 
 // Warning: (ae-forgotten-export) The symbol "UnresolvedCapture_base" needs to be exported by the entry point index.d.ts
 //
@@ -373,6 +383,17 @@ export class UnresolvedCapture extends UnresolvedCapture_base {
 
 // @public (undocumented)
 export const When: StepCtor;
+
+// @public (undocumented)
+export interface WhenContext {
+    readonly abortSignal: AbortSignal;
+    // (undocumented)
+    readonly canvas: Canvas;
+    // (undocumented)
+    readonly screen: typeof screen_2;
+    // (undocumented)
+    readonly userEvent: UserEventObject;
+}
 
 // (No @packageDocumentation comment for this package)
 

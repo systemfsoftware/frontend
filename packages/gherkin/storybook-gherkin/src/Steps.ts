@@ -6,6 +6,8 @@ import type { Simplify, UnionToIntersection } from 'type-fest'
 import type { Assertion, ExpectStatic } from 'vitest'
 
 import type { Capture } from './Capture.js'
+import { isControl } from './Control.js'
+import type { Control } from './Control.js'
 import { CaptureDecodeFailed, DuplicateCapture } from './Errors.schema.js'
 
 export type Keyword = 'Given' | 'When' | 'Then' | 'And' | 'But' | 'Star'
@@ -117,19 +119,10 @@ export interface PlayContext<TArgs = unknown> {
   readonly reporting: ReportingAPI
 }
 
-export interface StepContext<TArgs = unknown> {
+export interface WhenContext {
   readonly canvas: Canvas
   readonly screen: typeof screen
-  readonly expect: Omit<ExpectStatic, 'element'> & {
-    <T>(actual: T, message?: string): Assertion<Promise<void>, T>
-  }
   readonly userEvent: UserEventObject
-  readonly step: StepFn
-  readonly args: TArgs
-  readonly globals: Record<string, AnyValue>
-  readonly parameters: Record<string, AnyValue>
-  readonly loaded: Record<string, AnyValue>
-  readonly canvasElement: HTMLElement
   /**
    * Fires on story teardown (remount, navigation, HMR). Since the 2026-08-09
    * Effect-composition refactor, the play edge interrupts the in-flight step
@@ -138,8 +131,12 @@ export interface StepContext<TArgs = unknown> {
    * for cleanup or to race long-running work.
    */
   readonly abortSignal: AbortSignal
-  readonly reporting: ReportingAPI
-  readonly context: PlayContext<TArgs>
+}
+
+export interface ThenContext extends WhenContext {
+  readonly expect: Omit<ExpectStatic, 'element'> & {
+    <T>(actual: T, message?: string): Assertion<Promise<void>, T>
+  }
 }
 
 export type Hole = Capture | string | number
@@ -151,8 +148,8 @@ export type CapsOf<THoles extends readonly Hole[]> = THoles extends readonly [] 
     >
   >
 
-export type StepHandler<TCaps, TArgs = unknown> = (
-  ctx: StepContext<TArgs>,
+export type StepHandler<TCaps, TCtx extends WhenContext = WhenContext> = (
+  ctx: TCtx,
   caps: TCaps,
 ) => void | Promise<void>
 
@@ -160,27 +157,62 @@ const STEP_TAG = 'Step'
 export const StepTag = { _tag: STEP_TAG } as const
 export type StepTag = typeof StepTag
 
-export interface Step<TArgs = unknown> extends StepTag {
+export interface Step<_TArgs = unknown> extends StepTag {
   readonly model: StepModel
   readonly run: (
     values: Readonly<Record<string, string>>,
-    ctx: StepContext<TArgs>,
+    ctx: WhenContext | ThenContext,
   ) => Effect.Effect<void, CaptureDecodeFailed>
 }
 
-export interface StepBuilder<THoles extends readonly Hole[], TArgs = unknown> {
-  (handler: StepHandler<CapsOf<THoles>, TArgs>): Step<TArgs>
+export interface StepBuilder<
+  THoles extends readonly Hole[],
+  TCtx extends WhenContext = WhenContext,
+  TArgs = unknown,
+> {
+  (handler: StepHandler<CapsOf<THoles>, TCtx>): Step<TArgs>
 }
 
-export type StepCtor = {
+export type ThenStepBuilder<THoles extends readonly Hole[], TArgs = unknown> = StepBuilder<
+  THoles,
+  ThenContext,
+  TArgs
+>
+
+export type ContinuationStepBuilder<THoles extends readonly Hole[], TArgs = unknown> = StepBuilder<
+  THoles,
+  ThenContext,
+  TArgs
+>
+
+export interface GivenStepBuilder<THoles extends readonly Hole[], TArgs = unknown> {
+  (registered: Control<CapsOf<THoles>>): Step<TArgs>
+}
+
+export type StepCtor<TCtx extends WhenContext = WhenContext> = {
   <const THoles extends readonly Hole[]>(
     statics: TemplateStringsArray,
     ...holes: THoles
-  ): StepBuilder<THoles>
+  ): StepBuilder<THoles, TCtx>
   <TArgs, const THoles extends readonly Hole[] = readonly Hole[]>(
     statics: TemplateStringsArray,
     ...holes: THoles
-  ): StepBuilder<THoles, TArgs>
+  ): StepBuilder<THoles, TCtx, TArgs>
+}
+
+export type ThenStepCtor = StepCtor<ThenContext>
+
+export type ContinuationStepCtor = StepCtor<ThenContext>
+
+export type GivenStepCtor = {
+  <const THoles extends readonly Hole[]>(
+    statics: TemplateStringsArray,
+    ...holes: THoles
+  ): GivenStepBuilder<THoles>
+  <TArgs, const THoles extends readonly Hole[] = readonly Hole[]>(
+    statics: TemplateStringsArray,
+    ...holes: THoles
+  ): GivenStepBuilder<THoles, TArgs>
 }
 
 const partAt = (statics: TemplateStringsArray, index: number): string => emptyIfMissing(statics[index])
@@ -275,7 +307,28 @@ const decodeCapture = (
   )
 }
 
-const makeStepCtor = (keyword: Keyword): StepCtor => {
+const decodeCaps = (
+  model: StepModel,
+  values: Readonly<Record<string, string>>,
+): AnyEffect<CaptureDecodeFailed, never, Record<string, AnyValue>> =>
+  Effect.forEach(model.captures, (cap) => decodeCapture(cap, values, model)).pipe(
+    Effect.map((decoded) => {
+      const caps: Record<string, AnyValue> = {}
+      for (const [cap, value] of Arr.zip(model.captures, decoded)) caps[cap.name] = value
+      return caps
+    }),
+  )
+
+const isThenContext = (ctx: WhenContext | ThenContext): ctx is ThenContext => 'expect' in ctx
+
+const asThenContext = (ctx: WhenContext | ThenContext): ThenContext => {
+  if (isThenContext(ctx)) return ctx
+  throw new TypeError('A Then step ran without a Then context')
+}
+
+const asWhenContext = (ctx: WhenContext | ThenContext): WhenContext => ctx
+
+const makeWhenStepCtor = (keyword: Keyword): StepCtor => {
   function ctor<const THoles extends readonly Hole[]>(
     statics: TemplateStringsArray,
     ...holes: THoles
@@ -283,23 +336,16 @@ const makeStepCtor = (keyword: Keyword): StepCtor => {
   function ctor<TArgs, const THoles extends readonly Hole[]>(
     statics: TemplateStringsArray,
     ...holes: THoles
-  ): StepBuilder<THoles, TArgs>
-  function ctor(
-    statics: TemplateStringsArray,
-    ...holes: readonly Hole[]
-  ): AnyValue {
-    return <TArgs = unknown>(handler: StepHandler<CapsOf<typeof holes>, TArgs>): Step<TArgs> => {
+  ): StepBuilder<THoles, WhenContext, TArgs>
+  function ctor(statics: TemplateStringsArray, ...holes: readonly Hole[]): AnyValue {
+    return (handler: StepHandler<Record<string, AnyValue>, WhenContext>): Step => {
       const model = buildModel(keyword, statics, holes)
-      const _step: Step<TArgs> = {
+      const _step: Step = {
         ...StepTag,
         model,
-        run: (values: Readonly<Record<string, string>>, ctx: StepContext<TArgs>) =>
-          Effect.forEach(model.captures, (cap) => decodeCapture(cap, values, model)).pipe(
-            Effect.flatMap((decoded) => {
-              const caps: Record<string, AnyValue> = {}
-              for (const [cap, value] of Arr.zip(model.captures, decoded)) caps[cap.name] = value
-              return Effect.promise(() => Promise.resolve(handler(ctx, caps)))
-            }),
+        run: (values: Readonly<Record<string, string>>, ctx: WhenContext | ThenContext) =>
+          decodeCaps(model, values).pipe(
+            Effect.flatMap((caps) => Effect.promise(() => Promise.resolve(handler(asWhenContext(ctx), caps)))),
           ),
       }
       return _step
@@ -308,12 +354,67 @@ const makeStepCtor = (keyword: Keyword): StepCtor => {
   return ctor
 }
 
-export const Given: StepCtor = makeStepCtor('Given')
-export const When: StepCtor = makeStepCtor('When')
-export const Then: StepCtor = makeStepCtor('Then')
-export const And: StepCtor = makeStepCtor('And')
-export const But: StepCtor = makeStepCtor('But')
-export const Star: StepCtor = makeStepCtor('Star')
+const makeThenStepCtor = (keyword: Keyword): ThenStepCtor => {
+  function ctor<const THoles extends readonly Hole[]>(
+    statics: TemplateStringsArray,
+    ...holes: THoles
+  ): StepBuilder<THoles, ThenContext>
+  function ctor<TArgs, const THoles extends readonly Hole[]>(
+    statics: TemplateStringsArray,
+    ...holes: THoles
+  ): StepBuilder<THoles, ThenContext, TArgs>
+  function ctor(statics: TemplateStringsArray, ...holes: readonly Hole[]): AnyValue {
+    return (handler: StepHandler<Record<string, AnyValue>, ThenContext>): Step => {
+      const model = buildModel(keyword, statics, holes)
+      const _step: Step = {
+        ...StepTag,
+        model,
+        run: (values: Readonly<Record<string, string>>, ctx: WhenContext | ThenContext) =>
+          decodeCaps(model, values).pipe(
+            Effect.flatMap((caps) => Effect.promise(() => Promise.resolve(handler(asThenContext(ctx), caps)))),
+          ),
+      }
+      return _step
+    }
+  }
+  return ctor
+}
+
+const makeGivenStepCtor = (): GivenStepCtor => {
+  function ctor<const THoles extends readonly Hole[]>(
+    statics: TemplateStringsArray,
+    ...holes: THoles
+  ): GivenStepBuilder<THoles>
+  function ctor<TArgs, const THoles extends readonly Hole[]>(
+    statics: TemplateStringsArray,
+    ...holes: THoles
+  ): GivenStepBuilder<THoles, TArgs>
+  function ctor(statics: TemplateStringsArray, ...holes: readonly Hole[]): AnyValue {
+    return (registered: Control<Record<string, AnyValue>>): Step => {
+      if (!isControl(registered)) {
+        throw new TypeError(`Given takes a registered control, not a step handler`)
+      }
+      const model = buildModel('Given', statics, holes)
+      const _step: Step = {
+        ...StepTag,
+        model,
+        run: (values: Readonly<Record<string, string>>) =>
+          decodeCaps(model, values).pipe(
+            Effect.flatMap((caps) => Effect.promise(() => Promise.resolve(registered.apply(caps)))),
+          ),
+      }
+      return _step
+    }
+  }
+  return ctor
+}
+
+export const Given: GivenStepCtor = makeGivenStepCtor()
+export const When: StepCtor = makeWhenStepCtor('When')
+export const Then: ThenStepCtor = makeThenStepCtor('Then')
+export const And: ContinuationStepCtor = makeThenStepCtor('And')
+export const But: ContinuationStepCtor = makeThenStepCtor('But')
+export const Star: ContinuationStepCtor = makeThenStepCtor('Star')
 
 export const Steps = <TArgs>(...steps: readonly Step<TArgs>[]): Step<TArgs>[] => [...steps]
 

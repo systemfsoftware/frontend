@@ -1,5 +1,7 @@
 export { capture } from './Capture.js'
 export type { Capture } from './Capture.js'
+export { control } from './Control.js'
+export type { Control } from './Control.js'
 export * from './Errors.schema.js'
 export { feature } from './Feature.js'
 export type {
@@ -20,17 +22,23 @@ export type {
   CapsOf,
   CaptureModel,
   ConcreteKeyword,
+  ContinuationStepBuilder,
+  ContinuationStepCtor,
   ExampleRow,
+  GivenStepBuilder,
+  GivenStepCtor,
   Hole,
   Keyword,
-  PlayContext,
   Report,
   ReportingAPI,
   Step,
   StepBuilder,
-  StepContext,
   StepCtor,
   StepFn,
   StepHandler,
   StepModel,
+  ThenContext,
+  ThenStepBuilder,
+  ThenStepCtor,
+  WhenContext,
 } from './Steps.js'

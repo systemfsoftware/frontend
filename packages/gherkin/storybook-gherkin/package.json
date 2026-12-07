@@ -45,6 +45,7 @@
     "attw": "attw --pack .",
     "dts:check": "node scripts/check-dts.mjs",
     "storybook": "storybook dev -p 6006 --no-open",
+    "test:types": "TSTYCHE_TYPESCRIPT_MODULE=tstyche-typescript tstyche",
     "test": "vitest run --project conformance",
     "test:browser": "pnpm build && vitest run",
     "api:check": "tsdown -l warn && api-extractor-quiet run",
@@ -64,6 +65,7 @@
     }
   },
   "devDependencies": {
+    "tstyche": "catalog:",
     "@microsoft/api-extractor": "catalog:",
     "@storybook/addon-vitest": "catalog:",
     "@storybook/react-vite": "catalog:",
