@@ -1,6 +1,10 @@
----
-"@systemfsoftware/storybook-gherkin": major
----
+# @systemfsoftware/storybook-gherkin@7.0.0
+
+Build tooling only: the build task runner moves to turbo 2.11.13 (a devDependency; no runtime or API change).
+
+A feature's stories leave the component manifest: its meta carries the literal '!manifest' tag. A meta without that tag, and without `manifest: true` plus the literal 'manifest' tag, throws ManifestTagMissing at construction.
+
+Build-time Node.js type definitions move to `@types/node` 26 (a devDependency; no runtime or API change).
 
 Steps see only what they need, preconditions are controls, and a journey's shape is a compile error.
 
