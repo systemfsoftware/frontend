@@ -279,17 +279,17 @@ type PhaseVerdict<K extends StepKind, S extends SequenceState> = ResolvePhase<K,
   : SequenceOk<{ prev: 'Then'; when: S['when']; then: true }>
   : never
 
-type OpaqueKindVerdict<K extends StepKind, S extends SequenceState> = K extends 'Given'
+type OpaqueKindVerdict<K extends StepKind, S extends SequenceState> = [K] extends ['Given']
   ? S['when'] extends true ? SequenceBad<'GivenAfterWhen'>
   : S['then'] extends true ? SequenceBad<'GivenAfterWhen'>
   : SequenceOk<S>
-  : K extends 'When' ? S['when'] extends true ? SequenceBad<'SecondWhen'>
+  : [K] extends ['When'] ? S['when'] extends true ? SequenceBad<'SecondWhen'>
     : S['then'] extends true ? SequenceBad<'WhenAfterThen'>
     : SequenceOk<{ prev: 'When'; when: true; then: false }>
-  : K extends 'Then' ? SequenceOk<{ prev: 'Then'; when: S['when']; then: true }>
+  : [K] extends ['Then'] ? SequenceOk<{ prev: 'Then'; when: S['when']; then: true }>
   : SequenceBad<'SecondWhen'>
 
-type OpaqueGroupVerdict<E, S extends SequenceState> = E extends AnyStep ? OpaqueKindVerdict<KindOf<E>, S>
+type OpaqueGroupVerdict<E, S extends SequenceState> = [E] extends [AnyStep] ? OpaqueKindVerdict<KindOf<E>, S>
   : SequenceBad<'SecondWhen'>
 
 type SequenceArg = AnyStep | readonly AnyStep[]
