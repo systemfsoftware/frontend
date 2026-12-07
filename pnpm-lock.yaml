@@ -829,6 +829,9 @@ importers:
       tsdown:
         specifier: 'catalog:'
         version: 0.23.0(oxc-resolver@11.21.2)(typescript@7.0.2)
+      tstyche:
+        specifier: 'catalog:'
+        version: 7.2.5(typescript@7.0.2)
       typescript:
         specifier: 'catalog:'
         version: 7.0.2
