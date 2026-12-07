@@ -55,8 +55,8 @@
   },
   "peerDependencies": {
     "effect": "catalog:peers",
-    "storybook": ">=10.0.0",
-    "vitest": "catalog:"
+    "storybook": "^11.0.2",
+    "vitest": "^5.0.0"
   },
   "peerDependenciesMeta": {
     "vitest": {

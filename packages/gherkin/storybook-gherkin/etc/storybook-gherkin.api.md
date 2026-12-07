@@ -5,9 +5,12 @@
 ```ts
 
 import { Assertion } from 'vitest';
+import { Canvas as Canvas_2 } from 'storybook/internal/csf';
 import { Context } from 'effect';
 import { Effect } from 'effect';
 import { ExpectStatic } from 'vitest';
+import { Meta } from 'storybook/internal/csf';
+import { Renderer } from 'storybook/internal/csf';
 import { Schema } from 'effect';
 import { screen as screen_2 } from 'storybook/test';
 import { Simplify } from 'type-fest';
@@ -30,7 +33,7 @@ export class BackgroundNotGiven extends BackgroundNotGiven_base {
 export const But: StepCtor;
 
 // @public (undocumented)
-export type Canvas = typeof screen_2;
+export type Canvas = Canvas_2;
 
 // @public (undocumented)
 export type CapsOf<THoles extends readonly Hole[]> = THoles extends readonly [] ? {} : Simplify<UnionToIntersection<{ [K in keyof THoles]: THoles[K] extends Capture<infer N, infer A> ? { [P in N]: A; } : {}; }[number]>>;
@@ -88,6 +91,9 @@ export interface CaptureModel {
 // @public (undocumented)
 export type ConcreteKeyword = 'Given' | 'When' | 'Then';
 
+// @public (undocumented)
+export type CSF4Meta = Pick<Meta<Renderer>, '_tag'>;
+
 // Warning: (ae-forgotten-export) The symbol "DuplicateCapture_base" needs to be exported by the entry point index.d.ts
 //
 // @public (undocumented)
@@ -110,7 +116,7 @@ export type ExampleRow = {
 } & Readonly<Record<string, string>>;
 
 // @public (undocumented)
-export interface Feature<M, TArgs = unknown> {
+export interface Feature<M extends CSF4Meta, TArgs = unknown> {
     // (undocumented)
     readonly background: (...steps: readonly Step<TArgs>[]) => void;
     // (undocumented)
@@ -125,21 +131,16 @@ export interface Feature<M, TArgs = unknown> {
     readonly type: <TNext>() => Feature<M, TNext>;
 }
 
-// @public
+// @public (undocumented)
 export const feature: {
-    <M>(options: FeatureOptions): (meta: M) => Feature<M>;
-    <M>(meta: M, options: FeatureOptions): Feature<M>;
+    <M extends CSF4Meta>(options: FeatureOptions): (meta: M) => Feature<M>;
+    <M extends CSF4Meta>(meta: M, options: FeatureOptions): Feature<M>;
 };
 
 // @public (undocumented)
 export interface FeatureOptions {
     readonly context?: Context.Context<never>;
 }
-
-// Warning: (ae-forgotten-export) The symbol "StoryWithPlay" needs to be exported by the entry point index.d.ts
-//
-// @public (undocumented)
-export const From: <TArgs>(story: StoryWithPlay<TArgs>) => Step<TArgs>[];
 
 // @public (undocumented)
 export const Given: StepCtor;
@@ -161,7 +162,7 @@ export class MissingThen extends MissingThen_base {
 // @public (undocumented)
 export interface OutlineBuilder<TArgs> {
     // (undocumented)
-    readonly examples: (rows: readonly ExampleRow[]) => Record<string, StorySpec<TArgs>>;
+    readonly examples: (rows: readonly ExampleRow[]) => Record<string, StoryInput<TArgs>>;
 }
 
 // Warning: (ae-forgotten-export) The symbol "OutlineDuplicateRowName_base" needs to be exported by the entry point index.d.ts
@@ -264,9 +265,9 @@ export interface RuleScope<TArgs> {
 // @public (undocumented)
 export interface ScenarioFn<TArgs> {
     // (undocumented)
-    <TName extends string>(name: ScenarioTitle<TName>, ...steps: readonly StepArg<TArgs>[]): StorySpec<TArgs>;
+    <TName extends string>(name: ScenarioTitle<TName>, ...steps: readonly StepArg<TArgs>[]): StoryInput<TArgs>;
     // (undocumented)
-    <TName extends string>(name: ScenarioTitle<TName>, options: ScenarioOptions, ...steps: readonly StepArg<TArgs>[]): StorySpec<TArgs>;
+    <TName extends string>(name: ScenarioTitle<TName>, options: ScenarioOptions, ...steps: readonly StepArg<TArgs>[]): StoryInput<TArgs>;
 }
 
 // @public (undocumented)
@@ -352,7 +353,7 @@ export interface StepModel {
 export const Steps: <TArgs>(...steps: readonly Step<TArgs>[]) => Step<TArgs>[];
 
 // @public (undocumented)
-export interface StorySpec<TArgs = unknown> {
+export interface StoryInput<TArgs = unknown> {
     // (undocumented)
     readonly name: string;
     // (undocumented)

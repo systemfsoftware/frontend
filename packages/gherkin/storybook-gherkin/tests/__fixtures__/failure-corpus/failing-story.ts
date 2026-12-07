@@ -10,7 +10,7 @@ export const defectFile = 'packages/gherkin/storybook-gherkin/tests/__fixtures__
 const STEP = 'Then the greeting mentions {greeting}'
 
 const greetingStory = () =>
-  feature({}, {}).scenario(
+  feature({ _tag: 'Meta' }, {}).scenario(
     'Alice receives a greeting that names her',
     { with: { user: 'alice', greeting: 'Hello, alice' } },
     Given`the user ${capture('user')} has an account`(() => undefined),

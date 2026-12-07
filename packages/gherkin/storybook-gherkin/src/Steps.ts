@@ -1,5 +1,6 @@
 import { Array as Arr, Effect, Match, Schema } from 'effect'
 import { dual } from 'effect/Function'
+import type { Canvas as StorybookCanvas } from 'storybook/internal/csf'
 import type { screen, UserEventObject } from 'storybook/test'
 import type { Simplify, UnionToIntersection } from 'type-fest'
 import type { Assertion, ExpectStatic } from 'vitest'
@@ -87,7 +88,7 @@ export const resolveKeywords = <S extends { readonly keyword: Keyword }>(
   })[1]
 }
 
-export type Canvas = typeof screen
+export type Canvas = StorybookCanvas
 
 export type StepFn = (label: string, fn: () => Promise<void>) => Promise<void> | void
 

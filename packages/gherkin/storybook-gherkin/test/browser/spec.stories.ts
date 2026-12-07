@@ -2,23 +2,31 @@ import { capture, feature, Given, Then, When } from '@systemfsoftware/storybook-
 import '@vitest/browser/matchers'
 import { expect } from 'storybook/test'
 
-const f = feature({}, {})
+import preview from '../../.storybook/preview.js'
+import { ComponentGreetsBob } from './component.stories.js'
+import { Greeting } from './greeting.js'
 
-export default {
-  ...f,
+const meta = preview.meta({
   title: 'StorybookGherkin/Greeting',
-  render: () => null,
-}
+  component: Greeting,
+  args: { name: 'alice' },
+})
 
-export const AliceReceivesAGreeting = f.scenario(
-  'Alice receives a greeting that names her',
-  { with: { user: 'alice', greeting: 'Hello, alice' } },
-  Given`the user ${capture('user')} has an account`(() => {}),
-  When`the system greets ${capture('user')}`(() => {}),
-  Then`the greeting mentions ${capture('user')} and reads "${capture('greeting')}"`(
-    (_ctx, caps) => {
-      void expect(caps.greeting).toContain(caps.user)
-    },
+export default meta
+
+const f = feature(meta, {})
+
+export const AliceReceivesAGreeting = meta.story(
+  f.scenario(
+    'Alice receives a greeting that names her',
+    { with: { user: 'alice', greeting: 'Hello, alice' } },
+    Given`the user ${capture('user')} has an account`(() => {}),
+    When`the system greets ${capture('user')}`(() => {}),
+    Then`the greeting mentions ${capture('user')} and reads "${capture('greeting')}"`(
+      (_ctx, caps) => {
+        void expect(caps.greeting).toContain(caps.user)
+      },
+    ),
   ),
 )
 
@@ -38,20 +46,45 @@ const GreetingsByName = f
     { name: 'Bob is greeted by name', user: 'bob', greeting: 'Welcome back, bob' },
   ])
 
-export const AliceIsGreetedByName = GreetingsByName['Alice is greeted by name']
-export const BobIsGreetedByName = GreetingsByName['Bob is greeted by name']
+export const AliceIsGreetedByName = meta.story(GreetingsByName['Alice is greeted by name']!)
+export const BobIsGreetedByName = meta.story(GreetingsByName['Bob is greeted by name']!)
 
-export const GreetingIsAnnounced = f.scenario(
-  'the greeting is announced to the user',
-  { with: { greeting: 'Hello, alice' } },
-  Given`the page announces "${capture('greeting')}"`((ctx, caps) => {
-    const announcement = document.createElement('p')
-    announcement.setAttribute('role', 'status')
-    announcement.textContent = caps.greeting
-    ctx.canvasElement.appendChild(announcement)
-  }),
-  Then`the announcement is visible`((ctx) => ctx.expect(ctx.canvas.getByRole('status')).toBeVisible()),
-  Then`the announcement reads "${capture('greeting')}"`((ctx, caps) =>
-    ctx.expect(ctx.canvas.getByRole('status')).toMatchAriaInlineSnapshot(`- status: ${caps.greeting}`)
+export const GreetingIsAnnounced = meta.story(
+  f.scenario(
+    'the greeting is announced to the user',
+    { with: { greeting: 'Hello, alice' } },
+    Given`the page announces "${capture('greeting')}"`((ctx, caps) => {
+      const announcement = document.createElement('p')
+      announcement.setAttribute('role', 'status')
+      announcement.textContent = caps.greeting
+      ctx.canvasElement.appendChild(announcement)
+    }),
+    Then`the announcement is visible`((ctx) => ctx.expect(ctx.canvas.getByRole('status')).toBeVisible()),
+    Then`the announcement reads "${capture('greeting')}"`((ctx, caps) =>
+      ctx.expect(ctx.canvas.getByRole('status')).toMatchAriaInlineSnapshot(`- status: ${caps.greeting}`)
+    ),
   ),
 )
+
+export const JourneyReusesTheComponentStoryArgs = meta.story({
+  ...f.scenario(
+    'the journey renders the args of a component story',
+    { with: { name: 'Bob' } },
+    Then`the page greets ${capture('name')}`((ctx, caps) =>
+      ctx.expect(ctx.canvas.getByText(`Hello, ${caps.name}`)).toBeVisible()
+    ),
+  ),
+  args: ComponentGreetsBob.input.args,
+})
+
+const extendedBase = meta.story(
+  f.scenario(
+    'the extended journey greets Carol',
+    { with: { name: 'Carol' } },
+    Then`the page greets ${capture('name')}`((ctx, caps) =>
+      ctx.expect(ctx.canvas.getByText(`Hello, ${caps.name}`)).toBeVisible()
+    ),
+  ),
+)
+
+export const JourneyExtendedWithCarol = extendedBase.extend({ args: { name: 'Carol' } })
