@@ -1,4 +1,4 @@
-import { capture, control, Given } from '@systemfsoftware/storybook-gherkin'
+import { And, capture, control, Given } from '@systemfsoftware/storybook-gherkin'
 import type { ThenContext, WhenContext } from '@systemfsoftware/storybook-gherkin'
 import { describe, expect, it } from 'tstyche'
 
@@ -10,6 +10,12 @@ describe('step contexts', () => {
     expect<ThenContext>().type.not.toHaveProperty('canvasElement')
     expect<ThenContext>().type.not.toHaveProperty('context')
     expect<ThenContext>().type.toHaveProperty('canvas')
+  })
+
+  it('Should_OfferExpect_When_AnAndContinuesAThen', () => {
+    expect(And`the greeting names the user`).type.toBeCallableWith((ctx: ThenContext) => {
+      void ctx.expect
+    })
   })
 
   it('Should_HideTheStoryPlumbing_When_AWhenStepReadsItsContext', () => {

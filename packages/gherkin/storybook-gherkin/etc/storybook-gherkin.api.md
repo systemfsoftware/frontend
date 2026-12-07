@@ -93,10 +93,10 @@ export interface CaptureModel {
 export type ConcreteKeyword = 'Given' | 'When' | 'Then';
 
 // @public (undocumented)
-export type ContinuationStepBuilder<THoles extends readonly Hole[], TArgs = unknown> = StepBuilder<THoles, WhenContext, TArgs>;
+export type ContinuationStepBuilder<THoles extends readonly Hole[], TArgs = unknown> = StepBuilder<THoles, ThenContext, TArgs>;
 
 // @public (undocumented)
-export type ContinuationStepCtor = StepCtor<WhenContext>;
+export type ContinuationStepCtor = StepCtor<ThenContext>;
 
 // Warning: (ae-forgotten-export) The symbol "ControlTag" needs to be exported by the entry point index.d.ts
 //
@@ -167,6 +167,14 @@ export interface FeatureOptions {
 
 // @public (undocumented)
 export const Given: GivenStepCtor;
+
+// Warning: (ae-forgotten-export) The symbol "GivenAfterAction_base" needs to be exported by the entry point index.d.ts
+//
+// @public (undocumented)
+export class GivenAfterAction extends GivenAfterAction_base {
+    // (undocumented)
+    get message(): string;
+}
 
 // Warning: (ae-forgotten-export) The symbol "GivenContinuation_base" needs to be exported by the entry point index.d.ts
 //

@@ -181,7 +181,7 @@ export type ThenStepBuilder<THoles extends readonly Hole[], TArgs = unknown> = S
 
 export type ContinuationStepBuilder<THoles extends readonly Hole[], TArgs = unknown> = StepBuilder<
   THoles,
-  WhenContext,
+  ThenContext,
   TArgs
 >
 
@@ -202,7 +202,7 @@ export type StepCtor<TCtx extends WhenContext = WhenContext> = {
 
 export type ThenStepCtor = StepCtor<ThenContext>
 
-export type ContinuationStepCtor = StepCtor<WhenContext>
+export type ContinuationStepCtor = StepCtor<ThenContext>
 
 export type GivenStepCtor = {
   <const THoles extends readonly Hole[]>(
@@ -412,9 +412,9 @@ const makeGivenStepCtor = (): GivenStepCtor => {
 export const Given: GivenStepCtor = makeGivenStepCtor()
 export const When: StepCtor = makeWhenStepCtor('When')
 export const Then: ThenStepCtor = makeThenStepCtor('Then')
-export const And: ContinuationStepCtor = makeWhenStepCtor('And')
-export const But: ContinuationStepCtor = makeWhenStepCtor('But')
-export const Star: ContinuationStepCtor = makeWhenStepCtor('Star')
+export const And: ContinuationStepCtor = makeThenStepCtor('And')
+export const But: ContinuationStepCtor = makeThenStepCtor('But')
+export const Star: ContinuationStepCtor = makeThenStepCtor('Star')
 
 export const Steps = <TArgs>(...steps: readonly Step<TArgs>[]): Step<TArgs>[] => [...steps]
 

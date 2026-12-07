@@ -55,6 +55,17 @@ export class GivenContinuation
   }
 }
 
+export class GivenAfterAction
+  extends S.TaggedError<GivenAfterAction, { readonly brand: unique symbol }>()('GivenAfterAction', {
+    scenario: S.String,
+    step: S.String,
+  })
+{
+  override get message(): string {
+    return `The step "${this.step}" is a Given written after a When or Then in scenario "${this.scenario}"; preconditions run before render, so move it above the first When`
+  }
+}
+
 export class DuplicateCapture
   extends S.TaggedError<DuplicateCapture, { readonly brand: unique symbol }>()('DuplicateCapture', {
     step: S.String,

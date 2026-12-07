@@ -4,6 +4,7 @@ import {
   control,
   feature,
   Given,
+  GivenAfterAction,
   GivenContinuation,
   Then,
   When,
@@ -105,7 +106,7 @@ const continuedGiven = () =>
   f.scenario(
     'a precondition continued by And',
     { with: { user: 'alice' } },
-    Given`the user  has an account`(accountExists),
+    Given`the user ${capture('user')} has an account`(accountExists),
     And`the account is funded`(() => {}),
     Then`the greeting names the user`(() => {}),
   )
@@ -116,3 +117,36 @@ export const AGivenContinuedByAndIsRefused = meta.story({
     await expect(continuedGiven).toThrow('The step "the account is funded" is written with And and resolves to Given')
   },
 })
+
+const givenAfterWhen = () =>
+  f.scenario(
+    'a precondition written after an action',
+    { with: { user: 'alice' } },
+    When`the system greets ${capture('user')}`(() => {}),
+    Given`the user ${capture('user')} has an account`(accountExists),
+    Then`the greeting names the user`(() => {}),
+  )
+
+export const AGivenAfterAWhenIsRefused = meta.story({
+  play: async () => {
+    await expect(givenAfterWhen).toThrow(GivenAfterAction)
+    await expect(givenAfterWhen).toThrow(
+      'The step "the user {user} has an account" is a Given written after a When or Then',
+    )
+  },
+})
+
+export const AnAndAfterAThenAsserts = meta.story(
+  f.scenario(
+    'an And after a Then asserts with expect',
+    { with: { user: 'alice', greeting: 'Hello, alice' } },
+    Given`the user ${capture('user')} has an account`(accountExists),
+    When`the system greets ${capture('user')}`(() => {}),
+    Then`the greeting reads "${capture('greeting')}"`((ctx, caps) => {
+      void ctx.expect(caps.greeting).toContain('Hello')
+    }),
+    And`the greeting names ${capture('user')}`((ctx, caps) => {
+      void ctx.expect(caps.user).toBe('alice')
+    }),
+  ),
+)

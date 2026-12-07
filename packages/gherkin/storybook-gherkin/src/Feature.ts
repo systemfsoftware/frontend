@@ -8,6 +8,7 @@ import {
   BackgroundNotGiven,
   CaptureDecodeFailed,
   EmptyScenario,
+  GivenAfterAction,
   GivenContinuation,
   MissingThen,
   OutlineDuplicateRowName,
@@ -239,7 +240,15 @@ const runPlayStep = <TArgs>(
   Match.value(keyword).pipe(
     Match.when(undefined, () => Effect.void),
     Match.when('Given', () => Effect.void),
-    Match.orElse((resolved) => runStep(step, values, stepContext(resolved, ctx, expect), ctx.step)),
+    Match.orElse((resolved) =>
+      runStep(step, values, stepContext(contextKeyword(step.model.keyword, resolved), ctx, expect), ctx.step)
+    ),
+  )
+
+const contextKeyword = (written: StepModel['keyword'], resolved: ConcreteKeyword): ConcreteKeyword =>
+  Match.value(continuationKeyword(written)).pipe(
+    Match.when(undefined, () => resolved),
+    Match.orElse(() => 'Then' as const),
   )
 
 const runControlStep = <TArgs>(
@@ -371,6 +380,22 @@ const assertNoGivenContinuation = (models: readonly StepModel[]): void => {
   models.forEach((model, i) => assertNotGivenContinuation(model, keywordAt(resolved, i)))
 }
 
+const throwIfGiven = (fullName: string, model: StepModel): void => {
+  if (model.keyword !== 'Given') return
+  throw GivenAfterAction.make({ scenario: fullName, step: displayPattern(model) })
+}
+
+const assertGivensLeadTheScenario = (fullName: string, models: readonly StepModel[]): void => {
+  const firstAction = resolveKeywords(models).findIndex((entry) => entry.resolved !== 'Given')
+  if (firstAction === -1) return
+  models.slice(firstAction).forEach((model) => throwIfGiven(fullName, model))
+}
+
+const assertStepOrder = (fullName: string, models: readonly StepModel[]): void => {
+  assertNoGivenContinuation(models)
+  assertGivensLeadTheScenario(fullName, models)
+}
+
 const validateScenarioSteps = (
   fullName: string,
   models: readonly StepModel[],
@@ -378,7 +403,7 @@ const validateScenarioSteps = (
 ): void => {
   assertNonEmptyScenario(fullName, models)
   assertHasThen(fullName, models)
-  assertNoGivenContinuation(models)
+  assertStepOrder(fullName, models)
   for (const stepModel of models) {
     assertCapturesBound(fullName, stepModel, withRecord)
   }
@@ -629,7 +654,7 @@ const makeOutline = <TArgs>(
     const models = steps.map((s) => s.model)
     assertNonEmptyScenario(fullName, models)
     assertHasThen(fullName, models)
-    assertNoGivenContinuation(models)
+    assertStepOrder(fullName, models)
     const captureNames = collectCaptureNames(models)
 
     const buildRowSpec = (row: ExampleRow): StoryInput<TArgs> => {
