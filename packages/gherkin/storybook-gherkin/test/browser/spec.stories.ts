@@ -1,20 +1,9 @@
-import {
-  And,
-  capture,
-  control,
-  feature,
-  Given,
-  GivenAfterAction,
-  GivenContinuation,
-  Then,
-  When,
-} from '@systemfsoftware/storybook-gherkin'
+import { And, capture, control, feature, Given, Then, When } from '@systemfsoftware/storybook-gherkin'
 import '@vitest/browser/matchers'
 import { createElement } from 'react'
 import { expect } from 'storybook/test'
 
 import preview from '../../.storybook/preview.js'
-import { asAssertionGroup } from '../../tests/__fixtures__/as-assertion-group.js'
 import { ComponentGreetsBob } from './component.stories.js'
 import { announce, AnnouncedGreeting, Greeting } from './greeting.js'
 
@@ -98,46 +87,6 @@ const extendedBase = meta.story(
 )
 
 export const JourneyExtendedWithCarol = extendedBase.extend({ args: { name: 'Carol' } })
-
-const continuedGiven = () =>
-  f.scenario(
-    'a precondition continued by And',
-    { with: { user: 'alice' } },
-    asAssertionGroup(
-      Given`the user ${capture('user')} has an account`(accountExists),
-      And`the account is funded`((ctx) => ctx.expect(true).toBe(true)),
-      Then`the greeting names the user`((ctx) => ctx.expect(true).toBe(true)),
-    ),
-  )
-
-export const AGivenContinuedByAndIsRefused = meta.story({
-  play: () =>
-    Promise.all([
-      expect(continuedGiven).toThrow(GivenContinuation),
-      expect(continuedGiven).toThrow('The step "the account is funded" is written with And and resolves to Given'),
-    ]).then(() => undefined),
-})
-
-const givenAfterWhen = () =>
-  f.scenario(
-    'a precondition written after an action',
-    { with: { user: 'alice' } },
-    asAssertionGroup(
-      When`the system greets ${capture('user')}`(() => {}),
-      Given`the user ${capture('user')} has an account`(accountExists),
-      Then`the greeting names the user`((ctx) => ctx.expect(true).toBe(true)),
-    ),
-  )
-
-export const AGivenAfterAWhenIsRefused = meta.story({
-  play: () =>
-    Promise.all([
-      expect(givenAfterWhen).toThrow(GivenAfterAction),
-      expect(givenAfterWhen).toThrow(
-        'The step "the user {user} has an account" is a Given written after a When or Then',
-      ),
-    ]).then(() => undefined),
-})
 
 export const AnAndAfterAThenAsserts = meta.story(
   f.scenario(

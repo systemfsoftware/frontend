@@ -319,6 +319,7 @@ type OpaqueArrayTransition<E, S extends SequenceState> = [E] extends [Step<'Give
     : SequenceBad<'WhenAfterThen'>
   : [E] extends [Step<'Then'>] ? SequenceOk<'AfterThen'>
   : [E] extends [Step<'Then' | ContinuationKind>] ? [S] extends ['Initial'] ? SequenceBad<'GivenContinuation'>
+    : [S] extends ['AfterWhen'] ? SequenceBad<'SecondWhen'>
     : SequenceOk<S>
   : SequenceBad<'OpaqueSequence'>
 

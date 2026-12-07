@@ -82,6 +82,25 @@ describe('scenario step sequence', () => {
     expect(feature.scenario).type.not.toBeCallableWith('an array of actions only', whenOnlySteps, thenStep)
   })
 
+  it('Should_RefuseAContinuationArrayAfterAWhen_When_TheArrayResolvesToASecondWhen', () => {
+    expect(feature.scenario).type.not.toBeCallableWith(
+      'an action continued by an array of continuations',
+      given,
+      firstWhen,
+      continuationSteps,
+      thenStep,
+    )
+  })
+
+  it('Should_RefuseAMixedAssertionArrayAfterAWhen_When_ItMayResolveToASecondWhen', () => {
+    expect(feature.scenario).type.not.toBeCallableWith(
+      'an action followed by an array of assertions and continuations',
+      given,
+      firstWhen,
+      thenOrContinuationSteps,
+    )
+  })
+
   it('Should_RefuseAnOpaqueStepGroup_When_ItsElementKindIsAUnion', () => {
     expect(feature.scenario).type.not.toBeCallableWith('an opaque step array passed as one group', opaqueSteps)
     expect(feature.scenario).type.not.toBeCallableWith('a step array mixing actions and assertions', mixedKindSteps)
