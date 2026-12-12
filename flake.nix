@@ -59,10 +59,8 @@
       packages = forEachSystem (pkgs:
         let
           system = pkgs.stdenv.hostPlatform.system;
-          unwrapped = comment-checker.packages.${system}.comment-checker;
-          sandboxed = pkgs.callPackage ./nix/comment-checker-sandbox.nix {
-            comment-checker = unwrapped;
-          };
+          unwrapped = comment-checker.packages.${system}.comment-checker-unwrapped;
+          sandboxed = comment-checker.packages.${system}.comment-checker;
           sandbox = pkgs.callPackage "${pnpm-release-management}/nix/sandbox/default.nix" { };
           workspace = workspaceOf pkgs;
           own = {
