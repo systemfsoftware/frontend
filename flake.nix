@@ -20,10 +20,7 @@
       inputs.comment-checker.follows = "comment-checker";
       inputs.importPnpmLock.follows = "importPnpmLock";
     };
-    systemfsoftware.url = "github:systemfsoftware/systemfsoftware/d4aca35674f015b33748891e6378b33a055d1234";
-    # bwrap-sandboxed dprint from the org fork; its build is in the org cache. No
-    # nixpkgs follows, so the cached derivation is used instead of a rebuild.
-    dprint.url = "github:systemfsoftware/dprint";
+    systemfsoftware.url = "github:systemfsoftware/systemfsoftware/bbe4b76d0dc90d5503e405079657bf7f89e9b3f9";
     # The pnpm store is hashless: each tarball's lockfile integrity is its fetch hash, so a lockfile change needs no hash edit.
     importPnpmLock = {
       url = "github:Scrumplex/importPnpmLock.nix";
@@ -31,7 +28,7 @@
     };
   };
 
-  outputs = { self, nixpkgs, comment-checker, pnpm-release-management, systemfsoftware, importPnpmLock, dprint }:
+  outputs = { self, nixpkgs, comment-checker, pnpm-release-management, systemfsoftware, importPnpmLock }:
     let
       lib = nixpkgs.lib;
       systems = [ "x86_64-linux" "aarch64-linux" ];
@@ -84,6 +81,10 @@
       devShells = forEachSystem (pkgs:
         let
           own = self.packages.${pkgs.stdenv.hostPlatform.system};
+          dprint = pkgs.callPackage ./nix/dprint.nix {
+            dprintBinary = systemfsoftware.packages.${pkgs.stdenv.hostPlatform.system}.dprint;
+            dprintConfig = ./dprint.json;
+          };
           playwrightBrowsers = pkgs.playwright-driver.browsers.override {
             withChromium = false;
             withFirefox = false;
@@ -105,7 +106,7 @@
         in {
         default = pkgs.mkShell {
           packages = [
-            dprint.packages.${pkgs.stdenv.hostPlatform.system}.default
+            dprint
             own.comment-checker
             own.sandbox
             pnpm-release-management.packages.${pkgs.stdenv.hostPlatform.system}.release-tools
