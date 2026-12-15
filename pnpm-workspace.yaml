@@ -87,7 +87,7 @@ overrides:
   "@effect/tsgo": "catalog:"
   effect: "catalog:"
   esbuild: ^0.28.2
-  rolldown: 1.2.13
+  rolldown: 1.4.0
   workerd: 1.20261005.1
 packages:
   - apps/*
