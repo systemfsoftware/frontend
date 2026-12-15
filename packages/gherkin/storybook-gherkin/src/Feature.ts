@@ -1,4 +1,4 @@
-import { Cause, Context, Deferred, Effect, Exit, Fiber, Match } from 'effect'
+import { Cause, Context, Effect, Exit, Fiber, Match } from 'effect'
 import { dual } from 'effect/Function'
 import type { Meta, PlayFunction, Renderer } from 'storybook/internal/csf'
 import { expect as storybookExpect, screen } from 'storybook/test'
@@ -233,27 +233,23 @@ const runStep = <TArgs>(
   stepFn: PlayContext<TArgs>['step'],
 ): Effect.Effect<void, CaptureDecodeFailed | ForeignWitness> => {
   const label = `${displayKeyword(step.model)} ${renderStepText(step.model, values)}`
-  return Deferred.make<Exit.Exit<void, CaptureDecodeFailed | ForeignWitness>>().pipe(
-    Effect.flatMap((done) => {
-      const bridge = (): Promise<void> =>
-        Effect.runPromiseExit(
-          // An Exit is itself an Effect in v4 — yielding it re-raises its cause.
-          Effect.flatten(Deferred.await(done)),
-        ).then(squashExit)
-      return Effect.forkChild(
-        step.run(values, stepCtx).pipe(
-          Effect.exit,
-          Effect.flatMap((exit) => Deferred.succeed(done, exit)),
-          Effect.ensuring(Deferred.interrupt(done).pipe(Effect.asVoid)),
-        ),
-      ).pipe(
-        Effect.flatMap((fiber) =>
-          Effect.promise(() => Promise.resolve(stepFn(label, bridge))).pipe(
-            Effect.flatMap(() => Fiber.join(fiber)),
-            Effect.ensuring(Fiber.interrupt(fiber).pipe(Effect.asVoid)),
-          )
-        ),
-        Effect.ensuring(Deferred.interrupt(done).pipe(Effect.asVoid)),
+  return Effect.forkChild(step.run(values, stepCtx).pipe(Effect.exit)).pipe(
+    Effect.flatMap((fiber) => {
+      const settled = Promise.withResolvers<Exit.Exit<void, CaptureDecodeFailed | ForeignWitness>>()
+      const removeObserver = fiber.addObserver((exit) => {
+        settled.resolve(Exit.isSuccess(exit) ? exit.value : Exit.failCause(exit.cause))
+      })
+      const polled = fiber.pollUnsafe()
+      if (polled !== undefined) {
+        settled.resolve(Exit.isSuccess(polled) ? polled.value : Exit.failCause(polled.cause))
+      }
+      const bridge = (): Promise<void> => settled.promise.then(squashExit)
+      return Effect.promise(() => Promise.resolve(stepFn(label, bridge))).pipe(
+        Effect.flatMap(() => Fiber.join(fiber)),
+        Effect.asVoid,
+        Effect.ensuring(Effect.sync(() => settled.resolve(Exit.failCause(Cause.interrupt())))),
+        Effect.ensuring(Effect.sync(() => removeObserver())),
+        Effect.ensuring(Fiber.interrupt(fiber).pipe(Effect.asVoid)),
       )
     }),
   )

@@ -1,6 +1,6 @@
 import { capture, control, feature, Given, Then, When } from '@systemfsoftware/storybook-gherkin'
 import type { StepFn } from '@systemfsoftware/storybook-gherkin'
-import { Effect } from 'effect'
+import { Context, Effect, Scheduler } from 'effect'
 import type * as Scope from 'effect/Scope'
 import type { StoryContext } from 'storybook/internal/csf'
 import { screen, userEvent } from 'storybook/test'
@@ -21,7 +21,10 @@ export const freshVisit = (): StagedVisit => ({ handedToStorybook: [], movingOn:
 const accountExists = control('the user has an account', () => undefined)
 
 const greetingStory = () =>
-  feature({ _tag: 'Meta', input: { tags: ['!manifest'] } }, {}).scenario(
+  feature(
+    { _tag: 'Meta', input: { tags: ['!manifest'] } },
+    { context: Context.make(Scheduler.Scheduler, new Scheduler.MixedScheduler('sync')) },
+  ).scenario(
     'Alice receives a greeting that names her',
     { with: { user: aliceGreeting.user, greeting: aliceGreeting.greeting } },
     Given`the user ${capture('user')} has an account`(accountExists),

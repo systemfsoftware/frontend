@@ -415,7 +415,7 @@ export const Service = <Self>() =>
     }>()(
       Effect.fnUntraced(function*({ headers, payload, reactivityKeys }) {
         const client = yield* service
-        const effect = callFlat(client, tag, payload, headers, 'effect')
+        const effect = callFlat(client, tag, payload as AnyPayload, headers, 'effect')
         if (reactivityKeys === undefined) {
           return yield* effect
         }
@@ -555,7 +555,7 @@ export const Service = <Self>() =>
   ): QueryReturn<Tag>
   function query(
     tag: Rpc.Tag<Rpcs>,
-    payload: Rpc.PayloadConstructor<Rpcs>,
+    payload: unknown,
     options?: {
       readonly headers?: Headers.Input | undefined
       readonly reactivityKeys?: ReactivityKey | undefined
@@ -563,7 +563,7 @@ export const Service = <Self>() =>
       readonly serializationKey?: string | undefined
     },
   ): AnyAtom {
-    return queryFamily(makeQueryKey(tag, payload, options))
+    return queryFamily(makeQueryKey(tag, payload as Rpc.PayloadConstructor<Rpcs>, options))
   }
 
   return Object.assign(service, {

@@ -2899,6 +2899,7 @@ const makeStreamPullEffect = <A, E, R0>(
       const services = Context.empty().pipe(
         Context.add(Scope.Scope, Context.getUnsafe(fiber.context, Scope.Scope)),
         Context.add(Current, Context.getUnsafe(fiber.context, Current)),
+        Context.add(Scheduler.Scheduler, get.registry.scheduler),
       )
       let acc: readonly A[] = Arr.empty<A>()
       const pull: Effect.Effect<
