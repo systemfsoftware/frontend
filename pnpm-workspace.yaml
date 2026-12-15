@@ -8,9 +8,9 @@ allowBuilds:
 catalog:
   "@alchemy.run/cloudflare": 2.0.0-beta.87
   "@alchemy.run/github": 2.0.0-beta.87
-  "@babel/core": 8.1.5
+  "@babel/core": 8.1.7
   "@cloudflare/vite-plugin": 2.0.3
-  "@cloudflare/workers-types": 5.20261209.1
+  "@cloudflare/workers-types": 5.20261210.1
   "@commitlint/cli": 21.3.0
   "@commitlint/config-conventional": 21.3.0
   "@commitlint/types": 21.3.0
@@ -22,8 +22,8 @@ catalog:
   "@effect/tsgo": 0.76.2
   "@microsoft/api-extractor": 7.61.0
   "@rolldown/plugin-babel": 0.3.2
-  "@storybook/addon-vitest": 11.0.4
-  "@storybook/react-vite": 11.0.4
+  "@storybook/addon-vitest": 11.0.5
+  "@storybook/react-vite": 11.0.5
   "@tanstack/react-router": 1.171.0
   "@tanstack/react-start": 1.170.1
   "@tanstack/router-cli": 1.168.2
@@ -50,7 +50,7 @@ catalog:
   react-error-boundary: 6.1.7
   rimraf: 6.1.4
   scheduler: 0.28.0
-  storybook: 11.0.4
+  storybook: 11.0.5
   tsdown: 0.23.10
   tstyche: 7.2.5
   turbo: 2.11.13
