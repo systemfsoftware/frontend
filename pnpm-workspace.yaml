@@ -19,7 +19,7 @@ catalog:
   "@effect/platform-node-shared": 4.2.1
   "@effect/sql-d1": 4.2.1
   "@effect/sql-sqlite-do": 4.2.1
-  "@effect/tsgo": 0.76.2
+  "@effect/tsgo": 0.77.1
   "@microsoft/api-extractor": 7.61.0
   "@rolldown/plugin-babel": 0.3.2
   "@storybook/addon-vitest": 11.0.4
