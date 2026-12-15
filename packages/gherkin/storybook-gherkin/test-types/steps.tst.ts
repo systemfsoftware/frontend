@@ -27,12 +27,8 @@ describe('step contexts', () => {
 
 describe('Given', () => {
   const given = Given`the user ${capture('user')} has an account`
-  const matchingCaptures = control('the user has an account', (caps: { user: string }) => {
-    void caps
-  })
-  const wrongCaptures = control('the wrong captures', (caps: { accountId: number }) => {
-    void caps
-  })
+  const matchingCaptures = control('the user has an account', (_caps: { user: string }) => undefined)
+  const wrongCaptures = control('the wrong captures', (_caps: { accountId: number }) => undefined)
 
   it('Should_AcceptAControl_When_ItsCapturesMatchTheHoles', () => {
     expect(given).type.toBeCallableWith(matchingCaptures)

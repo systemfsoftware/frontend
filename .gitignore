@@ -12,6 +12,7 @@ result
 result-*
 .alchemy/
 apps/site/.wrangler/
+apps/site/.cloudflare/
 apps/site/src/routeTree.gen.ts
 apps/site/.tanstack/
 apps/site-e2e/artifacts/

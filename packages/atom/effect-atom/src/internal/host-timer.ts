@@ -37,7 +37,7 @@ export interface HostPorts {
 const cancelledTask = (): void => {}
 
 const serviceOf = <I, S>(context: Context.Context<never> | undefined, key: Context.Key<I, S>): S | undefined =>
-  context === undefined ? undefined : Option.getOrUndefined(Context.getOption(context, key))
+  context === undefined ? undefined : context.pipe(Context.getOption(key), Option.getOrUndefined)
 
 const currentContext = (): Context.Context<never> | undefined => Fiber.getCurrent()?.context
 
@@ -61,7 +61,7 @@ const forkOn = (effect: Effect.Effect<void>, scheduler: Scheduler.Scheduler | un
 const timerOn =
   (clock: Clock.Clock, scheduler: Scheduler.Scheduler | undefined): HostPorts['scheduleTimer'] => (f, delayMillis) => {
     const fiber = forkOn(
-      Effect.provideService(Effect.andThen(Effect.sleep(delayMillis), Effect.sync(f)), Clock.Clock, clock),
+      Effect.sleep(delayMillis).pipe(Effect.andThen(Effect.sync(f)), Effect.provideService(Clock.Clock, clock)),
       scheduler,
     )
     return () => {

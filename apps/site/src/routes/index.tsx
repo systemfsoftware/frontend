@@ -6,7 +6,9 @@ import { siteClient, SiteClientProtocol } from '../api/site-rpc-client'
 
 export const Route = createFileRoute('/')({ component: Home })
 
-const workerHealth = Effect.scoped(Effect.flatMap(siteClient, (client) => client.health())).pipe(
+const workerHealth = siteClient.pipe(
+  Effect.flatMap((client) => client.health()),
+  Effect.scoped,
   Effect.map((health) => health.status),
   Effect.catchCause(() => Effect.succeed('unreachable')),
   Effect.provide(SiteClientProtocol),

@@ -4,57 +4,47 @@ declare const feature: Feature<never>
 
 // Compile-time denial: a DAMP title must not typecheck. The functions are never
 // invoked — the @ts-expect-error directives are verified by `pnpm typecheck`.
-const denyDampTitle = (): void => {
+export const denyDampTitle = (): void => {
   // @ts-expect-error scenario titles are prose, never DAMP Should_[Behavior]_When_[Condition]
   feature.scenario('Should_ReportARegression_When_ACheckStartsFailing', [])
 }
 
-const denyDampTitleWithOptions = (): void => {
+export const denyDampTitleWithOptions = (): void => {
   // @ts-expect-error scenario titles are prose, never DAMP Should_[Behavior]_When_[Condition]
   feature.scenario('Should_ReportARegression_When_ACheckStartsFailing', {}, [])
 }
 
-const denyConcatenatedDampTitle = (): void => {
+export const denyConcatenatedDampTitle = (): void => {
   // @ts-expect-error scenario titles are prose, never a concatenated-token DAMP shape
   feature.scenario('Reports_A_Regression_When_Check_Fails', [])
 }
 
-const denyCamelCaseDampTitle = (): void => {
+export const denyCamelCaseDampTitle = (): void => {
   // @ts-expect-error scenario titles are prose, never a CamelCase DAMP shape
   feature.scenario('ACheckThatFailsIsReportedAsARegression', [])
 }
 
-const denySnakeCaseDampTitle = (): void => {
+export const denySnakeCaseDampTitle = (): void => {
   // @ts-expect-error scenario titles are prose, never a snake_case DAMP shape
   feature.scenario('reports_a_regression_when_check_fails', [])
 }
 
-const denySingleWordTitle = (): void => {
+export const denySingleWordTitle = (): void => {
   // @ts-expect-error scenario titles are prose, at least one space separates words
   feature.scenario('Login', [])
 }
 
-const denyDampOutlineTitle = (): void => {
+export const denyDampOutlineTitle = (): void => {
   // @ts-expect-error outline titles are prose, never DAMP Should_[Behavior]_When_[Condition]
   feature.scenarioOutline('Should_ReportARegression_When_ACheckStartsFailing', [])
 }
 
-const denyDampRuleScenarioTitle = (): void => {
+export const denyDampRuleScenarioTitle = (): void => {
   // @ts-expect-error rule scenario titles are prose, never DAMP Should_[Behavior]_When_[Condition]
   feature.rule('a failing check').scenario('Should_ReportARegression_When_ACheckStartsFailing', [])
 }
 
-const denyDampRuleOutlineTitle = (): void => {
+export const denyDampRuleOutlineTitle = (): void => {
   // @ts-expect-error rule outline titles are prose, never DAMP Should_[Behavior]_When_[Condition]
   feature.rule('a failing check').scenarioOutline('Should_ReportARegression_When_ACheckStartsFailing', [])
 }
-
-void denyDampTitle
-void denyDampTitleWithOptions
-void denyConcatenatedDampTitle
-void denyCamelCaseDampTitle
-void denySnakeCaseDampTitle
-void denySingleWordTitle
-void denyDampOutlineTitle
-void denyDampRuleScenarioTitle
-void denyDampRuleOutlineTitle

@@ -14,16 +14,18 @@ const UNAVAILABLE = 'The guestbook is unavailable right now.'
 
 const loading: GuestbookView = { entries: [], notice: '' }
 
-const latestEntries: Effect.Effect<GuestbookView> = Effect.scoped(
-  Effect.flatMap(siteClient, (client) => client.list()),
-).pipe(
+const latestEntries: Effect.Effect<GuestbookView> = siteClient.pipe(
+  Effect.flatMap((client) => client.list()),
+  Effect.scoped,
   Effect.map((entries): GuestbookView => ({ entries, notice: '' })),
   Effect.catchCause(() => Effect.succeed<GuestbookView>({ entries: [], notice: UNAVAILABLE })),
   Effect.provide(SiteClientProtocol),
 )
 
 const signEntry = (command: SignGuestbook): Effect.Effect<string> =>
-  Effect.scoped(Effect.flatMap(siteClient, (client) => client.sign(command))).pipe(
+  siteClient.pipe(
+    Effect.flatMap((client) => client.sign(command)),
+    Effect.scoped,
     Effect.as(''),
     Effect.catchTags({
       NameMissing: (refusal) => Effect.succeed(refusal.message),
@@ -36,7 +38,9 @@ const signEntry = (command: SignGuestbook): Effect.Effect<string> =>
   )
 
 const moderateEntry = (request: ModerationRequest): Effect.Effect<string> =>
-  Effect.scoped(Effect.flatMap(siteClient, (client) => client.moderate(request))).pipe(
+  siteClient.pipe(
+    Effect.flatMap((client) => client.moderate(request)),
+    Effect.scoped,
     Effect.as(''),
     Effect.catchTags({
       IllegalTransition: (refusal) => Effect.succeed(refusal.message),

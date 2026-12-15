@@ -1407,9 +1407,9 @@ function settleStreamFailure<A, E>(
   cause: Cause.Cause<E | Cause.Done<void>>,
   previous: Option.Option<AsyncResult.Result<A, E | Cause.NoSuchElementError>>,
 ): void {
-  ctx.setSelf(AsyncResult.failureWithPrevious(Cause.map(cause, mapStreamFail<E>), {
-    previous,
-  }))
+  ctx.setSelf(
+    cause.pipe(Cause.map(mapStreamFail<E>), AsyncResult.failureWithPrevious({ previous })),
+  )
 }
 
 function readFnSync<Arg, A>(
@@ -2277,7 +2277,8 @@ export function context(options?: {
   // requirement every merged layer shares after Reactivity is provided.
   let globalLayer: Layer.Layer<never, never, Current> = Reactivity.layer
   const addGlobalLayer = <A, E>(layer: Layer.Layer<A, E, Current | Reactivity.Reactivity>): void => {
-    globalLayer = Layer.provideMerge(globalLayer, Layer.orDie(Layer.provide(layer, Reactivity.layer)))
+    const provided = layer.pipe(Layer.provide(Reactivity.layer), Layer.orDie)
+    globalLayer = Layer.provideMerge(globalLayer, provided)
   }
   const reactivityAtom = makeReactivityAtom(resolveMemoMap)
   const withReactivity = (keys: readonly Top[] | ReadonlyRecord<string, readonly Top[]>) =>
@@ -2527,7 +2528,7 @@ const makeSubRef = <A, R0, E, Out>(
   function write(ctx: WriteContext<Out>, value: A) {
     const ref = refOf<A, R0, E>(ctx.get(refAtom))
     if (Option.isSome(ref)) {
-      Effect.runSync(SubscriptionRef.set(ref.value, value))
+      ref.value.pipe(SubscriptionRef.set(value), Effect.runSync)
     }
   }
   return writable<Out, A>((get) => read(get, get(refAtom)), write)
@@ -2889,9 +2890,9 @@ const makeStreamPullEffect = <A, E, R0>(
   E | Cause.NoSuchElementError,
   R0 | Scope.Scope | Current
 > =>
-  Effect.flatMap(
-    Stream.toPull(resolveCreate(create, get)),
-    (pullChunk) => {
+  resolveCreate(create, get).pipe(
+    Stream.toPull,
+    Effect.flatMap((pullChunk) => {
       const fiber = Fiber.getCurrent()
       if (fiber === undefined) {
         return Effect.die(new Error('Atom.pull: no fiber in scope'))
@@ -2899,6 +2900,7 @@ const makeStreamPullEffect = <A, E, R0>(
       const services = Context.empty().pipe(
         Context.add(Scope.Scope, Context.getUnsafe(fiber.context, Scope.Scope)),
         Context.add(Current, Context.getUnsafe(fiber.context, Current)),
+        Context.add(Scheduler.Scheduler, get.registry.scheduler),
       )
       let acc: readonly A[] = Arr.empty<A>()
       const pull: Effect.Effect<
@@ -2942,7 +2944,7 @@ const makeStreamPullEffect = <A, E, R0>(
       })
 
       return pull
-    },
+    }),
   )
 
 const makeStreamPull = <A, E>(
@@ -3885,7 +3887,7 @@ export const optimisticFn: {
  * @since 4.0.0
  */
 export const toStream = <A>(self: Atom<A>): Stream.Stream<A, never, Current> =>
-  Stream.unwrap(Current.use((r) => Effect.succeed(Registry.toStream(r, self))))
+  Stream.unwrap(Current.use((r) => r.pipe(Registry.toStream(self), Effect.succeed)))
 
 /**
  * Converts an `AsyncResult` atom into a stream using the `Current` service.
@@ -3898,7 +3900,7 @@ export const toStream = <A>(self: Atom<A>): Stream.Stream<A, never, Current> =>
  * @since 4.0.0
  */
 export const toStreamResult = <A, E>(self: Atom<AsyncResult.Result<A, E>>): Stream.Stream<A, E, Current> =>
-  Stream.unwrap(Current.use((r) => Effect.succeed(Registry.toStreamResult(r, self))))
+  Stream.unwrap(Current.use((r) => r.pipe(Registry.toStreamResult(self), Effect.succeed)))
 
 /**
  * Reads an atom's current value from the `Current` service.
@@ -3906,7 +3908,7 @@ export const toStreamResult = <A, E>(self: Atom<AsyncResult.Result<A, E>>): Stre
  * @since 4.0.0
  */
 export const get = <A>(self: Atom<A>): Effect.Effect<A, never, Current> =>
-  Current.use((r) => Effect.succeed(Registry.get(r, self)))
+  Current.use((r) => r.pipe(Registry.get(self), Effect.succeed))
 
 /**
  * Reads a writable atom, computes a return value and next write value, writes the

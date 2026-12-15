@@ -140,4 +140,4 @@ export const raceOnPage = (message: string): Effect.Effect<string, never, Chromi
         return `${answerOf(vouch)}/${answerOf(flag)}`
       })
     )
-  ).pipe(Effect.flatMap((answers) => Effect.map(listedOnPage, (listed) => `${answers}/${stateOf(listed, message)}`)))
+  ).pipe(Effect.zipWith(listedOnPage, (answers, listed) => `${answers}/${stateOf(listed, message)}`))

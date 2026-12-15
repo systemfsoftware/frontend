@@ -807,10 +807,13 @@ const encodeWithCodec = (
 }
 
 const refuseEncode = (registry: Registry, key: string, cause: Cause.Cause<Schema.SchemaError>): void => {
-  const issue = Option.match(Cause.findErrorOption(cause), {
-    onNone: () => 'value could not be encoded',
-    onSome: (error) => error.message,
-  })
+  const issue = cause.pipe(
+    Cause.findErrorOption,
+    Option.match({
+      onNone: () => 'value could not be encoded',
+      onSome: (error) => error.message,
+    }),
+  )
   recordRefusal(registry, { key, issue })
 }
 
