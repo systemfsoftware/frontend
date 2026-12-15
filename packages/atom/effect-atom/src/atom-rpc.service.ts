@@ -26,7 +26,6 @@ import * as Schema from 'effect/Schema'
 import * as Scope from 'effect/Scope'
 import * as Stream from 'effect/Stream'
 import type { NoInfer } from 'effect/Types'
-import type { SetParameterType, SetReturnType } from 'type-fest'
 import * as AsyncResult from './async-result.js'
 import { schemaCodec } from './async-result.js'
 import * as Atom from './atom-modules.js'
@@ -41,14 +40,16 @@ interface QueryOptions {
   readonly serializationKey?: string | undefined
 }
 
-interface QueryKey<Rpcs extends Rpc.Any> {
-  tag: Rpc.Tag<Rpcs>
-  payload: Rpc.PayloadConstructor<Rpcs>
-  headers: Headers.Headers | undefined
-  reactivityKeys: ReactivityKey | undefined
-  timeToLive: Duration.Duration | undefined
-  serializationKey: string | undefined
-}
+type QueryKey<Rpcs extends Rpc.Any> = {
+  [Tag in Rpc.Tag<Rpcs>]: {
+    tag: Tag
+    payload: Rpc.PayloadConstructor<Rpc.ExtractTag<Rpcs, Tag>>
+    headers: Headers.Headers | undefined
+    reactivityKeys: ReactivityKey | undefined
+    timeToLive: Duration.Duration | undefined
+    serializationKey: string | undefined
+  }
+}[Rpc.Tag<Rpcs>]
 
 const orElse = <A>(value: A | undefined, fallback: () => A): A => {
   if (value === undefined) {
@@ -154,9 +155,9 @@ const serializationKeyFromQueryOptions = (
   return options.serializationKey
 }
 
-const makeQueryKey = <Rpcs extends Rpc.Any>(
-  tag: Rpc.Tag<Rpcs>,
-  payload: Rpc.PayloadConstructor<Rpcs>,
+const makeQueryKey = <Rpcs extends Rpc.Any, Tag extends Rpc.Tag<Rpcs>>(
+  tag: Tag,
+  payload: Rpc.PayloadConstructor<Rpc.ExtractTag<Rpcs, Tag>>,
   options: QueryOptions | undefined,
 ): QueryKey<Rpcs> => ({
   tag,
@@ -335,9 +336,6 @@ export const Service = <Self>() =>
 
   const getRpc = (tag: Rpc.Tag<Rpcs>): Rpc.AnyWithProps => requireRpc(options.group.requests.get(tag), tag)
 
-  /** Every payload constructor any RPC in this group accepts. */
-  type AnyPayload = Rpc.PayloadConstructor<Rpcs>
-
   /** Every value any RPC in this group succeeds with - a stream for a streaming one. */
   type AnySuccess = Rpc.Success<Rpcs>
 
@@ -360,13 +358,16 @@ export const Service = <Self>() =>
    * restating it keeps the tag parameter exact and makes a change to `Flat`'s
    * parameters break here.
    */
-  type ErasedFlatCall = SetParameterType<
-    SetReturnType<RpcClient.RpcClient.Flat<Rpcs, RpcClientError>, AnyRequestResult | AnyStreamResult>,
-    { 1: AnyPayload; 2: { readonly headers?: Headers.Input | undefined } }
-  >
+  type ErasedFlatCall = <Tag extends Rpc.Tag<Rpcs>>(
+    tag: Tag,
+    payload: Rpc.PayloadConstructor<Rpc.ExtractTag<Rpcs, Tag>>,
+    options: { readonly headers?: Headers.Input | undefined },
+  ) => AnyRequestResult | AnyStreamResult
 
   /** `Flat` is a callable, so this narrowing is a check rather than a claim. */
-  const isErasedFlatCall = (client: unknown): client is ErasedFlatCall => typeof client === 'function'
+  const isErasedFlatCall = (
+    client: RpcClient.RpcClient.Flat<Rpcs, RpcClientError>,
+  ): client is RpcClient.RpcClient.Flat<Rpcs, RpcClientError> & ErasedFlatCall => typeof client === 'function'
 
   /**
    * Calls the flat client for a tag known only at runtime.
@@ -377,24 +378,24 @@ export const Service = <Self>() =>
    * `Flat` still reports the schemas' encoding and decoding services for a tag it
    * cannot resolve.
    */
-  function callFlat(
+  function callFlat<Tag extends Rpc.Tag<Rpcs>>(
     client: RpcClient.RpcClient.Flat<Rpcs, RpcClientError>,
-    tag: Rpc.Tag<Rpcs>,
-    payload: AnyPayload,
+    tag: Tag,
+    payload: Rpc.PayloadConstructor<Rpc.ExtractTag<Rpcs, Tag>>,
     headers: Headers.Input | undefined,
     shape: 'effect',
   ): AnyRequestResult
-  function callFlat(
+  function callFlat<Tag extends Rpc.Tag<Rpcs>>(
     client: RpcClient.RpcClient.Flat<Rpcs, RpcClientError>,
-    tag: Rpc.Tag<Rpcs>,
-    payload: AnyPayload,
+    tag: Tag,
+    payload: Rpc.PayloadConstructor<Rpc.ExtractTag<Rpcs, Tag>>,
     headers: Headers.Input | undefined,
     shape: 'stream',
   ): AnyStreamResult
-  function callFlat(
+  function callFlat<Tag extends Rpc.Tag<Rpcs>>(
     client: RpcClient.RpcClient.Flat<Rpcs, RpcClientError>,
-    tag: Rpc.Tag<Rpcs>,
-    payload: AnyPayload,
+    tag: Tag,
+    payload: Rpc.PayloadConstructor<Rpc.ExtractTag<Rpcs, Tag>>,
     headers: Headers.Input | undefined,
     _shape: 'effect' | 'stream',
   ): AnyRequestResult | AnyStreamResult {
@@ -415,7 +416,7 @@ export const Service = <Self>() =>
     }>()(
       Effect.fnUntraced(function*({ headers, payload, reactivityKeys }) {
         const client = yield* service
-        const effect = callFlat(client, tag, payload as AnyPayload, headers, 'effect')
+        const effect = callFlat(client, tag, payload, headers, 'effect')
         if (reactivityKeys === undefined) {
           return yield* effect
         }
@@ -553,9 +554,9 @@ export const Service = <Self>() =>
       readonly serializationKey?: string | undefined
     },
   ): QueryReturn<Tag>
-  function query(
-    tag: Rpc.Tag<Rpcs>,
-    payload: unknown,
+  function query<Tag extends Rpc.Tag<Rpcs>>(
+    tag: Tag,
+    payload: Rpc.PayloadConstructor<Rpc.ExtractTag<Rpcs, Tag>>,
     options?: {
       readonly headers?: Headers.Input | undefined
       readonly reactivityKeys?: ReactivityKey | undefined
@@ -563,7 +564,7 @@ export const Service = <Self>() =>
       readonly serializationKey?: string | undefined
     },
   ): AnyAtom {
-    return queryFamily(makeQueryKey(tag, payload as Rpc.PayloadConstructor<Rpcs>, options))
+    return queryFamily(makeQueryKey(tag, payload, options))
   }
 
   return Object.assign(service, {

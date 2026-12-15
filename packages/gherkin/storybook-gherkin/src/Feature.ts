@@ -217,6 +217,13 @@ const stepContext = <TArgs>(
 
 type AnyExit<A, E = unknown> = Exit.Exit<A, E>
 
+const settleFrom = (
+  settled: { resolve: (exit: Exit.Exit<void, CaptureDecodeFailed | ForeignWitness>) => void },
+  exit: AnyExit<AnyExit<void, CaptureDecodeFailed | ForeignWitness>, never>,
+): void => {
+  settled.resolve(Exit.isSuccess(exit) ? exit.value : Exit.failCause(exit.cause))
+}
+
 const squashExit = <A>(exit: AnyExit<A>): A | undefined =>
   Exit.match(exit, {
     onSuccess: (value) => value,
@@ -236,12 +243,10 @@ const runStep = <TArgs>(
   return Effect.forkChild(step.run(values, stepCtx).pipe(Effect.exit)).pipe(
     Effect.flatMap((fiber) => {
       const settled = Promise.withResolvers<Exit.Exit<void, CaptureDecodeFailed | ForeignWitness>>()
-      const removeObserver = fiber.addObserver((exit) => {
-        settled.resolve(Exit.isSuccess(exit) ? exit.value : Exit.failCause(exit.cause))
-      })
+      const removeObserver = fiber.addObserver((exit) => settleFrom(settled, exit))
       const polled = fiber.pollUnsafe()
       if (polled !== undefined) {
-        settled.resolve(Exit.isSuccess(polled) ? polled.value : Exit.failCause(polled.cause))
+        settleFrom(settled, polled)
       }
       const bridge = (): Promise<void> => settled.promise.then(squashExit)
       return Effect.promise(() => Promise.resolve(stepFn(label, bridge))).pipe(

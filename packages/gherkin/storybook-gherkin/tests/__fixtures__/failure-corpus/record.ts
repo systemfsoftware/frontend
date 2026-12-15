@@ -39,4 +39,7 @@ const verdictOf = <E>(record: FailureRecord, fixture: CorpusFixture<E>): CorpusV
 }
 
 export const verdictOrNull = <E>({ record, fixture }: VerdictInput<E>): CorpusVerdict | null =>
-  Option.getOrNull(Option.map(Option.fromNullishOr(record), (present) => verdictOf(present, fixture)))
+  Option.fromNullishOr(record).pipe(
+    Option.map((present) => verdictOf(present, fixture)),
+    Option.getOrNull,
+  )

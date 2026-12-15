@@ -580,7 +580,7 @@ export const value = <A, E>(self: Result<A, E>): Option.Option<A> => {
 export const getOrElse: {
   <B>(orElse: LazyArg<B>): <A, E>(self: Result<A, E>) => A | B
   <A, E, B>(self: Result<A, E>, orElse: LazyArg<B>): A | B
-} = dual(2, <A, E, B>(self: Result<A, E>, orElse: LazyArg<B>): A | B => Option.getOrElse(value(self), orElse))
+} = dual(2, <A, E, B>(self: Result<A, E>, orElse: LazyArg<B>): A | B => self.pipe(value, Option.getOrElse(orElse)))
 
 /**
  * Returns the available value from `value`, or throws `NoSuchElementError` when no current or previous success exists.
@@ -589,7 +589,7 @@ export const getOrElse: {
  */
 
 export const getOrThrow = <A, E>(self: Result<A, E>): A =>
-  Option.getOrThrowWith(value(self), () => new Cause.NoSuchElementError('Result.getOrThrow: no value found'))
+  self.pipe(value, Option.getOrThrowWith(() => new Cause.NoSuchElementError('Result.getOrThrow: no value found')))
 
 /**
  * Returns the failure cause when the result is a `Failure`, otherwise `None`.

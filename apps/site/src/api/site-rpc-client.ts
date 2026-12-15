@@ -7,10 +7,12 @@ import { SITE_RPC_PATH, SiteRpcs } from './site-rpcs'
 
 export const siteClient = RpcClient.make(SiteRpcs)
 
-export const SiteClientProtocol = Layer.effect(RpcClient.Protocol)(
-  Effect.flatMap(
-    HttpClient.HttpClient,
-    (client) => RpcClient.makeProtocolHttp(HttpClient.mapRequest(client, HttpClientRequest.setUrl(SITE_RPC_PATH))),
+export const SiteClientProtocol = Layer.effect(
+  RpcClient.Protocol,
+  HttpClient.HttpClient.pipe(
+    Effect.flatMap((client) =>
+      client.pipe(HttpClient.mapRequest(HttpClientRequest.setUrl(SITE_RPC_PATH)), RpcClient.makeProtocolHttp)
+    ),
   ),
 ).pipe(
   Layer.provide(RpcSerialization.layerJson),
