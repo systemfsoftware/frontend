@@ -3,12 +3,12 @@
 # To move it: take `revision` and `browserVersion` from packages/playwright-core/browsers.json at the npm version's tag.
 { lib, fetchzip, linkFarm, playwright-driver, stdenv, workspaceYaml }:
 let
-  playwrightVersion = "1.66.0";
-  revision = "1259";
-  browserVersion = "160.0.8195.19";
+  playwrightVersion = "1.66.1";
+  revision = "1260";
+  browserVersion = "161.0.8219.4";
   archives = {
-    x86_64-linux = { path = "linux64/chrome-headless-shell-linux64.zip"; hash = "sha256-lRkMpEapC7eRnq+o0PU9jK3HlVUTwuGasOhgQbNCxG4="; };
-    aarch64-linux = { path = "linux-arm64/chrome-headless-shell-linux-arm64.zip"; hash = "sha256-1U5j5zVs1KWU98bujt34CqlS6BrXXqP/RYdJMgyDj+U="; };
+    x86_64-linux = { path = "linux64/chrome-headless-shell-linux64.zip"; hash = "sha256-kGQaXNm/B7d/oaRlcJixfL9LZDy+YG1G8PBjDF61THA="; };
+    aarch64-linux = { path = "linux-arm64/chrome-headless-shell-linux-arm64.zip"; hash = "sha256-9TJMSLAYlfJEJWhNDpRo/N/ImHF9to0W0Vrmbk/l/w8="; };
   };
   archive = archives.${stdenv.hostPlatform.system};
   headlessShell = playwright-driver.components.chromium-headless-shell.overrideAttrs {
