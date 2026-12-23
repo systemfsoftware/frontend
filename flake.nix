@@ -15,7 +15,7 @@
     };
     # mkPnpmConsumerStore and mkPnpmWorkspacePackages: the pnpm store and the package tarballs.
     pnpm-release-management = {
-      url = "github:systemfsoftware/pnpm-release-management/3da32f4fa6f01af0a9a0cdab5cc8eb5d134b2de3";
+      url = "github:systemfsoftware/pnpm-release-management/07df669a7f75216c043d7e0f766b7f24ae70b1d8";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.comment-checker.follows = "comment-checker";
       inputs.importPnpmLock.follows = "importPnpmLock";
@@ -58,7 +58,9 @@
           system = pkgs.stdenv.hostPlatform.system;
           unwrapped = comment-checker.packages.${system}.comment-checker-unwrapped;
           sandboxed = comment-checker.packages.${system}.comment-checker;
-          sandbox = pkgs.callPackage "${pnpm-release-management}/nix/sandbox/default.nix" { };
+          sandbox = pkgs.callPackage "${pnpm-release-management}/nix/sandbox/default.nix" {
+            delegationGate = pnpm-release-management.inputs.tool-sandbox.lib.delegationGate pkgs { name = "sandbox"; };
+          };
           workspace = workspaceOf pkgs;
           own = {
             inherit sandbox;
@@ -68,6 +70,7 @@
             };
             sandbox-proofs = (pkgs.callPackage "${pnpm-release-management}/nix/sandbox/proofs.nix" {
               inherit pkgs sandbox;
+              seccompDenyNs = pnpm-release-management.inputs.tool-sandbox.lib.seccompDenyNs pkgs;
               inherit (importPnpmLock.legacyPackages.${system}) iplConfigHook;
             }).sandbox-proofs;
             comment-checker = sandboxed;
