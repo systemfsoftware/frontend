@@ -85,11 +85,8 @@
             dprintBinary = systemfsoftware.packages.${pkgs.stdenv.hostPlatform.system}.dprint;
             dprintConfig = ./dprint.json;
           };
-          playwrightBrowsers = pkgs.playwright-driver.browsers.override {
-            withChromium = false;
-            withFirefox = false;
-            withWebkit = false;
-            withFfmpeg = false;
+          playwrightBrowsers = pkgs.callPackage ./nix/playwright-headless-shell.nix {
+            workspaceYaml = ./pnpm-workspace.yaml;
           };
           # Without a font configuration the sandboxed browser lays text out
           # at zero height, so a visibility assertion on text fails.
