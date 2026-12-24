@@ -15,7 +15,7 @@
     };
     # mkPnpmConsumerStore and mkPnpmWorkspacePackages: the pnpm store and the package tarballs.
     pnpm-release-management = {
-      url = "github:systemfsoftware/pnpm-release-management/07df669a7f75216c043d7e0f766b7f24ae70b1d8";
+      url = "github:systemfsoftware/pnpm-release-management/3bd806e15cc3a07519102614c4e90a144c3c400e";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.comment-checker.follows = "comment-checker";
       inputs.importPnpmLock.follows = "importPnpmLock";
