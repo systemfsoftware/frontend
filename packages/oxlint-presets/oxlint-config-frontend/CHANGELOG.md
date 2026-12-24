@@ -1,0 +1,25 @@
+# @systemfsoftware/oxlint-config-frontend
+
+## 0.1.3
+
+### Patch Changes
+
+Build tooling only: the build task runner moves to turbo 2.11.13 (a devDependency; no runtime or API change).
+
+Build-time Node.js type definitions move to `@types/node` 26 (a devDependency; no runtime or API change).
+
+## 0.1.2
+
+### Patch Changes
+
+Depend on caret ranges of `@systemfsoftware` packages that npm serves, so every package installs from the registry; `oxlint-config-frontend` no longer pins `oxlint-config-recommended` to a version npm does not publish.
+
+## 0.1.1
+
+### Patch Changes
+
+These packages are now verified against effect 4.1.0. The published peer range on `effect` stays `^4`, so no install requirement changes.
+
+A pull atom in `@systemfsoftware/effect-atom` now keeps the longest batch it has delivered: when two concurrent pulls finish out of order, the atom no longer drops back to the shorter batch.
+
+The frontend oxlint preset moved into the frontend repository with its rules unchanged.

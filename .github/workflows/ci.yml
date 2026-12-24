@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   checks:
-    uses: systemfsoftware/systemfsoftware/.github/workflows/reusable-ci.yml@3b2c0e04dfcd8b7c4be3305e02760698657042bd
+    uses: systemfsoftware/systemfsoftware/.github/workflows/reusable-ci.yml@f441c5cbf5757f87c2b54ab6c0f39c7471d9ad14
     with:
       commitlint: true
       changeset: true
