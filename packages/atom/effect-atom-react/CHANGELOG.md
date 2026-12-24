@@ -1,4 +1,30 @@
-# @systemfsoftware/effect-atom@7.0.0
+# @systemfsoftware/effect-atom-react
+
+## 3.0.3
+
+### Patch Changes
+
+Build tooling only: the build task runner moves to turbo 2.11.13 (a devDependency; no runtime or API change).
+
+Build-time Node.js type definitions move to `@types/node` 26 (a devDependency; no runtime or API change).
+
+## 3.0.2
+
+### Patch Changes
+
+`Atom.keepAlive`, `Atom.setIdleTTL`, `Atom.withLabel` and every other configuration step applied to a runtime atom now return a runtime whose `atom`, `fn`, `pull` and `subscriptionRef` members read that returned runtime, and each runtime keeps the same member functions on every read. Before, they read the runtime `Atom.context()` first returned, so `Atom.keepAlive(Atom.context()(layer))` did not keep the Layer alive. `Atom.runtime` now takes `members` as a function of the runtime it builds for: `members: (self) => RuntimeMembers`.
+
+The React README documents how a page with several independently mounted roots, such as an island architecture, shares one registry and one built runtime Layer.
+
+## 3.0.1
+
+### Patch Changes
+
+Depend on caret ranges of `@systemfsoftware` packages that npm serves, so every package installs from the registry; `oxlint-config-frontend` no longer pins `oxlint-config-recommended` to a version npm does not publish.
+
+## 3.0.0
+
+### Major Changes
 
 The published `effect` and `@effect/*` dependency ranges now start at 4.0.1 (`^4.0.1`, was `^4`), so a consumer resolves at least Effect 4.0.1. `@systemfsoftware/discern` also bundles `@effect/platform-node` and `@effect/platform-node-shared` 4.0.1 instead of 4.0.0.
 
@@ -15,6 +41,15 @@ A pull atom in `@systemfsoftware/effect-atom` now keeps the longest batch it has
 Published dependency ranges now name a full version: `vitest`, `@vitest/*` and `@types/node` ranges start at 5.0.1 and 26.6.2 (were `^5` and `^26`), `typescript` at 7.0.2 (was `^7`) and `playwright` at 1.63.0 (was `^1`). The `vitest` peer dependency of `@systemfsoftware/effect-gherkin-spec`, `@systemfsoftware/effect-schema-law`, `@systemfsoftware/effect-schema-vite`, `@systemfsoftware/effect-spec-runtime`, `@systemfsoftware/storybook-gherkin`, `@systemfsoftware/trace-spec`, `@systemfsoftware/vitest` and `@systemfsoftware/vitest-config` is now `^5.0.1`, so a consumer needs at least Vitest 5.0.1. `@systemfsoftware/trace-spec` depends on `@opentelemetry/semantic-conventions` `^1.43.0` (was `^1.33`).
 
 The packed `devDependencies` range on `@systemfsoftware/oxlint-config-recommended` moves to its new major.
+
+The code that mounts the app owns the registry; the binding never creates one or writes registry state during render. Call `Atom.Hydration.hydrate(registry, state)` before the first render, while the atoms the state names have not been read yet: hydration assigns each named atom its saved value and replaces a value the registry already holds.
+
+- `RegistryProvider` requires a `registry`. Make it with `Atom.Registry.make({ initialValues, scheduleTask: AtomReact.scheduleTask })` before the first render and dispose it at teardown.
+- `HydrationBoundary` is removed: call `Atom.Hydration.hydrate(registry, state)` before `hydrateRoot`.
+- `useAtomInitialValues` and `AnyInitialValue` are removed: pass `initialValues` to `Atom.Registry.make`.
+- `useAtomSubscribe` is removed: use `Atom.Registry.subscribe` in a scoped Effect.
+
+An island makes its registry at module scope; a Storybook story makes it in its loader and disposes it in `beforeEach`'s cleanup.
 
 - `DuplicateCapture` carries its capture name in `capture` and `OutlineDuplicateRowName` carries its row name in `rowName`, where both carried it in `name`. A `name` payload field shadows the error's own `name`, so logs showed the field value instead of the error type. Read `capture` or `rowName`.
 - Every `Schema.Class`, `TaggedClass` and `TaggedError` the packages export is branded, so two classes with the same shape are no longer assignable to each other.
