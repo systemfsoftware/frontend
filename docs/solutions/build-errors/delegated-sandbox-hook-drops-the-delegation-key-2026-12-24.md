@@ -19,7 +19,15 @@ tags: [husky, sandbox, dprint, delegation]
 ## Problem
 
 Inside a host that forbids nested user namespaces and sets `SANDBOX_DELEGATED=1`, the hook's `sandbox` stands down
-correctly, yet the formatter it starts still tries to build its own sandbox and fails.
+correctly, yet the formatter it starts still tries to build its own sandbox and fails:
+
+```
+bwrap: Failed to make / slave: Operation not permitted
+dprint sandbox: bubblewrap cannot start here. If this already runs inside another sandbox that forbids nested user namespaces, set SANDBOX_DELEGATED=1 to let that sandbox confine dprint instead.
+```
+
+The stand-down is `delegationGate` from the `tool-sandbox` package, used by `nix/sandbox/default.nix` of
+`pnpm-release-management`.
 
 ## What didn't work
 
