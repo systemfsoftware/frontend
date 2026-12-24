@@ -19,7 +19,7 @@ catalog:
   "@effect/platform-node-shared": 4.2.1
   "@effect/sql-d1": 4.2.1
   "@effect/sql-sqlite-do": 4.2.1
-  "@effect/tsgo": 0.76.2
+  "@effect/tsgo": 0.79.0
   "@microsoft/api-extractor": 7.61.0
   "@rolldown/plugin-babel": 0.3.2
   "@storybook/addon-vitest": 11.0.4
@@ -42,8 +42,8 @@ catalog:
   effect: 4.2.1
   fast-check: 4.11.0
   lint-staged: 17.7.0
-  oxlint: ~1.97.0
-  oxlint-tsgolint: 7.0.2009
+  oxlint: ~1.99.0
+  oxlint-tsgolint: 7.1.2000
   playwright: 1.66.1
   react: ^19.3.0
   react-dom: ^19.3.0
@@ -61,9 +61,9 @@ catalog:
   wrangler: 4.173.1
 catalogs:
   oxlint:
-    "@oxlint/plugins": ~1.97.0
-    oxlint: ~1.97.0
-    oxlint-tsgolint: 7.0.2009
+    "@oxlint/plugins": ~1.99.0
+    oxlint: ~1.99.0
+    oxlint-tsgolint: 7.1.2000
   peers:
     effect: ^4
 catalogMode: prefer
