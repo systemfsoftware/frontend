@@ -5,11 +5,10 @@ import { nodeTest } from './vitest.node.config.js'
 
 export default defineConfig({
   ...sharedConfig,
-  plugins: [inlineSchemaTests()],
   test: {
     ...sharedConfig.test,
     projects: [
-      { extends: true, test: nodeTest },
+      { extends: true, plugins: [inlineSchemaTests({ shards: 2 })], test: nodeTest },
       {
         extends: true,
         define: {

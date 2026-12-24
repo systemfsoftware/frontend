@@ -4,7 +4,6 @@ import { playwright } from '@vitest/browser-playwright'
 
 export default defineConfig({
   ...sharedConfig,
-  plugins: [inlineSchemaTests()],
   test: {
     ...sharedConfig.test,
     projects: [
@@ -26,6 +25,7 @@ export default defineConfig({
       },
       {
         extends: true,
+        plugins: [inlineSchemaTests({ shards: 2 })],
         test: {
           name: 'node',
           include: ['./tests/ssr.integration.test.ts', './src/**/*.test.ts'],
