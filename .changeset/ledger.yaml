@@ -1,1 +1,18 @@
-{}
+"@systemfsoftware/effect-atom-react@3.0.4":
+  dir: packages/atom/effect-atom-react
+  intents:
+    - consolidate-deps
+    - soft-lamps-glow
+"@systemfsoftware/effect-atom@8.0.2":
+  dir: packages/atom/effect-atom
+  intents:
+    - consolidate-deps
+    - soft-lamps-glow
+"@systemfsoftware/oxlint-config-frontend@0.1.4":
+  dir: packages/oxlint-presets/oxlint-config-frontend
+  intents:
+    - consolidate-deps
+"@systemfsoftware/storybook-gherkin@7.0.1":
+  dir: packages/gherkin/storybook-gherkin
+  intents:
+    - consolidate-deps

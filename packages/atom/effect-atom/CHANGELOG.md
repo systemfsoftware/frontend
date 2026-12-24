@@ -1,5 +1,13 @@
 # @systemfsoftware/effect-atom
 
+## 8.0.2
+
+### Patch Changes
+
+- Consolidate pending dependency updates: Effect moves to the 4.2 line, oxlint to 1.97, and other catalog pins update, verified against the new versions.
+
+- Test with `effect-schema-law` 6.3.0.
+
 ## 8.0.1
 
 ### Patch Changes
