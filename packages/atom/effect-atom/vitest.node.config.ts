@@ -20,7 +20,7 @@ export const nodeTest: {
 
 export default defineConfig({
   ...sharedConfig,
-  plugins: [inlineSchemaTests()],
+  plugins: [inlineSchemaTests({ shards: 2 })],
   test: {
     ...sharedConfig.test,
     ...nodeTest,
