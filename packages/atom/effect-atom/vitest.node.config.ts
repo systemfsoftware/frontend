@@ -11,11 +11,13 @@ export const nodeTest: {
   readonly include: string[]
   readonly pool: 'forks'
   readonly environment: 'node'
+  readonly execArgv: string[]
 } = {
   name: 'node',
   include: ['./tests/**/*.test.ts', './src/**/*.test.ts', '!./tests/browser/**'],
   pool: 'forks',
   environment: 'node',
+  execArgv: ['--expose-gc'],
 }
 
 export default defineConfig({
