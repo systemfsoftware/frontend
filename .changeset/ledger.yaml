@@ -8,6 +8,10 @@
   intents:
     - consolidate-deps
     - soft-lamps-glow
+"@systemfsoftware/effect-atom@8.0.3":
+  dir: packages/atom/effect-atom
+  intents:
+    - fresh-shoes-smile
 "@systemfsoftware/oxlint-config-frontend@0.1.4":
   dir: packages/oxlint-presets/oxlint-config-frontend
   intents:
