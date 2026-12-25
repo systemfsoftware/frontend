@@ -3006,10 +3006,23 @@ function familyStrongGet<Arg, T extends object>(
 function familyWeak<Arg, T extends object>(f: (arg: Arg) => T): (arg: Arg) => T {
   const atoms = MutableHashMap.empty<Arg, WeakRef<T>>()
   const registry = new FinalizationRegistry<Arg>((arg) => {
-    MutableHashMap.remove(atoms, arg)
+    removeCollected(atoms, arg)
   })
   return function(arg) {
     return familyWeakGet(atoms, registry, arg, f)
+  }
+}
+
+/** A collected atom's cleanup can run after its key was taken by a new atom, which must stay. */
+function removeCollected<Arg, T extends object>(
+  atoms: MutableHashMap.MutableHashMap<Arg, WeakRef<T>>,
+  arg: Arg,
+): void {
+  const live = MutableHashMap.get(atoms, arg).pipe(
+    Option.flatMapNullishOr((ref) => ref.deref()),
+  )
+  if (Option.isNone(live)) {
+    MutableHashMap.remove(atoms, arg)
   }
 }
 
