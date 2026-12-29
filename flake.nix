@@ -122,10 +122,6 @@
             FONTCONFIG_FILE = "${fontsConf}";
           };
         };
-        # The release workflow brings its own copy of these; this shell runs them by hand.
-        release = pkgs.mkShell {
-          packages = [ pnpm-release-management.packages.${pkgs.stdenv.hostPlatform.system}.release-tools ];
-        };
       });
     };
 }

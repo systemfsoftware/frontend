@@ -25,8 +25,8 @@ per npm package in both: 318 of them in the state measured.
 ## Solution
 
 Build each only where it is used. `bin/bootstrap`, which `pnpm bootstrap` runs, builds the store and exports
-`SANDBOX_PNPM_STORE`, with an out-link under `.cache` so garbage collection keeps it. The release tools moved to a
-`release` shell. The shared release workflow fetches its own copy.
+`SANDBOX_PNPM_STORE`, with an out-link under `.cache` so garbage collection keeps it. The release tools left the
+shell: the shared release workflow builds its own copy.
 
 ## Prevention
 
