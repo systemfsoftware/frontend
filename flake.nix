@@ -15,7 +15,7 @@
     };
     # mkPnpmConsumerStore and mkPnpmWorkspacePackages: the pnpm store and the package tarballs.
     pnpm-release-management = {
-      url = "github:systemfsoftware/pnpm-release-management/3bd806e15cc3a07519102614c4e90a144c3c400e";
+      url = "github:systemfsoftware/pnpm-release-management/96bc7feec71f1c995a8d7eec70ac3b4f3129f29b";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.comment-checker.follows = "comment-checker";
       inputs.importPnpmLock.follows = "importPnpmLock";
@@ -28,7 +28,7 @@
     };
   };
 
-  outputs = { self, nixpkgs, comment-checker, pnpm-release-management, systemfsoftware, importPnpmLock }:
+  outputs = { self, nixpkgs, comment-checker, pnpm-release-management, systemfsoftware, ... }:
     let
       lib = nixpkgs.lib;
       systems = [ "x86_64-linux" "aarch64-linux" ];
@@ -68,11 +68,6 @@
               inherit pkgs;
               src = consumerSrc;
             };
-            sandbox-proofs = (pkgs.callPackage "${pnpm-release-management}/nix/sandbox/proofs.nix" {
-              inherit pkgs sandbox;
-              seccompDenyNs = pnpm-release-management.inputs.tool-sandbox.lib.seccompDenyNs pkgs;
-              inherit (importPnpmLock.legacyPackages.${system}) iplConfigHook;
-            }).sandbox-proofs;
             comment-checker = sandboxed;
             comment-checker-unwrapped = unwrapped;
           };
