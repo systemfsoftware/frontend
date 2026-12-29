@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Installs the workspace inside the sandbox, offline from the Nix pnpm store.
+# The store holds every package in the lockfile, so only this command builds it:
+# on the dev shell, everyone who opened the shell would wait for it. The link in
+# .cache keeps the garbage collector from deleting it.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+mkdir -p .cache
+nix build .#pnpm-store --out-link .cache/pnpm-store
+SANDBOX_PNPM_STORE="$(realpath .cache/pnpm-store)"
+export SANDBOX_PNPM_STORE
+sandbox -- pnpm install
+sandbox -- pnpm rebuild --config.ignore-scripts=false
+sandbox -- pnpm run prepare
