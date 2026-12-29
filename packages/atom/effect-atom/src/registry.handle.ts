@@ -60,6 +60,7 @@ export type TypeId = typeof TypeId
 
 const RegistryDef = Handle.make<Record<never, never>, RegistryImpl>()(TypeId)
 
+// An interface, not an alias: TypeScript prints an alias to this type by expanding it, and can run out of memory.
 /**
  * A handle to a running registry.
  *
@@ -73,7 +74,7 @@ const RegistryDef = Handle.make<Record<never, never>, RegistryImpl>()(TypeId)
  *
  * @since 4.0.0
  */
-export type Registry = Handle.Handle<TypeId, Record<never, never>, RegistryImpl>
+export interface Registry extends Handle.Handle<TypeId, Record<never, never>, RegistryImpl> {}
 
 /**
  * Returns `true` when the value is a registry handle.
