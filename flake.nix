@@ -109,13 +109,11 @@
             dprint
             own.comment-checker
             own.sandbox
-            pnpm-release-management.packages.${pkgs.stdenv.hostPlatform.system}.release-tools
             pkgs.actionlint
             pkgs.nodejs_26
             pkgs.pnpm_12
             pkgs.deno
           ] ++ pkgs.lib.optionals pkgs.stdenv.hostPlatform.isLinux [ playwrightBrowsersAnchor ];
-          SANDBOX_PNPM_STORE = own.pnpm-store;
           shellHook = ''
             git config core.hooksPath .husky
           '';
@@ -123,6 +121,10 @@
             PLAYWRIGHT_BROWSERS_PATH = "${playwrightBrowsers}";
             FONTCONFIG_FILE = "${fontsConf}";
           };
+        };
+        # The release workflow brings its own copy of these; this shell runs them by hand.
+        release = pkgs.mkShell {
+          packages = [ pnpm-release-management.packages.${pkgs.stdenv.hostPlatform.system}.release-tools ];
         };
       });
     };

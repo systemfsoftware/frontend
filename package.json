@@ -24,7 +24,7 @@
   "private": true,
   "scripts": {
     "attw": "sandbox -- turbo --concurrency=${TURBO_CONCURRENCY:-50%} attw",
-    "bootstrap": "sandbox -- pnpm install && sandbox -- pnpm rebuild --config.ignore-scripts=false && sandbox -- pnpm run prepare",
+    "bootstrap": "./bin/bootstrap",
     "build": "sandbox -- turbo --concurrency=${TURBO_CONCURRENCY:-50%} build",
     "dev": "sandbox --publish 1337:1337 -- pnpm --filter @endgame/site dev",
     "journeys": "sandbox --listen 1337 --pass-env PLAYWRIGHT_BROWSERS_PATH -- ./bin/journeys",
