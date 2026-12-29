@@ -1,5 +1,11 @@
 # @systemfsoftware/effect-atom-react
 
+## 3.0.5
+
+### Patch Changes
+
+- Update dependencies, including Effect 4.2.2, TypeScript 7.1.2 and oxlint 1.99.
+
 ## 3.0.4
 
 ### Patch Changes
