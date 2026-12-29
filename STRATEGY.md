@@ -77,7 +77,7 @@ invariant is carried by a gate, or not carried at all.
 
 ### The agent harness
 
-`AGENTS.md` and its gated Definition of Done, worktree lifecycle hooks
+Worktree lifecycle hooks
 (`repos/worktrunk-scripts/`), the worktree include whitelist, and the
 constitution as load-bearing context.
 
