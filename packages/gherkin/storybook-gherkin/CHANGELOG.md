@@ -1,5 +1,11 @@
 # @systemfsoftware/storybook-gherkin
 
+## 7.0.2
+
+### Patch Changes
+
+- Update dependencies, including Effect 4.2.2, TypeScript 7.1.2 and oxlint 1.99.
+
 ## 7.0.1
 
 ### Patch Changes
