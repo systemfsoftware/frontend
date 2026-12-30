@@ -247,8 +247,14 @@ export type SequenceRule =
   | 'OpaqueSequence'
   | 'NoThen'
 
-declare const sequenceViolation: unique symbol
+/**
+ * The brand key that marks a refused sequence verdict.
+ *
+ * @since 4.0.0
+ */
+export const sequenceViolation: unique symbol = Symbol.for('@systemfsoftware/storybook-gherkin/SequenceViolation')
 
+/** The refusal of a sequence with the rule it broke, branded by {@link sequenceViolation}. */
 export type SequenceViolation<Rule extends SequenceRule> = {
   readonly [sequenceViolation]: Rule
 }

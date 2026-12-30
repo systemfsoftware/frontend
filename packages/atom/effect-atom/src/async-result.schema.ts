@@ -25,6 +25,7 @@ import * as SchemaIssue from 'effect/SchemaIssue'
 import * as SchemaParser from 'effect/SchemaParser'
 import * as SchemaTransformation from 'effect/SchemaTransformation'
 import type * as Types from 'effect/Types'
+import type { Top } from './top.js'
 /**
  * Type-level identifier used to recognize `Result` values.
  *
@@ -87,8 +88,6 @@ export declare namespace Result {
 
 export type Result<A, E = never> = Initial<A, E> | Success<A, E> | Failure<A, E>
 
-type AnyResult<A = unknown, E = unknown> = Result<A, E>
-
 /**
  * Shared prototype every `Result` variant inherits from. The three
  * constructors (`initial`, `success`, `failure`) use it; `waiting` in
@@ -110,7 +109,7 @@ const ResultProto = {
   pipe() {
     return pipeArguments(this, arguments)
   },
-  [Equal.symbol](this: AnyResult, that: AnyResult): boolean {
+  [Equal.symbol](this: Result<Top, Top>, that: Result<Top, Top>): boolean {
     if (this.waiting !== that.waiting) {
       return false
     }
@@ -135,7 +134,7 @@ const ResultProto = {
       Match.exhaustive,
     )
   },
-  [Hash.symbol](this: AnyResult): number {
+  [Hash.symbol](this: Result<Top, Top>): number {
     const tagHash = Hash.string(`${this._tag}:${this.waiting}`)
     return Match.value(this).pipe(
       Match.tag('Initial', () => tagHash),
@@ -196,14 +195,14 @@ export interface Failure<A, E = never> extends Result.Proto<A, E>, FailureTag {
  * @since 4.0.0
  */
 
-export const isResult = (u: unknown): u is AnyResult => hasProperty(u, TypeId)
+export const isResult = (u: unknown): u is Result<Top, Top> => hasProperty(u, TypeId)
 
 /**
  * Returns `true` when a value is a `Result`. Alias of {@link isResult}.
  *
  * @since 4.0.0
  */
-export const isAsyncResult = (u: unknown): u is AnyResult => isResult(u)
+export const isAsyncResult = (u: unknown): u is Result<Top, Top> => isResult(u)
 
 /**
  * Creates an `Initial` result, optionally marking it as waiting.
@@ -331,15 +330,13 @@ export const failure: {
 
 type AnySuccess<A = unknown, E = unknown> = Success<A, E>
 
-type Top<A = unknown> = A
-
 /**
  * Rebuilds an `Result` with new success and failure types while preserving the variant of another result.
  *
  * @since 4.0.0
  */
 
-export type With<R extends AnyResult, A, E> = R extends Initial<infer _A, infer _E> ? Initial<A, E>
+export type With<R extends Result<Top, Top>, A, E> = R extends Initial<infer _A, infer _E> ? Initial<A, E>
   : R extends Success<infer _A, infer _E> ? Success<A, E>
   : R extends Failure<infer _A, infer _E> ? Failure<A, E>
   : never
@@ -533,8 +530,10 @@ export const failWithPrevious: {
  */
 
 export const replacePrevious: {
-  <R extends AnyResult, XE, A>(previous: Option.Option<Result<A, XE>>): (self: R) => With<R, A, Result.Failure<R>>
-  <R extends AnyResult, XE, A>(
+  <R extends Result<Top, Top>, XE, A>(
+    previous: Option.Option<Result<A, XE>>,
+  ): (self: R) => With<R, A, Result.Failure<R>>
+  <R extends Result<Top, Top>, XE, A>(
     self: R,
     previous: Option.Option<Result<A, XE>>,
   ): With<R, A, Result.Failure<R>>
@@ -543,7 +542,7 @@ export const replacePrevious: {
   <A = unknown, E = unknown, XA = unknown>(
     self: Result<A, E>,
     previous: Option.Option<Result<XA, E>>,
-  ): AnyResult => {
+  ): Result<Top, Top> => {
     if (isFailure(self)) {
       return failureWithPrevious(self.cause, { previous, waiting: self.waiting })
     }
@@ -905,16 +904,16 @@ export type AllError<Arg> = [Arg] extends [readonly Top[]] ? Result.Failure<Arg[
   : never
 
 export const allAt: {
-  (results: Iterable<Top> | Record<string, Top>, timestamp: number): AnyResult
-  (timestamp: number): (results: Iterable<Top> | Record<string, Top>) => AnyResult
+  (results: Iterable<Top> | Record<string, Top>, timestamp: number): Result<Top, Top>
+  (timestamp: number): (results: Iterable<Top> | Record<string, Top>) => Result<Top, Top>
 } = dual(
   2,
-  (results: Iterable<Top> | Record<string, Top>, timestamp: number): AnyResult => allImpl(results, timestamp),
+  (results: Iterable<Top> | Record<string, Top>, timestamp: number): Result<Top, Top> => allImpl(results, timestamp),
 )
 
 type CollectDone = {
   readonly done: true
-  readonly result: AnyResult
+  readonly result: Result<Top, Top>
 }
 
 type CollectContinue = {
@@ -932,7 +931,7 @@ const collectSuccessItem = (result: AnySuccess, waiting: boolean): CollectContin
   return { done: false, waiting, value: result.value }
 }
 
-const collectResultItem = (result: AnyResult, waiting: boolean): CollectOutcome => {
+const collectResultItem = (result: Result<Top, Top>, waiting: boolean): CollectOutcome => {
   if (!isSuccess(result)) {
     return { done: true, result }
   }
@@ -948,7 +947,7 @@ const collectItem = <T = unknown>(result: T, waiting: boolean): CollectOutcome =
 
 type AllArrayState = {
   waiting: boolean
-  early: AnyResult | undefined
+  early: Result<Top, Top> | undefined
   successes: Top[]
 }
 
@@ -972,14 +971,14 @@ const collectIntoArray = <T = unknown>(state: AllArrayState, result: T): void =>
   applyArrayOutcome(state, collectItem(result, state.waiting))
 }
 
-const finishArray = (state: AllArrayState, timestamp: number): AnyResult => {
+const finishArray = (state: AllArrayState, timestamp: number): Result<Top, Top> => {
   if (state.early !== undefined) {
     return state.early
   }
   return successAt(state.successes, { timestamp, waiting: state.waiting })
 }
 
-const allIterable = <T = unknown>(results: Iterable<T>, timestamp: number): AnyResult => {
+const allIterable = <T = unknown>(results: Iterable<T>, timestamp: number): Result<Top, Top> => {
   const state: AllArrayState = { waiting: false, early: undefined, successes: [] }
   for (const result of results) {
     collectIntoArray(state, result)
@@ -989,7 +988,7 @@ const allIterable = <T = unknown>(results: Iterable<T>, timestamp: number): AnyR
 
 type AllRecordState = {
   waiting: boolean
-  early: AnyResult | undefined
+  early: Result<Top, Top> | undefined
   successes: Record<string, Top>
 }
 
@@ -1013,14 +1012,14 @@ const collectIntoRecord = <T = unknown>(state: AllRecordState, key: string, resu
   applyRecordOutcome(state, key, collectItem(result, state.waiting))
 }
 
-const finishRecord = (state: AllRecordState, timestamp: number): AnyResult => {
+const finishRecord = (state: AllRecordState, timestamp: number): Result<Top, Top> => {
   if (state.early !== undefined) {
     return state.early
   }
   return successAt(state.successes, { timestamp, waiting: state.waiting })
 }
 
-const allRecord = <T = unknown>(results: Record<string, T>, timestamp: number): AnyResult => {
+const allRecord = <T = unknown>(results: Record<string, T>, timestamp: number): Result<Top, Top> => {
   const state: AllRecordState = { waiting: false, early: undefined, successes: {} }
   for (const [key, result] of Object.entries(results)) {
     collectIntoRecord(state, key, result)
@@ -1028,14 +1027,19 @@ const allRecord = <T = unknown>(results: Record<string, T>, timestamp: number): 
   return finishRecord(state, timestamp)
 }
 
-const allImpl = <T = unknown>(results: Iterable<T> | Record<string, T>, timestamp: number): AnyResult => {
+const allImpl = <T = unknown>(results: Iterable<T> | Record<string, T>, timestamp: number): Result<Top, Top> => {
   if (isIterable(results)) {
     return allIterable(results, timestamp)
   }
   return allRecord(results, timestamp)
 }
 
-type BuilderFor<A extends AnyResult> = Builder<
+/**
+ * The builder type a result's success, failure, initial, and defect cases produce.
+ *
+ * @since 4.0.0
+ */
+export type BuilderFor<A extends Result<Top, Top>> = Builder<
   never,
   A extends Success<infer _A, infer _E> ? _A : never,
   A extends Failure<infer _A, infer _E> ? _E : never,
@@ -1049,7 +1053,7 @@ type BuilderFor<A extends AnyResult> = Builder<
  * @since 4.0.0
  */
 
-export function builder<A extends AnyResult>(self: A): BuilderFor<A>
+export function builder<A extends Result<Top, Top>>(self: A): BuilderFor<A>
 
 /**
  * The implementation signature is erased because `Builder` is a phantom state
@@ -1061,7 +1065,7 @@ export function builder<A extends AnyResult>(self: A): BuilderFor<A>
  * declaration above is the contract; the class is the mechanism.
  */
 
-export function builder(self: AnyResult): Top {
+export function builder(self: Result<Top, Top>): Top {
   return new BuilderImpl<never, Top, Top>(self)
 }
 
@@ -1396,7 +1400,7 @@ export const Schema = <
         )
       }
 
-      const parseSuccessOrInitial = (known: AnyResult) => {
+      const parseSuccessOrInitial = (known: Result<Top, Top>) => {
         if (isSuccessResult(known)) {
           return Effect.mapBothEager(
             SchemaParser.decodeUnknownEffect(value)(known.value, options),
@@ -1410,7 +1414,7 @@ export const Schema = <
         return Effect.succeed(initial(known.waiting))
       }
 
-      const parseKnown = (known: AnyResult) => {
+      const parseKnown = (known: Result<Top, Top>) => {
         if (isFailureResult(known)) {
           return parseFailureKnown(known)
         }

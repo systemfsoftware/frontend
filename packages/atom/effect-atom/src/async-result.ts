@@ -15,8 +15,24 @@ import { dual } from 'effect/Function'
 import * as Option from 'effect/Option'
 import { allAt, failure, failureWithPrevious, isResult, isSuccess, successAt } from './async-result.schema.js'
 import type { AllError, AllSuccess, Failure, Result, Success } from './async-result.schema.js'
+import type { Top } from './top.js'
 
-export type { Builder, Defect, Failure, Initial, Interrupt, Result, Success, With } from './async-result.schema.js'
+export type {
+  AllError,
+  AllSuccess,
+  Builder,
+  BuilderFor,
+  Defect,
+  Failure,
+  FailureTag,
+  Initial,
+  InitialTag,
+  Interrupt,
+  Result,
+  Success,
+  SuccessTag,
+  With,
+} from './async-result.schema.js'
 export {
   builder,
   cause,
@@ -50,10 +66,6 @@ export {
   value,
   waitingFrom,
 } from './async-result.schema.js'
-
-type Top<A = unknown> = A
-
-type AnyResult<A = unknown, E = unknown> = Result<A, E>
 
 type TimestampOptions = {
   readonly timestamp?: number | undefined
@@ -104,14 +116,14 @@ type TouchOptions = {
   readonly touch?: boolean | undefined
 }
 
-const maybeTouchDefined = <R extends AnyResult>(self: R, options: TouchOptions): R => {
+const maybeTouchDefined = <R extends Result<Top, Top>>(self: R, options: TouchOptions): R => {
   if (options.touch === true) {
     return touch(self)
   }
   return self
 }
 
-const maybeTouch = <R extends AnyResult>(self: R, options: TouchOptions | undefined): R => {
+const maybeTouch = <R extends Result<Top, Top>>(self: R, options: TouchOptions | undefined): R => {
   if (options === undefined) {
     return self
   }
@@ -124,15 +136,15 @@ const maybeTouch = <R extends AnyResult>(self: R, options: TouchOptions | undefi
  * @since 4.0.0
  */
 export const waiting: {
-  <R extends AnyResult>(options?: {
+  <R extends Result<Top, Top>>(options?: {
     readonly touch?: boolean | undefined
   }): (self: R) => R
-  <R extends AnyResult>(self: R, options?: {
+  <R extends Result<Top, Top>>(self: R, options?: {
     readonly touch?: boolean | undefined
   }): R
 } = dual(
   (args) => isResult(args[0]),
-  <R extends AnyResult>(self: R, options?: {
+  <R extends Result<Top, Top>>(self: R, options?: {
     readonly touch?: boolean | undefined
   }): R => {
     if (self.waiting) {
@@ -147,7 +159,7 @@ export const waiting: {
  *
  * @since 4.0.0
  */
-export const touch = <A extends AnyResult>(result: A): A => {
+export const touch = <A extends Result<Top, Top>>(result: A): A => {
   if (isSuccess(result)) {
     return { ...result, timestamp: now() }
   }
@@ -195,6 +207,6 @@ export const fromExitWithPrevious: {
 export function all<const Arg extends Iterable<Top> | Record<string, Top>>(
   results: Arg,
 ): Result<AllSuccess<Arg>, AllError<Arg>>
-export function all<T = unknown>(results: Iterable<T> | Record<string, T>): AnyResult {
+export function all<T = unknown>(results: Iterable<T> | Record<string, T>): Result<Top, Top> {
   return allAt(results, now())
 }

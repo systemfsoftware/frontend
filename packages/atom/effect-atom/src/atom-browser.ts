@@ -12,14 +12,17 @@ import * as Exit from 'effect/Exit'
 import * as Option from 'effect/Option'
 import * as Schema from 'effect/Schema'
 import { makeRefreshOnSignal, readable, writable } from './atom.blueprint.js'
-import type { Atom, WithoutSerializable, Writable, WriteContext } from './atom.blueprint.js'
-import type { RegistryImpl } from './registry-engine.js'
+import type { AnyAtom, Atom, WithoutSerializable, Writable, WriteContext } from './atom.blueprint.js'
 import * as Registry from './registry.handle.js'
 import { type SearchParamCoordinator, SearchParamUpdates } from './search-param.service.js'
+import type { Top } from './top.js'
 
-type AnyAtom<A = unknown> = Atom<A>
-type StringCodec<Type = unknown, Encoded extends string = string> = Schema.ConstraintCodec<Type, Encoded>
-type Top<A = unknown> = A
+/**
+ * A schema codec that encodes a value to a string, accepted by `searchParam`.
+ *
+ * @since 4.0.0
+ */
+export type StringCodec<Type = unknown, Encoded extends string = string> = Schema.ConstraintCodec<Type, Encoded>
 
 // -----------------------------------------------------------------------------
 // Focus
@@ -137,7 +140,7 @@ function makeSearchParam<S extends StringCodec = never>(
 
   function readWithWindow(get: {
     readonly addFinalizer: (f: () => void) => void
-    readonly registry: RegistryImpl
+    readonly registry: Registry.RegistryEngine
     readonly setSelf: (value: R) => void
     readonly self: () => Option.Option<R>
   }): R {

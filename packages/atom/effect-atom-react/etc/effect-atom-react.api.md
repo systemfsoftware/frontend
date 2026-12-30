@@ -6,7 +6,7 @@
 
 // @public (undocumented)
 export namespace AtomReact {
-    export { AnyAtom, RegistryContext, RegistryProvider, RegistryProviderOptions, ScopedAtom, TypeId, make, scheduleTask, useAtom, useAtomMount, useAtomRef, useAtomRefProp, useAtomRefPropValue, useAtomRefresh, useAtomSet, useAtomSetResult, useAtomSuspense, useAtomUpdate, useAtomValue, useRegistry };
+    export { AnyAtom, FieldOf, ProviderOf, RegistryContext, RegistryProvider, RegistryProviderOptions, ScopedAtom, ScopedAtomContext, ScopedAtomIndex, ScopedAtomOps, ScopedAtomProvider, ScopedAtomSpec, ScopedAtomUse, TypeId, make, scheduleTask, useAtom, useAtomMount, useAtomRef, useAtomRefProp, useAtomRefPropValue, useAtomRefresh, useAtomSet, useAtomSetResult, useAtomSuspense, useAtomUpdate, useAtomValue, useRegistry };
 }
 
 // (No @packageDocumentation comment for this package)

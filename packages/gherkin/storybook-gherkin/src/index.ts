@@ -18,7 +18,7 @@ export type {
   StepArg,
   StoryInput,
 } from './Feature.js'
-export { And, But, Given, Star, Steps, StepTag, Then, When } from './Steps.js'
+export { And, But, Given, sequenceViolation, Star, Steps, StepTag, Then, When } from './Steps.js'
 export type {
   AnyKindStep,
   AnyStep,
@@ -67,6 +67,7 @@ export type {
   WhenContext,
   WrittenKeyword,
 } from './Steps.js'
+export { witnessTag } from './Witness.js'
 export type {
   RealExpect,
   ThenResult,

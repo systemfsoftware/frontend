@@ -24,16 +24,13 @@ import type { HttpClientResponse } from 'effect/http/HttpClientResponse'
 import * as Layer from 'effect/Layer'
 import * as Predicate from 'effect/Predicate'
 import * as Reactivity from 'effect/reactivity/Reactivity'
-import type { ReadonlyRecord } from 'effect/Record'
 import * as Schema from 'effect/Schema'
 import type { Simplify } from 'effect/Types'
 import * as AsyncResult from './async-result.js'
 import { schemaCodec } from './async-result.js'
 import * as Atom from './atom-modules.js'
-type AnyAtom<A = unknown> = Atom.Atom<A>
-type Top<A = unknown> = A
-type ReactivityKeys<K = unknown> = readonly K[] | ReadonlyRecord<string, readonly K[]>
-type AnyEffect<A = unknown, E = unknown, R = unknown> = Effect.Effect<A, E, R>
+import type { AnyAtom, ReactivityKeys } from './atom.blueprint.js'
+import type { Top } from './top.js'
 // rc.108 does not expose HttpApiEndpoint.getSuccessSchemas/getErrorSchemas (added upstream
 // after rc.108); replicate them against the public .success/.error schema sets.
 const getSuccessSchemas = (endpoint: HttpApiEndpoint.Top): readonly [Schema.Top, ...Array<Schema.Top>] => {
@@ -412,7 +409,7 @@ export const Service =
         >)
       readonly transformClient?: ((client: HttpClient.HttpClient) => HttpClient.HttpClient) | undefined
       readonly transformResponse?:
-        | ((effect: AnyEffect) => AnyEffect)
+        | ((effect: Effect.Effect<Top, Top, Top>) => Effect.Effect<Top, Top, Top>)
         | undefined
       readonly baseUrl?: URL | string | undefined
       readonly runtime?: Atom.RuntimeFactory | undefined
@@ -690,12 +687,22 @@ interface QueryKey {
   serializationKey: string | undefined
 }
 
-type ResponseByMode<Success, ResponseMode extends HttpApiEndpoint.ClientResponseMode> = [ResponseMode] extends
+/**
+ * The decoded success payload a query or mutation returns under its response mode.
+ *
+ * @since 4.0.0
+ */
+export type ResponseByMode<Success, ResponseMode extends HttpApiEndpoint.ClientResponseMode> = [ResponseMode] extends
   ['decoded-and-response'] ? [Success, HttpClientResponse]
   : [ResponseMode] extends ['response-only'] ? HttpClientResponse
   : Success
 
-type ErrorByMode<
+/**
+ * The error channel a query or mutation returns under its response mode.
+ *
+ * @since 4.0.0
+ */
+export type ErrorByMode<
   Error extends Schema.Constraint,
   Middleware,
   ResponseMode extends HttpApiEndpoint.ClientResponseMode,

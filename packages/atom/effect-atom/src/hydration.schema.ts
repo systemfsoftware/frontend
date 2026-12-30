@@ -14,12 +14,13 @@ import * as Schema from 'effect/Schema'
 import { isAsyncResult, isInitial } from './async-result.schema.js'
 import type * as Atom from './atom.blueprint.js'
 import { DehydratedAtomValue as DehydratedAtomValueSchema } from './dehydrated-atom.schema.js'
+import type { Top } from './top.js'
 
-type AnyValue<A = unknown> = A
-
-type EncodingCodec = Schema.ConstraintEncoder<AnyValue>
+type EncodingCodec = Schema.ConstraintEncoder<Top>
 
 type SerializerSpec = Atom.SerializableSpec
+
+type HydrationValue = Top
 
 /** How a registry carries an `Initial` async result at dehydration time. */
 export type EncodeInitialAs = 'ignore' | 'deferred' | 'value-only'
@@ -133,7 +134,7 @@ export const shouldAttachDeferred: {
  *
  * @since 4.0.0
  */
-export const isInitialResult = (value: AnyValue): boolean => {
+export const isInitialResult = (value: HydrationValue): boolean => {
   if (isAsyncResult(value) === false) {
     return false
   }
@@ -145,7 +146,7 @@ export const isInitialResult = (value: AnyValue): boolean => {
  *
  * @since 4.0.0
  */
-export const isSettledResult = (value: AnyValue): boolean => {
+export const isSettledResult = (value: HydrationValue): boolean => {
   if (isAsyncResult(value) === false) {
     return false
   }
@@ -158,12 +159,11 @@ export const isSettledResult = (value: AnyValue): boolean => {
  * @since 4.0.0
  */
 export const encodeHydrationValue: {
-  (codec: EncodingCodec, value: AnyValue): Exit.Exit<AnyValue, Schema.SchemaError>
-  (value: AnyValue): (codec: EncodingCodec) => Exit.Exit<AnyValue, Schema.SchemaError>
+  (codec: EncodingCodec, value: Top): Exit.Exit<Top, Schema.SchemaError>
+  (value: Top): (codec: EncodingCodec) => Exit.Exit<Top, Schema.SchemaError>
 } = dual(
   2,
-  (codec: EncodingCodec, value: AnyValue): Exit.Exit<AnyValue, Schema.SchemaError> =>
-    Schema.encodeUnknownExit(codec)(value),
+  (codec: EncodingCodec, value: Top): Exit.Exit<Top, Schema.SchemaError> => Schema.encodeUnknownExit(codec)(value),
 )
 
 /**

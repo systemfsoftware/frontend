@@ -37,8 +37,8 @@ import type { NoInfer } from 'effect/Types'
 import * as AsyncResult from './async-result.js'
 import { Interrupt, Reset } from './atom-sentinels.js'
 import { Current } from './current-registry.service.js'
-import type { RegistryImpl } from './registry-engine.js'
 import * as Registry from './registry.handle.js'
+import type { Top } from './top.js'
 
 /**
  * The identity every atom carries.
@@ -89,7 +89,7 @@ export interface AtomContext {
     readonly immediate?: boolean
   }): void
   isFn?: boolean | undefined
-  readonly registry: RegistryImpl
+  readonly registry: Registry.RegistryEngine
 }
 
 /**
@@ -209,15 +209,40 @@ export interface WritableIndex extends AtomIndex {
   readonly Write: (value: never) => void
 }
 
-type ValueOf<X> = X extends { readonly Value: infer A } ? A : never
+/**
+ * Extracts the value type an atom index carries.
+ *
+ * @since 4.0.0
+ */
+export type ValueOf<X> = X extends { readonly Value: infer A } ? A : never
 
-type WriteOf<X> = X extends { readonly Write: (value: infer W) => void } ? W : never
+/**
+ * Extracts the write input an atom index carries.
+ *
+ * @since 4.0.0
+ */
+export type WriteOf<X> = X extends { readonly Write: (value: infer W) => void } ? W : never
 
-type ServicesOf<X> = ValueOf<X> extends AsyncResult.Result<Context.Context<infer R>, infer _> ? R : never
+/**
+ * Extracts the services a runtime atom's value resolves.
+ *
+ * @since 4.0.0
+ */
+export type ServicesOf<X> = ValueOf<X> extends AsyncResult.Result<Context.Context<infer R>, infer _> ? R : never
 
-type RuntimeErrorOf<X> = ValueOf<X> extends AsyncResult.Result<infer _, infer E> ? E : never
+/**
+ * Extracts the error type of a runtime atom's value.
+ *
+ * @since 4.0.0
+ */
+export type RuntimeErrorOf<X> = ValueOf<X> extends AsyncResult.Result<infer _, infer E> ? E : never
 
-interface Equivalent<A> {
+/**
+ * An equality function whose parameter is checked bivariantly.
+ *
+ * @since 4.0.0
+ */
+export interface Equivalent<A> {
   bivariant(value: A, next: A): boolean
 }
 
@@ -228,47 +253,102 @@ interface Equivalent<A> {
  */
 export type ServerRead<A> = (get: <A2>(atom: Atom<A2>) => A2) => A
 
-interface Read extends Blueprint.Target {
+/**
+ * The `read` target of an atom, exposing its value type.
+ *
+ * @since 4.0.0
+ */
+export interface Read extends Blueprint.Target {
   readonly target: (get: AtomContext) => ValueOf<this['Index']>
 }
 
-interface Equals extends Blueprint.Target {
+/**
+ * The `equals` target of an atom, exposing its equality function.
+ *
+ * @since 4.0.0
+ */
+export interface Equals extends Blueprint.Target {
   readonly target: Equivalent<ValueOf<this['Index']>>['bivariant']
 }
 
-interface ServerValue extends Blueprint.Target {
+/**
+ * The `serverValue` target of an atom.
+ *
+ * @since 4.0.0
+ */
+export interface ServerValue extends Blueprint.Target {
   readonly target: ServerRead<ValueOf<this['Index']>> | undefined
 }
 
-interface Write extends Blueprint.Target {
+/**
+ * The `write` target of a writable atom.
+ *
+ * @since 4.0.0
+ */
+export interface Write extends Blueprint.Target {
   readonly target: (ctx: WriteContext<ValueOf<this['Index']>>, value: WriteOf<this['Index']>) => void
 }
 
-interface RuntimeTarget<K extends keyof ErasedRuntime> extends Blueprint.Target {
+/**
+ * A runtime operation target typed by the services and error of the runtime atom.
+ *
+ * @since 4.0.0
+ */
+export interface RuntimeTarget<K extends keyof ErasedRuntime> extends Blueprint.Target {
   readonly target: RuntimeMembers<ServicesOf<this['Index']>, RuntimeErrorOf<this['Index']>>[K]
 }
 
-interface KeepAlive extends Blueprint.Step<readonly []> {
+/**
+ * Keeps an atom alive while it has no subscribers.
+ *
+ * @since 4.0.0
+ */
+export interface KeepAlive extends Blueprint.Step<readonly []> {
   readonly last: <A extends Atom>(self: A) => A
 }
 
-interface AutoDispose extends Blueprint.Step<readonly []> {
+/**
+ * Allows an atom to be disposed when it is unused.
+ *
+ * @since 4.0.0
+ */
+export interface AutoDispose extends Blueprint.Step<readonly []> {
   readonly last: <A extends Atom>(self: A) => A
 }
 
-interface WithServerValueInitial extends Blueprint.Step<readonly []> {
+/**
+ * Sets an `AsyncResult` atom's server-side value to its initial state.
+ *
+ * @since 4.0.0
+ */
+export interface WithServerValueInitial extends Blueprint.Step<readonly []> {
   readonly last: <A extends Atom<AsyncResult.Result<Top, Top>>>(self: A) => A
 }
 
-interface SetLazy extends Blueprint.Step<readonly [lazy: boolean]> {
+/**
+ * Sets whether an atom is lazy.
+ *
+ * @since 4.0.0
+ */
+export interface SetLazy extends Blueprint.Step<readonly [lazy: boolean]> {
   readonly last: (lazy: boolean) => <A extends Atom>(self: A) => A
 }
 
-interface WithLabel extends Blueprint.Step<readonly [name: string]> {
+/**
+ * Names an atom.
+ *
+ * @since 4.0.0
+ */
+export interface WithLabel extends Blueprint.Step<readonly [name: string]> {
   readonly last: (name: string) => <A extends Atom>(self: A) => A
 }
 
-interface SetIdleTTL extends Blueprint.Step<readonly [duration: Duration.Input]> {
+/**
+ * Sets an atom's idle time-to-live.
+ *
+ * @since 4.0.0
+ */
+export interface SetIdleTTL extends Blueprint.Step<readonly [duration: Duration.Input]> {
   readonly last: (duration: Duration.Input) => <A extends Atom>(self: A) => A
 }
 
@@ -277,7 +357,7 @@ interface SetIdleTTL extends Blueprint.Step<readonly [duration: Duration.Input]>
  *
  * @since 4.0.0
  */
-export type ReactivityKeys = ReadonlyArray<Top> | ReadonlyRecord<string, ReadonlyArray<Top>>
+export type ReactivityKeys<K = unknown> = readonly K[] | ReadonlyRecord<string, readonly K[]>
 
 /**
  * The atom that resolves the `Reactivity` service an atom registers its keys with.
@@ -286,7 +366,12 @@ export type ReactivityKeys = ReadonlyArray<Top> | ReadonlyRecord<string, Readonl
  */
 export type ReactivityAtom = Atom<AsyncResult.Result<Reactivity.Reactivity>>
 
-interface WithReactivity extends Blueprint.Operation {
+/**
+ * Refreshes an atom when one of its reactivity keys invalidates.
+ *
+ * @since 4.0.0
+ */
+export interface WithReactivity extends Blueprint.Operation {
   readonly params: readonly [keys: ReactivityKeys, reactivity: ReactivityAtom]
   readonly lastFirst: ReactivityKeys
   readonly lastRest: readonly [reactivity: ReactivityAtom]
@@ -294,7 +379,12 @@ interface WithReactivity extends Blueprint.Operation {
   readonly last: (keys: ReactivityKeys, reactivity: ReactivityAtom) => <A extends Atom>(self: A) => A
 }
 
-interface WithEquality extends Blueprint.Operation {
+/**
+ * Sets an atom's equality function.
+ *
+ * @since 4.0.0
+ */
+export interface WithEquality extends Blueprint.Operation {
   readonly params: readonly [equals: Equivalent<ValueOf<this['Index']>>['bivariant']]
   readonly lastFirst: never
   readonly lastRest: readonly []
@@ -302,7 +392,12 @@ interface WithEquality extends Blueprint.Operation {
   readonly last: <T extends Atom>(equals: (value: Type<T>, next: Type<T>) => boolean) => (self: T) => T
 }
 
-interface WithServerValue extends Blueprint.Operation {
+/**
+ * Sets an atom's server-side value.
+ *
+ * @since 4.0.0
+ */
+export interface WithServerValue extends Blueprint.Operation {
   readonly params: readonly [read: ServerRead<ValueOf<this['Index']>>]
   readonly lastFirst: never
   readonly lastRest: readonly []
@@ -320,9 +415,19 @@ export interface SerializableOptions<S extends Schema.Constraint = Schema.Constr
   readonly schema: S
 }
 
-type SchemaOf<Args> = Args extends readonly [SerializableOptions<infer S>] ? S : never
+/**
+ * Extracts the schema an atom's serializable options carry.
+ *
+ * @since 4.0.0
+ */
+export type SchemaOf<Args> = Args extends readonly [SerializableOptions<infer S>] ? S : never
 
-interface MakeSerializable extends Blueprint.Operation {
+/**
+ * Attaches serialization to an atom.
+ *
+ * @since 4.0.0
+ */
+export interface MakeSerializable extends Blueprint.Operation {
   readonly params: readonly [options: SerializableOptions]
   readonly lastFirst: never
   readonly lastRest: readonly []
@@ -788,11 +893,26 @@ export const withReactivityOn: {
   <A extends Atom>(self: A, keys: ReactivityKeys, reactivity: ReactivityAtom): A
 } = Atoms.operations.withReactivity
 
-export type Top<A = unknown> = A
+/**
+ * An atom whose value type is erased.
+ *
+ * @since 4.0.0
+ */
 export type AnyAtom<A = unknown> = Atom<A>
-type AnyAtomResultFn<Arg = unknown, A = unknown, E = unknown> = AtomResultFn<Arg, A, E>
+
+/**
+ * An atom result function whose argument, value, and error types are erased.
+ *
+ * @since 4.0.0
+ */
+export type AnyAtomResultFn<Arg = unknown, A = unknown, E = unknown> = AtomResultFn<Arg, A, E>
+
+/**
+ * An async result whose value and error types are erased.
+ *
+ * @since 4.0.0
+ */
 export type AnyResult<A = unknown, E = unknown> = AsyncResult.Result<A, E>
-type AnyFnReactivityKeys<K = unknown> = readonly K[] | ReadonlyRecord<string, readonly K[]>
 
 /**
  * Extracts the success value type from an atom whose value is an `AsyncResult`.
@@ -817,7 +937,7 @@ export type Failure<T extends AnyAtom> = T extends Atom<AsyncResult.Result<infer
 
 type FnOptions<Init = unknown, Key = unknown> = {
   readonly initialValue?: Init
-  readonly reactivityKeys?: AnyFnReactivityKeys<Key> | undefined
+  readonly reactivityKeys?: ReactivityKeys<Key> | undefined
   readonly concurrent?: boolean | undefined
 }
 
@@ -925,7 +1045,7 @@ const makeFnRuntime = <R, ER, Arg, A, E>(
     | Stream.Stream<A, E, Current | Reactivity.Reactivity | R>,
   options?: {
     readonly initialValue?: A
-    readonly reactivityKeys?: AnyFnReactivityKeys | undefined
+    readonly reactivityKeys?: ReactivityKeys | undefined
   },
 ) => {
   const [read, write, argAtom] = makeResultFn<Arg, E, A, R | Reactivity.Reactivity | Scope.Scope>(
@@ -1101,15 +1221,13 @@ function readRuntimeSubRefWithServices<R, A, E>(
   return AsyncResult.success(readRefDirect(get, ref, runtime))
 }
 
-type FnReactivityKeys<K = unknown> = AnyFnReactivityKeys<K>
-
 function wrapFnWithReactivity<R, Arg, A, E>(
   fn: (arg: Arg, get: FnContext) =>
     | Effect.Effect<A, E, Scope.Scope | R | Current | Reactivity.Reactivity>
     | Stream.Stream<A, E, Current | Reactivity.Reactivity | R>,
   options?: {
     readonly initialValue?: A
-    readonly reactivityKeys?: FnReactivityKeys | undefined
+    readonly reactivityKeys?: ReactivityKeys | undefined
   },
 ) {
   if (options === undefined) {
@@ -1122,7 +1240,7 @@ function wrapFnWithFnReactivityKeys<R, Arg, A, E>(
   fn: (arg: Arg, get: FnContext) =>
     | Effect.Effect<A, E, Scope.Scope | R | Current | Reactivity.Reactivity>
     | Stream.Stream<A, E, Current | Reactivity.Reactivity | R>,
-  keys: FnReactivityKeys | undefined,
+  keys: ReactivityKeys | undefined,
 ) {
   if (keys === undefined) {
     return fn
@@ -1132,7 +1250,7 @@ function wrapFnWithFnReactivityKeys<R, Arg, A, E>(
 
 function wrapReactiveValue<A, E, R>(
   value: Effect.Effect<A, E, R> | Stream.Stream<A, E, R>,
-  keys: FnReactivityKeys,
+  keys: ReactivityKeys,
 ) {
   if (Effect.isEffect(value)) {
     return Reactivity.mutation(value, keys)
@@ -2567,7 +2685,7 @@ export interface FnContext {
   subscribe<A>(this: FnContext, atom: Atom<A>, f: (_: A) => void, options?: {
     readonly immediate?: boolean
   }): void
-  readonly registry: RegistryImpl
+  readonly registry: Registry.RegistryEngine
 }
 
 /**

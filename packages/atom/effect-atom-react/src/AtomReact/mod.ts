@@ -23,4 +23,16 @@ export {
   scheduleTask,
   useRegistry,
 } from '../registry-context.js'
-export { make, type ScopedAtom, TypeId } from '../scoped-atom.blueprint.js'
+export {
+  type FieldOf,
+  make,
+  type ProviderOf,
+  type ScopedAtom,
+  type ScopedAtomContext,
+  type ScopedAtomIndex,
+  type ScopedAtomOps,
+  type ScopedAtomProvider,
+  type ScopedAtomSpec,
+  type ScopedAtomUse,
+  TypeId,
+} from '../scoped-atom.blueprint.js'

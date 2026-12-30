@@ -21,6 +21,7 @@ import * as Layer from 'effect/Layer'
 import * as Option from 'effect/Option'
 import { hasProperty } from 'effect/Predicate'
 import * as Queue from 'effect/Queue'
+import type { Scheduler } from 'effect/Scheduler'
 import * as Schema from 'effect/Schema'
 import * as Scope from 'effect/Scope'
 import * as Stream from 'effect/Stream'
@@ -40,11 +41,10 @@ import {
   shouldSkipInitial,
 } from './hydration.schema.js'
 import { RegistryImpl } from './registry-engine.js'
+import type { Top } from './top.js'
 
 export { Current } from './current-registry.service.js'
 export type { DehydratedAtom, DehydratedAtomValue, HydrationEntry } from './hydration.schema.js'
-
-type AnyValue<A = unknown> = A
 
 /**
  * The identity every registry handle carries.
@@ -58,7 +58,36 @@ export const TypeId: unique symbol = Symbol.for('~effect-atom/atom/Registry')
  */
 export type TypeId = typeof TypeId
 
-const RegistryDef = Handle.make<Record<never, never>, RegistryImpl>()(TypeId)
+/**
+ * The engine behind a registry handle: the operations a registry performs on
+ * its atom nodes.
+ *
+ * @since 4.0.0
+ */
+export interface RegistryEngine {
+  readonly handle: Registry
+  readonly scheduler: Scheduler
+  readonly now: () => number
+  readonly scheduleTimer: (f: () => void, delayMillis: number) => () => void
+  refusals(): { readonly entries: Array<PreloadRefused> }
+  getNodes(): ReadonlyMap<Atom.Atom | string, Node>
+  get<A>(atom: Atom.Atom<A>): A
+  getRaw<A>(atom: Atom.Atom<A>): Option.Option<A>
+  set<R, W>(atom: Atom.Writable<R, W>, value: W): void
+  setSerializable<T = unknown>(key: string, encoded: T): void
+  setInitialValue<A>(atom: Atom.Atom<A>, value: A): void
+  modify<R, W, A>(atom: Atom.Writable<R, W>, f: ModifyFunction<R, W, A>): A
+  update<R, W>(atom: Atom.Writable<R, W>, f: (_: R) => W): void
+  refresh<A>(atom: Atom.Atom<A>): void
+  subscribe<A>(atom: Atom.Atom<A>, f: (_: A) => void, options?: { readonly immediate?: boolean }): () => void
+  mount<A>(atom: Atom.Atom<A>): () => void
+  batchOn(f: () => void): void
+  storageFor<I, A>(key: Context.Key<I, A>, make: LazyArg<A>): A
+  reset(): void
+  dispose(): void
+}
+
+const RegistryDef = Handle.make<Record<never, never>, RegistryEngine>()(TypeId)
 
 // An interface, not an alias: TypeScript prints an alias to this type by expanding it, and can run out of memory.
 /**
@@ -74,7 +103,7 @@ const RegistryDef = Handle.make<Record<never, never>, RegistryImpl>()(TypeId)
  *
  * @since 4.0.0
  */
-export interface Registry extends Handle.Handle<TypeId, Record<never, never>, RegistryImpl> {}
+export interface Registry extends Handle.Handle<TypeId, Record<never, never>, RegistryEngine> {}
 
 /**
  * Returns `true` when the value is a registry handle.
@@ -83,9 +112,9 @@ export interface Registry extends Handle.Handle<TypeId, Record<never, never>, Re
  */
 export const isRegistry = RegistryDef.is
 
-const engineOf = (self: Registry): RegistryImpl => RegistryDef.slot(self)
+const engineOf = (self: Registry): RegistryEngine => RegistryDef.slot(self)
 
-const mintRegistry = (engine: RegistryImpl): Registry => RegistryDef.make({}, engine)
+const mintRegistry = (engine: RegistryEngine): Registry => RegistryDef.make({}, engine)
 
 /**
  * A registry node for a single atom.
@@ -111,8 +140,13 @@ export interface Node<A = unknown> {
   currentState(): 'uninitialized' | 'stale' | 'valid' | 'removed'
 }
 
-type RegistryMakeOptions = {
-  readonly initialValues?: Iterable<readonly [Atom.Atom, AnyValue]> | undefined
+/**
+ * Options for creating a registry handle.
+ *
+ * @since 4.0.0
+ */
+export type RegistryMakeOptions = {
+  readonly initialValues?: Iterable<readonly [Atom.Atom, Top]> | undefined
   readonly scheduleTask?: ((f: () => void) => () => void) | undefined
   readonly timeoutResolution?: number | undefined
   readonly defaultIdleTTL?: number | undefined
@@ -334,11 +368,11 @@ export const setInitialValue: {
 )
 
 /**
- * Reads a writable atom, computes a return value and next write value, and writes the next value.
+ * A modify callback that returns a result value and the next atom value.
  *
  * @since 4.0.0
  */
-type ModifyFunction<R, W, A> = (_: R) => [returnValue: A, nextValue: W]
+export type ModifyFunction<R, W, A> = (_: R) => [returnValue: A, nextValue: W]
 
 export const modify: {
   <R, W, A>(atom: Atom.Writable<R, W>, f: ModifyFunction<R, W, A>): (self: Registry) => A
@@ -671,18 +705,16 @@ export const batch: {
 // dehydrate / hydrate
 // -----------------------------------------------------------------------------
 
-type AnyAtom<A = unknown> = Atom.Atom<A>
-
 const pendingResultKey = '~effect-atom/Hydration/pendingResult'
 
-const readPendingResult = (entry: HydrationEntry): Option.Option<Deferred.Deferred<AnyValue>> =>
+const readPendingResult = (entry: HydrationEntry): Option.Option<Deferred.Deferred<Top>> =>
   Option.some(entry).pipe(
     Option.filter(hasProperty(pendingResultKey)),
     Option.map((withSlot) => withSlot[pendingResultKey]),
-    Option.filter(Deferred.isDeferred<AnyValue, never>),
+    Option.filter(Deferred.isDeferred<Top, never>),
   )
 
-const writePendingResult = (entry: DehydratedAtomValue, deferred: Deferred.Deferred<AnyValue>): void => {
+const writePendingResult = (entry: DehydratedAtomValue, deferred: Deferred.Deferred<Top>): void => {
   Object.defineProperty(entry, pendingResultKey, {
     value: deferred,
     enumerable: false,
@@ -740,8 +772,8 @@ export const dehydrate: {
 
 const dehydrateNode = (
   registry: Registry,
-  node: { readonly atom: AnyAtom; readonly value: () => AnyValue },
-  key: AnyValue,
+  node: { readonly atom: Atom.AnyAtom; readonly value: () => Top },
+  key: Top,
   encodeInitialResultMode: 'ignore' | 'deferred' | 'value-only',
   now: number,
   arr: DehydratedAtomValue[],
@@ -766,10 +798,10 @@ type Serializer = Atom.SerializableSpec
 
 const dehydrateSerializable = (
   registry: Registry,
-  atom: AnyAtom,
+  atom: Atom.AnyAtom,
   serializer: Serializer,
-  value: AnyValue,
-  key: AnyValue,
+  value: Top,
+  key: Top,
   encodeInitialResultMode: 'ignore' | 'deferred' | 'value-only',
   now: number,
   arr: DehydratedAtomValue[],
@@ -784,8 +816,8 @@ const dehydrateSerializable = (
 const encodeOrRefuse = (
   registry: Registry,
   serializer: Serializer,
-  value: AnyValue,
-): Option.Option<AnyValue> => {
+  value: Top,
+): Option.Option<Top> => {
   const codec = encodingCodecOf(serializer)
   if (codec === undefined) {
     return Option.none()
@@ -796,9 +828,9 @@ const encodeOrRefuse = (
 const encodeWithCodec = (
   registry: Registry,
   key: string,
-  codec: Schema.ConstraintEncoder<AnyValue>,
-  value: AnyValue,
-): Option.Option<AnyValue> => {
+  codec: Schema.ConstraintEncoder<Top>,
+  value: Top,
+): Option.Option<Top> => {
   const exit = encodeHydrationValue(codec, value)
   if (Exit.isSuccess(exit)) {
     return Option.some(exit.value)
@@ -820,10 +852,10 @@ const refuseEncode = (registry: Registry, key: string, cause: Cause.Cause<Schema
 
 const dehydrateKeyed = (
   registry: Registry,
-  atom: AnyAtom,
+  atom: Atom.AnyAtom,
   serializer: Serializer,
-  value: AnyValue,
-  key: AnyValue,
+  value: Top,
+  key: Top,
   encodeInitialResultMode: 'ignore' | 'deferred' | 'value-only',
   isInitial: boolean,
   now: number,
@@ -849,7 +881,7 @@ const dehydrateKeyed = (
 
 const attachDeferred = (
   registry: Registry,
-  atom: AnyAtom,
+  atom: Atom.AnyAtom,
   serializer: Serializer,
   entry: DehydratedAtomValue,
   encodeInitialResultMode: 'ignore' | 'deferred' | 'value-only',
@@ -858,7 +890,7 @@ const attachDeferred = (
   if (!shouldAttachDeferred(encodeInitialResultMode, isInitial)) {
     return
   }
-  const deferred = Deferred.makeUnsafe<AnyValue>()
+  const deferred = Deferred.makeUnsafe<Top>()
   const unsubscribe = subscribe(registry, atom, (newValue) => {
     completeDeferred(registry, deferred, unsubscribe, serializer, newValue)
   })
@@ -867,10 +899,10 @@ const attachDeferred = (
 
 const completeDeferred = (
   registry: Registry,
-  deferred: Deferred.Deferred<AnyValue>,
+  deferred: Deferred.Deferred<Top>,
   unsubscribe: () => void,
   serializer: Serializer,
-  newValue: AnyValue,
+  newValue: Top,
 ): void => {
   if (!isSettledResult(newValue)) {
     return
@@ -937,7 +969,7 @@ const queuePendingResult = (
   registry: Registry,
   pending: Effect.Effect<void>[],
   datom: DehydratedAtomValue,
-  result: Deferred.Deferred<AnyValue>,
+  result: Deferred.Deferred<Top>,
 ): void => {
   pending.push(
     Deferred.await(result).pipe(
