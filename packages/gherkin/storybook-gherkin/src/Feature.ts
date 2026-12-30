@@ -76,9 +76,10 @@ export interface FeatureOptions {
 export type StepArg<TArgs> = AnyKindStep<TArgs> | readonly AnyKindStep<TArgs>[]
 
 /**
- * A scenario title names a concrete situation in natural-language prose. Two
- * shape checks keep DAMP `Should_[Behavior]_When_[Condition]` unit-test names —
- * and every concatenated-token title shaped like one — out of the call site:
+ * A scenario title that names a concrete situation in natural-language prose.
+ * Two shape checks keep DAMP `Should_[Behavior]_When_[Condition]` unit-test
+ * names — and every concatenated-token title shaped like one — out of the
+ * call site:
  *  1. the literal must not start with `Should`;
  *  2. the literal must contain at least one ASCII space (a single-word title is
  *     a test name, not prose).
@@ -87,13 +88,14 @@ export type StepArg<TArgs> = AnyKindStep<TArgs> | readonly AnyKindStep<TArgs>[]
  * `string`) pass through untouched — a runtime guard would catch those, but
  * the brand is the contract this skill ships.
  */
-export type ScenarioTitleRejected<T extends string> =
-  | `Scenario titles are natural-language prose of a concrete situation, not DAMP Should_[Behavior]_When_[Condition] unit-test names. Got: ${T}`
-  | `Scenario title must be natural-language prose (at least one space separates words); got: ${T}`
-
 export type ScenarioTitle<T extends string> = T extends `Should${string}` ? ScenarioTitleRejected<T>
   : T extends `${string} ${string}` ? T
   : ScenarioTitleRejected<T>
+
+/** A scenario title refused by the prose-shape check, carrying the rule in its message. */
+export type ScenarioTitleRejected<T extends string> =
+  | `Scenario titles are natural-language prose of a concrete situation, not DAMP Should_[Behavior]_When_[Condition] unit-test names. Got: ${T}`
+  | `Scenario title must be natural-language prose (at least one space separates words); got: ${T}`
 
 export interface ScenarioFn<TArgs> {
   <TName extends string, const TSteps extends readonly StepArg<TArgs>[]>(

@@ -2,7 +2,7 @@ import { Match } from 'effect'
 import { dual } from 'effect/Function'
 
 const CONTROL_TAG = 'Control'
-const ControlTag = { _tag: CONTROL_TAG } as const
+export const ControlTag = { _tag: CONTROL_TAG } as const
 export type ControlTag = typeof ControlTag
 
 export interface Control<Caps> extends ControlTag {

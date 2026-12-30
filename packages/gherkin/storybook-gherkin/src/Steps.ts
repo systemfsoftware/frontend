@@ -4,7 +4,7 @@ import type { Canvas as StorybookCanvas } from 'storybook/internal/csf'
 import type { screen, UserEventObject } from 'storybook/test'
 import type { Simplify, UnionToIntersection } from 'type-fest'
 
-import type { Capture } from './Capture.js'
+import type { AnyConstraintDecoder, Capture } from './Capture.js'
 import { isControl } from './Control.js'
 import type { Control } from './Control.js'
 import { CaptureDecodeFailed, DuplicateCapture, ForeignWitness } from './Errors.schema.js'
@@ -15,7 +15,6 @@ export type Keyword = 'Given' | 'When' | 'Then' | 'And' | 'But' | 'Star'
 
 export type ConcreteKeyword = 'Given' | 'When' | 'Then'
 
-type AnyConstraintDecoder<A = unknown> = Schema.ConstraintDecoder<A>
 type AnyValue<V = unknown> = V
 type AnyEffect<E, R, A = unknown> = Effect.Effect<A, E, R>
 
@@ -255,23 +254,33 @@ export type SequenceViolation<Rule extends SequenceRule> = {
 }
 
 /**
+ * The step arguments a scenario passes to the sequence guard.
+ */
+export type SequenceArgs = readonly (AnyKindStep | readonly AnyKindStep[])[]
+
+/**
  * The whole journey as one literal: nothing yet, one `When`, or at least one
  * `Then`. A `Given` leaves `Initial` unchanged because preconditions run before
  * the first render, so they never follow an action.
  */
-type SequenceState = 'Initial' | 'AfterWhen' | 'AfterThen'
+export type SequenceState = 'Initial' | 'AfterWhen' | 'AfterThen'
 
-interface SequenceOk<S extends SequenceState> {
+/** A sequence check that accepted its steps and reached state `S`. */
+export interface SequenceOk<S extends SequenceState> {
   readonly ok: true
   readonly state: S
 }
 
-interface SequenceBad<Rule extends SequenceRule> {
+/** A sequence check that refused its steps with the rule they broke. */
+export interface SequenceBad<Rule extends SequenceRule> {
   readonly ok: false
   readonly rule: Rule
 }
 
 /**
+ * The sequence kind of one step or step type, resolving continuations to
+ * `ContinuationKind`.
+ *
  * Rule for this guard: no conditional type may distribute over its input. A
  * naked `X extends Y` over a union judges each member separately and answers a
  * union of verdicts, and one acceptable member then satisfies the guard. Every
@@ -280,10 +289,8 @@ interface SequenceBad<Rule extends SequenceRule> {
  * next state from the whole kind and the whole current state, so a union kind
  * matches no row and is refused instead of read one member at a time.
  */
-type KindOfKeyword<W extends Keyword> = [W] extends ['And' | 'But' | 'Star'] ? ContinuationKind
-  : W
-
-type KindOf<S> = [S] extends [{ readonly model: { readonly keyword: infer W extends Keyword } }] ? KindOfKeyword<W>
+export type KindOf<S> = [S] extends [{ readonly model: { readonly keyword: infer W extends Keyword } }]
+  ? [W] extends ['And' | 'But' | 'Star'] ? ContinuationKind : W
   : never
 
 /**
@@ -293,7 +300,7 @@ type KindOf<S> = [S] extends [{ readonly model: { readonly keyword: infer W exte
  * `Given` written as a step handler, which the runtime refuses and so does this
  * table.
  */
-type PhaseTransition<K, S extends SequenceState> = [K] extends [never] ? SequenceBad<'OpaqueSequence'>
+export type PhaseTransition<K, S extends SequenceState> = [K] extends [never] ? SequenceBad<'OpaqueSequence'>
   : [K] extends ['Given'] ? [S] extends ['Initial'] ? SequenceOk<'Initial'>
     : SequenceBad<'GivenAfterWhen'>
   : [K] extends ['When'] ? [S] extends ['Initial'] ? SequenceOk<'AfterWhen'>
@@ -314,7 +321,7 @@ type PhaseTransition<K, S extends SequenceState> = [K] extends [never] ? Sequenc
  * therefore refused as a second `When`, which a leading continuation would
  * resolve to; after a `Then` it stays accepted.
  */
-type OpaqueArrayTransition<E, S extends SequenceState> = [E] extends [Step<'Given'>]
+export type OpaqueArrayTransition<E, S extends SequenceState> = [E] extends [Step<'Given'>]
   ? [S] extends ['Initial'] ? SequenceOk<'Initial'>
   : SequenceBad<'GivenAfterWhen'>
   : [E] extends [Step<'When'>] ? [S] extends ['Initial' | 'AfterWhen'] ? SequenceBad<'SecondWhen'>
@@ -325,37 +332,42 @@ type OpaqueArrayTransition<E, S extends SequenceState> = [E] extends [Step<'Give
     : SequenceOk<S>
   : SequenceBad<'OpaqueSequence'>
 
-type SequenceArg = AnyKindStep | readonly AnyKindStep[]
-type SequenceArgs = readonly SequenceArg[]
+/** The step group inside one scenario argument. */
+export type ArgGroup<A> = Extract<A, readonly AnyKindStep[]>
 
-type ArgGroup<A> = Extract<A, readonly AnyKindStep[]>
-
-type ArgVerdict<A, S extends SequenceState> = [A] extends [readonly AnyKindStep[]]
+/** The verdict for one scenario step argument, including a whole step group. */
+export type ArgVerdict<A, S extends SequenceState> = [A] extends [readonly AnyKindStep[]]
   ? number extends ArgGroup<A>['length'] ? OpaqueArrayTransition<ArgGroup<A>[number], S>
   : SequenceVerdict<ArgGroup<A>, S>
   : SingleArgVerdict<A, S>
 
-type SingleArgVerdict<A, S extends SequenceState> = [A] extends [AnyKindStep]
+/** The verdict for one single step argument, judged by its step kind. */
+export type SingleArgVerdict<A, S extends SequenceState> = [A] extends [AnyKindStep]
   ? [KindOf<A>] extends [never] ? SequenceBad<'OpaqueSequence'>
   : PhaseTransition<KindOf<A>, S>
   : SequenceBad<'OpaqueSequence'>
 
-type SequenceVerdict<Args extends SequenceArgs, S extends SequenceState> = [Args] extends [
+/** The verdict after checking every argument in `Args` from state `S` onward. */
+export type SequenceVerdict<Args extends SequenceArgs, S extends SequenceState> = [Args] extends [
   readonly [infer H, ...infer R],
 ] ? NextSequenceVerdict<ArgVerdict<H, S>, R>
   : SequenceOk<S>
 
-type NextSequenceVerdict<V, Rest> = [V] extends [SequenceOk<infer S2 extends SequenceState>]
+/** Continues a sequence check with the remaining arguments after a verdict. */
+export type NextSequenceVerdict<V, Rest> = [V] extends [SequenceOk<infer S2 extends SequenceState>]
   ? [Rest] extends [SequenceArgs] ? SequenceVerdict<Rest, S2>
   : SequenceOk<S2>
   : [V] extends [SequenceBad<SequenceRule>] ? V
   : SequenceBad<'OpaqueSequence'>
 
-type GuardVerdict<V> = [V] extends [SequenceOk<infer S extends SequenceState>] ? [S] extends ['AfterThen'] ? object
+/** Turns the final sequence verdict into an accepted marker or the broken rule. */
+export type GuardVerdict<V> = [V] extends [SequenceOk<infer S extends SequenceState>]
+  ? [S] extends ['AfterThen'] ? object
   : SequenceViolation<'NoThen'>
   : [V] extends [SequenceBad<infer Rule extends SequenceRule>] ? SequenceViolation<Rule>
   : SequenceViolation<'OpaqueSequence'>
 
+/** Refuses a scenario step sequence that breaks the Given/When/Then order. */
 export type SequenceGuard<Args extends SequenceArgs> = GuardVerdict<SequenceVerdict<Args, 'Initial'>>
 
 const partAt = (statics: TemplateStringsArray, index: number): string => emptyIfMissing(statics[index])

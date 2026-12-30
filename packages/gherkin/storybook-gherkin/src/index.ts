@@ -1,6 +1,6 @@
-export { capture } from './Capture.js'
-export type { Capture } from './Capture.js'
-export { control } from './Control.js'
+export { capture, CaptureTag } from './Capture.js'
+export type { AnyConstraintDecoder, Capture } from './Capture.js'
+export { control, ControlTag } from './Control.js'
 export type { Control } from './Control.js'
 export * from './Errors.schema.js'
 export { feature } from './Feature.js'
@@ -13,13 +13,17 @@ export type {
   RuleScope,
   ScenarioFn,
   ScenarioOptions,
+  ScenarioTitle,
+  ScenarioTitleRejected,
   StepArg,
   StoryInput,
 } from './Feature.js'
-export { And, But, Given, Star, Steps, Then, When } from './Steps.js'
+export { And, But, Given, Star, Steps, StepTag, Then, When } from './Steps.js'
 export type {
   AnyKindStep,
   AnyStep,
+  ArgGroup,
+  ArgVerdict,
   Canvas,
   CapsOf,
   CaptureModel,
@@ -30,13 +34,24 @@ export type {
   ExampleRow,
   GivenStepBuilder,
   GivenStepCtor,
+  GuardVerdict,
   Hole,
   Keyword,
+  KindOf,
+  NextSequenceVerdict,
+  OpaqueArrayTransition,
+  PhaseTransition,
   Report,
   ReportingAPI,
+  SequenceArgs,
+  SequenceBad,
   SequenceGuard,
+  SequenceOk,
   SequenceRule,
+  SequenceState,
+  SequenceVerdict,
   SequenceViolation,
+  SingleArgVerdict,
   Step,
   StepBuilder,
   StepCtor,
@@ -52,4 +67,14 @@ export type {
   WhenContext,
   WrittenKeyword,
 } from './Steps.js'
-export type { ThenResult, ThenReturn, Witness, WitnessAssertion, WitnessEventually, WitnessExpect } from './Witness.js'
+export type {
+  RealExpect,
+  ThenResult,
+  ThenReturn,
+  Witness,
+  WitnessAssertion,
+  WitnessEventually,
+  WitnessExpect,
+  WitnessHelpers,
+  WitnessMember,
+} from './Witness.js'

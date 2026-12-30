@@ -1,10 +1,11 @@
 import type { Schema } from 'effect'
 import { dual } from 'effect/Function'
 
-const CaptureTag = { _tag: 'Capture' } as const
+export const CaptureTag = { _tag: 'Capture' } as const
 export type CaptureTag = typeof CaptureTag
 
-type AnyConstraintDecoder<A = unknown> = Schema.ConstraintDecoder<A>
+/** A schema decoder for a capture value, accepting any decoded type. */
+export type AnyConstraintDecoder<A = unknown> = Schema.ConstraintDecoder<A>
 
 export interface Capture<Name extends string = string, _A = unknown> extends CaptureTag {
   readonly name: Name
