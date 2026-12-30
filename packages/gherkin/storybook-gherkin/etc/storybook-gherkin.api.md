@@ -484,13 +484,13 @@ export type SequenceState = 'Initial' | 'AfterWhen' | 'AfterThen';
 // @public
 export type SequenceVerdict<Args extends SequenceArgs, S extends SequenceState> = [Args] extends [readonly [infer H, ...infer R]] ? NextSequenceVerdict<ArgVerdict<H, S>, R> : SequenceOk<S>;
 
-// @public (undocumented)
+// @public
 export type SequenceViolation<Rule extends SequenceRule> = {
     readonly [sequenceViolation]: Rule;
 };
 
-// @public (undocumented)
-const sequenceViolation: unique symbol;
+// @public
+export const sequenceViolation: unique symbol;
 
 // @public
 export type SingleArgVerdict<A, S extends SequenceState> = [A] extends [AnyKindStep] ? [KindOf<A>] extends [never] ? SequenceBad<'OpaqueSequence'> : PhaseTransition<KindOf<A>, S> : SequenceBad<'OpaqueSequence'>;
@@ -668,7 +668,7 @@ export interface WitnessHelpers {
 export type WitnessMember<M> = M extends Assertion<infer _R, infer V> ? WitnessAssertion<V> : M extends ((...args: infer A) => infer R) ? R extends Promise<void> ? (...args: A) => Promise<Witness> : M : M;
 
 // @public (undocumented)
-const witnessTag: unique symbol;
+export const witnessTag: unique symbol;
 
 // @public (undocumented)
 export type WrittenKeyword<K extends StepKind> = K extends ContinuationKind ? 'And' | 'But' | 'Star' : K;

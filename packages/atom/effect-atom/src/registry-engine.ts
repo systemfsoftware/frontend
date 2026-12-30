@@ -13,9 +13,8 @@ import type * as Atom from './atom.blueprint.js'
 import { hostPorts } from './internal/host-timer.js'
 import { IdleRemaining, type IdleRemainingDecision, judgeIdleRemaining } from './judge-idle-remaining.workflow.js'
 import { type IdleTtlDecision, JudgeIdleTtl, judgeIdleTtl } from './judge-idle-ttl.workflow.js'
-import type { Node, PreloadRefused, Registry } from './registry.handle.js'
-
-type AnyValue<A = unknown> = A
+import type { Node, PreloadRefused, Registry, RegistryEngine } from './registry.handle.js'
+import type { Top } from './top.js'
 
 class Refusals extends Context.Service<Refusals, { readonly entries: Array<PreloadRefused> }>()(
   '@systemfsoftware/effect-atom/registry-engine/Refusals',
@@ -65,7 +64,7 @@ function resolveTimeoutResolution(
 
 function applyInitialValues(
   registry: RegistryImpl,
-  initialValues: Iterable<readonly [Atom.Atom, AnyValue]> | undefined,
+  initialValues: Iterable<readonly [Atom.Atom, Top]> | undefined,
 ): void {
   if (initialValues === undefined) {
     return
@@ -75,7 +74,7 @@ function applyInitialValues(
 
 function setEachInitialValue(
   registry: RegistryImpl,
-  initialValues: Iterable<readonly [Atom.Atom, AnyValue]>,
+  initialValues: Iterable<readonly [Atom.Atom, Top]>,
 ): void {
   for (const [atom, value] of initialValues) {
     registry.setInitialValue(atom, value)
@@ -97,9 +96,9 @@ function valueOptionIfForAtom<A>(atom: Atom.Atom<A>, node: NodeImpl): Option.Opt
   return node.valueOption()
 }
 
-const isDecodingCodec = (u: unknown): u is Schema.ConstraintDecoder<AnyValue> => Schema.isSchema(u)
+const isDecodingCodec = (u: unknown): u is Schema.ConstraintDecoder<Top> => Schema.isSchema(u)
 
-const decodingCodecOf = (serializer: Atom.SerializableSpec): Schema.ConstraintDecoder<AnyValue> | undefined => {
+const decodingCodecOf = (serializer: Atom.SerializableSpec): Schema.ConstraintDecoder<Top> | undefined => {
   const codec = serializer.codecJson
   if (isDecodingCodec(codec) === false) {
     return undefined
@@ -111,7 +110,7 @@ function applyDecodedSerializable(
   registry: RegistryImpl,
   node: NodeImpl,
   serializer: Atom.SerializableSpec,
-  encoded: AnyValue,
+  encoded: Top,
 ): void {
   const codec = decodingCodecOf(serializer)
   if (codec === undefined) {
@@ -124,7 +123,7 @@ function applyDecodedExit(
   registry: RegistryImpl,
   node: NodeImpl,
   key: string,
-  exit: Exit.Exit<AnyValue, Schema.SchemaError>,
+  exit: Exit.Exit<Top, Schema.SchemaError>,
 ): void {
   if (Exit.isFailure(exit)) {
     recordRefusalOn(registry, key, exit.cause)
@@ -148,7 +147,7 @@ function formatSchemaError(cause: Cause.Cause<Schema.SchemaError>): string {
 function assignDecodedSerializable(
   registry: RegistryImpl,
   node: NodeImpl,
-  decoded: AnyValue,
+  decoded: Top,
 ): void {
   const target = resolveInitialValueTarget(node.atom)
   if (target === node.atom) {
@@ -161,7 +160,7 @@ function assignDecodedSerializable(
 function applySerializableValue(
   registry: RegistryImpl,
   node: NodeImpl,
-  encoded: AnyValue,
+  encoded: Top,
 ): void {
   const serializer = node.atom.spec.serializable
   if (serializer === undefined) {
@@ -491,7 +490,7 @@ function removeNodeFromBucketEntry(
  * The registry engine: one instance stores atom nodes, coordinates reads,
  * writes, refreshes, subscriptions, and disposal for one registry handle.
  */
-export class RegistryImpl extends Pipeable.Class {
+export class RegistryImpl extends Pipeable.Class implements RegistryEngine {
   readonly timeoutResolution: number
   readonly defaultIdleTTL: number | undefined
   readonly scheduler: Scheduler
@@ -506,7 +505,7 @@ export class RegistryImpl extends Pipeable.Class {
 
   constructor(
     mint: (engine: RegistryImpl) => Registry,
-    initialValues?: Iterable<readonly [Atom.Atom, AnyValue]>,
+    initialValues?: Iterable<readonly [Atom.Atom, Top]>,
     scheduleTask?: (cb: () => void) => () => void,
     timeoutResolution?: number,
     defaultIdleTTL?: number,
@@ -539,8 +538,8 @@ export class RegistryImpl extends Pipeable.Class {
   }
 
   readonly nodes = new Map<Atom.Atom | string, NodeImpl>()
-  readonly preloadedSerializable = new Map<string, AnyValue>()
-  readonly seededValues = new Map<Atom.Atom | string, AnyValue>()
+  readonly preloadedSerializable = new Map<string, Top>()
+  readonly seededValues = new Map<Atom.Atom | string, Top>()
   readonly timeoutBuckets = new Map<number, TimeoutBucket>()
   readonly nodeTimeoutBucket = new Map<NodeImpl, number>()
   disposed = false

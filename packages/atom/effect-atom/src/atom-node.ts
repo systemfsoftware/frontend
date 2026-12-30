@@ -48,6 +48,7 @@ import {
 } from './record-build-invalidation.workflow.js'
 import type { RegistryImpl } from './registry-engine.js'
 import type { Registry } from './registry.handle.js'
+import type { Top } from './top.js'
 
 type AnyNode<A = unknown> = NodeImpl<A>
 type AnyLifetime<A = unknown> = Lifetime<A>
@@ -56,9 +57,8 @@ const notifyListener = (listener: () => void): void => {
   listener()
 }
 
-type AnyValue<A = unknown> = A
 type NodeAction = (node: AnyNode) => void
-type NodeValueAction = (node: AnyNode, value: AnyValue) => void
+type NodeValueAction = (node: AnyNode, value: Top) => void
 
 /**
  * Every decision below is a pure function of a closed set of engine facts, so

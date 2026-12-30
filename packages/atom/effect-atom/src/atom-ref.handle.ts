@@ -15,9 +15,7 @@ import type { Equal as EqualType } from 'effect/Equal'
 import { dual } from 'effect/Function'
 import * as Hash from 'effect/Hash'
 import * as Pipeable from 'effect/Pipeable'
-
-type Top<A = unknown> = A
-type AnyValue<A = unknown> = A
+import type { Top } from './top.js'
 
 /**
  * The identity every ref handle carries.
@@ -102,8 +100,10 @@ export interface AtomRefSlot extends Handle.Indexed {
 
 /**
  * The item type of the item-ref array a collection handle is indexed at.
+ *
+ * @since 4.0.0
  */
-type ItemOf<X> = X extends readonly AtomRef<infer A>[] ? A : never
+export type ItemOf<X> = X extends readonly AtomRef<infer A>[] ? A : never
 
 /**
  * The slot a collection handle carries: its engine typed by the item type of
@@ -330,7 +330,7 @@ const hasProp = <A, K extends PropertyKey>(value: A, prop: K): boolean => {
 }
 
 const propInObject = <T = unknown>(value: NonNullable<T>, prop: PropertyKey): boolean => {
-  const boxed: AnyValue = Object(value)
+  const boxed: Top = Object(value)
   return hasKey(boxed, prop)
 }
 
