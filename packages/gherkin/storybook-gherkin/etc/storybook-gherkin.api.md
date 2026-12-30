@@ -22,18 +22,33 @@ import { YieldableError } from 'effect/Cause';
 export const And: ContinuationStepCtor;
 
 // @public
+export type AnyConstraintDecoder<A = unknown> = Schema.ConstraintDecoder<A>;
+
+// @public
 export type AnyKindStep<TArgs = unknown> = Step<StepKind, TArgs>;
 
 // @public (undocumented)
 export type AnyStep<TArgs = unknown> = Step<'Given', TArgs> | Step<'When', TArgs> | Step<'Then', TArgs> | Step<ContinuationKind, TArgs>;
 
-// Warning: (ae-forgotten-export) The symbol "BackgroundNotGiven_base" needs to be exported by the entry point index.d.ts
-//
+// @public
+export type ArgGroup<A> = Extract<A, readonly AnyKindStep[]>;
+
+// @public
+export type ArgVerdict<A, S extends SequenceState> = [A] extends [readonly AnyKindStep[]] ? number extends ArgGroup<A>['length'] ? OpaqueArrayTransition<ArgGroup<A>[number], S> : SequenceVerdict<ArgGroup<A>, S> : SingleArgVerdict<A, S>;
+
 // @public (undocumented)
 export class BackgroundNotGiven extends BackgroundNotGiven_base {
     // (undocumented)
     get message(): string;
 }
+
+// @public (undocumented)
+const BackgroundNotGiven_base: Schema.Class<BackgroundNotGiven, Schema.TaggedStruct<"BackgroundNotGiven", {
+    readonly step: Schema.String;
+    readonly resolved: Schema.Literals<readonly ["Given", "When", "Then"]>;
+}>, YieldableError & {
+    readonly brand: unique symbol;
+}>;
 
 // @public (undocumented)
 export const But: ContinuationStepCtor;
@@ -44,18 +59,14 @@ export type Canvas = Canvas_2;
 // @public (undocumented)
 export type CapsOf<THoles extends readonly Hole[]> = THoles extends readonly [] ? {} : Simplify<UnionToIntersection<{ [K in keyof THoles]: THoles[K] extends Capture<infer N, infer A> ? { [P in N]: A; } : {}; }[number]>>;
 
-// Warning: (ae-forgotten-export) The symbol "CaptureTag" needs to be exported by the entry point index.d.ts
-//
 // @public (undocumented)
 export interface Capture<Name extends string = string, _A = unknown> extends CaptureTag {
     // (undocumented)
     readonly default: string | undefined;
     // (undocumented)
     readonly name: Name;
-    // Warning: (ae-forgotten-export) The symbol "AnyConstraintDecoder$1" needs to be exported by the entry point index.d.ts
-    //
     // (undocumented)
-    readonly schema: AnyConstraintDecoder$1 | undefined;
+    readonly schema: AnyConstraintDecoder | undefined;
 }
 
 // @public (undocumented)
@@ -76,8 +87,6 @@ export const capture: {
     }): Capture<Name, string>;
 };
 
-// Warning: (ae-forgotten-export) The symbol "CaptureDecodeFailed_base" needs to be exported by the entry point index.d.ts
-//
 // @public (undocumented)
 export class CaptureDecodeFailed extends CaptureDecodeFailed_base {
     // (undocumented)
@@ -85,14 +94,31 @@ export class CaptureDecodeFailed extends CaptureDecodeFailed_base {
 }
 
 // @public (undocumented)
+const CaptureDecodeFailed_base: Schema.Class<CaptureDecodeFailed, Schema.TaggedStruct<"CaptureDecodeFailed", {
+    readonly step: Schema.String;
+    readonly capture: Schema.String;
+    readonly value: Schema.String;
+    readonly cause: Schema.Unknown;
+}>, YieldableError & {
+    readonly brand: unique symbol;
+}>;
+
+// @public (undocumented)
 export interface CaptureModel {
     // (undocumented)
     readonly default: string | undefined;
     // (undocumented)
     readonly name: string;
-    // Warning: (ae-forgotten-export) The symbol "AnyConstraintDecoder" needs to be exported by the entry point index.d.ts
     readonly schema: AnyConstraintDecoder | undefined;
 }
+
+// @public (undocumented)
+export const CaptureTag: {
+    readonly _tag: 'Capture';
+};
+
+// @public (undocumented)
+export type CaptureTag = typeof CaptureTag;
 
 // @public (undocumented)
 export type ConcreteKeyword = 'Given' | 'When' | 'Then';
@@ -106,8 +132,6 @@ export type ContinuationStepBuilder<THoles extends readonly Hole[], TArgs = unkn
 // @public (undocumented)
 export type ContinuationStepCtor = StepCtor<ThenContext, ContinuationKind>;
 
-// Warning: (ae-forgotten-export) The symbol "ControlTag" needs to be exported by the entry point index.d.ts
-//
 // @public (undocumented)
 export interface Control<Caps> extends ControlTag {
     // (undocumented)
@@ -123,6 +147,14 @@ export const control: {
 };
 
 // @public (undocumented)
+export const ControlTag: {
+    readonly _tag: "Control";
+};
+
+// @public (undocumented)
+export type ControlTag = typeof ControlTag;
+
+// @public (undocumented)
 export type CSF4Meta = Pick<Meta<Renderer>, '_tag'> & {
     readonly input: {
         readonly title?: string | undefined;
@@ -130,21 +162,32 @@ export type CSF4Meta = Pick<Meta<Renderer>, '_tag'> & {
     };
 };
 
-// Warning: (ae-forgotten-export) The symbol "DuplicateCapture_base" needs to be exported by the entry point index.d.ts
-//
 // @public (undocumented)
 export class DuplicateCapture extends DuplicateCapture_base {
     // (undocumented)
     get message(): string;
 }
 
-// Warning: (ae-forgotten-export) The symbol "EmptyScenario_base" needs to be exported by the entry point index.d.ts
-//
+// @public (undocumented)
+const DuplicateCapture_base: Schema.Class<DuplicateCapture, Schema.TaggedStruct<"DuplicateCapture", {
+    readonly step: Schema.String;
+    readonly capture: Schema.String;
+}>, YieldableError & {
+    readonly brand: unique symbol;
+}>;
+
 // @public
 export class EmptyScenario extends EmptyScenario_base {
     // (undocumented)
     get message(): string;
 }
+
+// @public (undocumented)
+const EmptyScenario_base: Schema.Class<EmptyScenario, Schema.TaggedStruct<"EmptyScenario", {
+    readonly scenario: Schema.String;
+}>, YieldableError & {
+    readonly brand: unique symbol;
+}>;
 
 // @public (undocumented)
 export type ExampleRow = {
@@ -179,8 +222,6 @@ export interface FeatureOptions {
     readonly manifest?: boolean;
 }
 
-// Warning: (ae-forgotten-export) The symbol "ForeignWitness_base" needs to be exported by the entry point index.d.ts
-//
 // @public (undocumented)
 export class ForeignWitness extends ForeignWitness_base {
     // (undocumented)
@@ -188,23 +229,42 @@ export class ForeignWitness extends ForeignWitness_base {
 }
 
 // @public (undocumented)
+const ForeignWitness_base: Schema.Class<ForeignWitness, Schema.TaggedStruct<"ForeignWitness", {
+    readonly step: Schema.String;
+}>, YieldableError & {
+    readonly brand: unique symbol;
+}>;
+
+// @public (undocumented)
 export const Given: GivenStepCtor;
 
-// Warning: (ae-forgotten-export) The symbol "GivenAfterAction_base" needs to be exported by the entry point index.d.ts
-//
 // @public (undocumented)
 export class GivenAfterAction extends GivenAfterAction_base {
     // (undocumented)
     get message(): string;
 }
 
-// Warning: (ae-forgotten-export) The symbol "GivenContinuation_base" needs to be exported by the entry point index.d.ts
-//
+// @public (undocumented)
+const GivenAfterAction_base: Schema.Class<GivenAfterAction, Schema.TaggedStruct<"GivenAfterAction", {
+    readonly scenario: Schema.String;
+    readonly step: Schema.String;
+}>, YieldableError & {
+    readonly brand: unique symbol;
+}>;
+
 // @public
 export class GivenContinuation extends GivenContinuation_base {
     // (undocumented)
     get message(): string;
 }
+
+// @public (undocumented)
+const GivenContinuation_base: Schema.Class<GivenContinuation, Schema.TaggedStruct<"GivenContinuation", {
+    readonly step: Schema.String;
+    readonly keyword: Schema.Literals<readonly ["And", "But", "Star"]>;
+}>, YieldableError & {
+    readonly brand: unique symbol;
+}>;
 
 // @public (undocumented)
 export interface GivenStepBuilder<THoles extends readonly Hole[], TArgs = unknown> {
@@ -218,22 +278,36 @@ export type GivenStepCtor = {
     <TArgs, const THoles extends readonly Hole[] = readonly Hole[]>(statics: TemplateStringsArray, ...holes: THoles): GivenStepBuilder<THoles, TArgs>;
 };
 
+// @public
+export type GuardVerdict<V> = [V] extends [SequenceOk<infer S extends SequenceState>] ? [S] extends ['AfterThen'] ? object : SequenceViolation<'NoThen'> : [V] extends [SequenceBad<infer Rule extends SequenceRule>] ? SequenceViolation<Rule> : SequenceViolation<'OpaqueSequence'>;
+
 // @public (undocumented)
 export type Hole = Capture | string | number;
 
 // @public (undocumented)
 export type Keyword = 'Given' | 'When' | 'Then' | 'And' | 'But' | 'Star';
 
-// Warning: (ae-forgotten-export) The symbol "ManifestTagMissing_base" needs to be exported by the entry point index.d.ts
-//
+// @public
+export type KindOf<S> = [S] extends [{
+    readonly model: {
+        readonly keyword: infer W extends Keyword;
+    };
+}] ? [W] extends ['And' | 'But' | 'Star'] ? ContinuationKind : W : never;
+
 // @public
 export class ManifestTagMissing extends ManifestTagMissing_base {
     // (undocumented)
     get message(): string;
 }
 
-// Warning: (ae-forgotten-export) The symbol "MissingThen_base" needs to be exported by the entry point index.d.ts
-//
+// @public (undocumented)
+const ManifestTagMissing_base: Schema.Class<ManifestTagMissing, Schema.TaggedStruct<"ManifestTagMissing", {
+    readonly title: Schema.String;
+    readonly reason: Schema.Literals<readonly ["no-tag", "opted-in-without-tag", "both-tags"]>;
+}>, YieldableError & {
+    readonly brand: unique symbol;
+}>;
+
 // @public
 export class MissingThen extends MissingThen_base {
     // (undocumented)
@@ -241,21 +315,38 @@ export class MissingThen extends MissingThen_base {
 }
 
 // @public (undocumented)
+const MissingThen_base: Schema.Class<MissingThen, Schema.TaggedStruct<"MissingThen", {
+    readonly scenario: Schema.String;
+}>, YieldableError & {
+    readonly brand: unique symbol;
+}>;
+
+// @public
+export type NextSequenceVerdict<V, Rest> = [V] extends [SequenceOk<infer S2 extends SequenceState>] ? [Rest] extends [SequenceArgs] ? SequenceVerdict<Rest, S2> : SequenceOk<S2> : [V] extends [SequenceBad<SequenceRule>] ? V : SequenceBad<'OpaqueSequence'>;
+
+// @public
+export type OpaqueArrayTransition<E, S extends SequenceState> = [E] extends [Step<'Given'>] ? [S] extends ['Initial'] ? SequenceOk<'Initial'> : SequenceBad<'GivenAfterWhen'> : [E] extends [Step<'When'>] ? [S] extends ['Initial' | 'AfterWhen'] ? SequenceBad<'SecondWhen'> : SequenceBad<'WhenAfterThen'> : [E] extends [Step<'Then'>] ? SequenceOk<'AfterThen'> : [E] extends [Step<'Then' | ContinuationKind>] ? [S] extends ['Initial'] ? SequenceBad<'GivenContinuation'> : [S] extends ['AfterWhen'] ? SequenceBad<'SecondWhen'> : SequenceOk<S> : SequenceBad<'OpaqueSequence'>;
+
+// @public (undocumented)
 export interface OutlineBuilder<TArgs> {
     // (undocumented)
     readonly examples: (rows: readonly ExampleRow[]) => Record<string, StoryInput<TArgs>>;
 }
 
-// Warning: (ae-forgotten-export) The symbol "OutlineDuplicateRowName_base" needs to be exported by the entry point index.d.ts
-//
 // @public
 export class OutlineDuplicateRowName extends OutlineDuplicateRowName_base {
     // (undocumented)
     get message(): string;
 }
 
-// Warning: (ae-forgotten-export) The symbol "OutlineEmpty_base" needs to be exported by the entry point index.d.ts
-//
+// @public (undocumented)
+const OutlineDuplicateRowName_base: Schema.Class<OutlineDuplicateRowName, Schema.TaggedStruct<"OutlineDuplicateRowName", {
+    readonly outline: Schema.String;
+    readonly rowName: Schema.String;
+}>, YieldableError & {
+    readonly brand: unique symbol;
+}>;
+
 // @public (undocumented)
 export class OutlineEmpty extends OutlineEmpty_base {
     // (undocumented)
@@ -263,30 +354,56 @@ export class OutlineEmpty extends OutlineEmpty_base {
 }
 
 // @public (undocumented)
+const OutlineEmpty_base: Schema.Class<OutlineEmpty, Schema.TaggedStruct<"OutlineEmpty", {
+    readonly outline: Schema.String;
+}>, YieldableError & {
+    readonly brand: unique symbol;
+}>;
+
+// @public (undocumented)
 export interface OutlineFn<TArgs> {
-    // Warning: (ae-forgotten-export) The symbol "ScenarioTitle" needs to be exported by the entry point index.d.ts
-    //
     // (undocumented)
     <TName extends string, const TSteps extends readonly StepArg<TArgs>[]>(name: ScenarioTitle<TName>, ...steps: TSteps & SequenceGuard<TSteps>): OutlineBuilder<TArgs>;
     // (undocumented)
     <TName extends string, const TSteps extends readonly StepArg<TArgs>[]>(name: ScenarioTitle<TName>, options: ScenarioOptions, ...steps: TSteps & SequenceGuard<TSteps>): OutlineBuilder<TArgs>;
 }
 
-// Warning: (ae-forgotten-export) The symbol "OutlineInconsistentKeys_base" needs to be exported by the entry point index.d.ts
-//
 // @public (undocumented)
 export class OutlineInconsistentKeys extends OutlineInconsistentKeys_base {
     // (undocumented)
     get message(): string;
 }
 
-// Warning: (ae-forgotten-export) The symbol "OutlineMissingCapture_base" needs to be exported by the entry point index.d.ts
-//
+// @public (undocumented)
+const OutlineInconsistentKeys_base: Schema.Class<OutlineInconsistentKeys, Schema.TaggedStruct<"OutlineInconsistentKeys", {
+    readonly outline: Schema.String;
+    readonly row: Schema.String;
+    readonly expected: Schema.$Array<Schema.String>;
+    readonly actual: Schema.$Array<Schema.String>;
+}>, YieldableError & {
+    readonly brand: unique symbol;
+}>;
+
 // @public (undocumented)
 export class OutlineMissingCapture extends OutlineMissingCapture_base {
     // (undocumented)
     get message(): string;
 }
+
+// @public (undocumented)
+const OutlineMissingCapture_base: Schema.Class<OutlineMissingCapture, Schema.TaggedStruct<"OutlineMissingCapture", {
+    readonly outline: Schema.String;
+    readonly row: Schema.String;
+    readonly capture: Schema.String;
+}>, YieldableError & {
+    readonly brand: unique symbol;
+}>;
+
+// @public
+export type PhaseTransition<K, S extends SequenceState> = [K] extends [never] ? SequenceBad<'OpaqueSequence'> : [K] extends ['Given'] ? [S] extends ['Initial'] ? SequenceOk<'Initial'> : SequenceBad<'GivenAfterWhen'> : [K] extends ['When'] ? [S] extends ['Initial'] ? SequenceOk<'AfterWhen'> : [S] extends ['AfterWhen'] ? SequenceBad<'SecondWhen'> : SequenceBad<'WhenAfterThen'> : [K] extends ['Then'] ? SequenceOk<'AfterThen'> : [K] extends [ContinuationKind] ? [S] extends ['Initial'] ? SequenceBad<'GivenContinuation'> : [S] extends ['AfterWhen'] ? SequenceBad<'SecondWhen'> : SequenceOk<'AfterThen'> : SequenceBad<'OpaqueSequence'>;
+
+// @public
+export type RealExpect = <A = unknown>(actual: A, message?: string) => object;
 
 // @public (undocumented)
 interface Report_2<Result = unknown> {
@@ -330,15 +447,42 @@ export interface ScenarioOptions {
     readonly with?: Readonly<Record<string, string>>;
 }
 
-// Warning: (ae-forgotten-export) The symbol "SequenceArgs" needs to be exported by the entry point index.d.ts
-// Warning: (ae-forgotten-export) The symbol "GuardVerdict" needs to be exported by the entry point index.d.ts
-// Warning: (ae-forgotten-export) The symbol "SequenceVerdict" needs to be exported by the entry point index.d.ts
-//
-// @public (undocumented)
+// @public
+export type ScenarioTitle<T extends string> = T extends `Should${string}` ? ScenarioTitleRejected<T> : T extends `${string} ${string}` ? T : ScenarioTitleRejected<T>;
+
+// @public
+export type ScenarioTitleRejected<T extends string> = `Scenario titles are natural-language prose of a concrete situation, not DAMP Should_[Behavior]_When_[Condition] unit-test names. Got: ${T}` | `Scenario title must be natural-language prose (at least one space separates words); got: ${T}`;
+
+// @public
+export type SequenceArgs = readonly (AnyKindStep | readonly AnyKindStep[])[];
+
+// @public
+export interface SequenceBad<Rule extends SequenceRule> {
+    // (undocumented)
+    readonly ok: false;
+    // (undocumented)
+    readonly rule: Rule;
+}
+
+// @public
 export type SequenceGuard<Args extends SequenceArgs> = GuardVerdict<SequenceVerdict<Args, 'Initial'>>;
+
+// @public
+export interface SequenceOk<S extends SequenceState> {
+    // (undocumented)
+    readonly ok: true;
+    // (undocumented)
+    readonly state: S;
+}
 
 // @public (undocumented)
 export type SequenceRule = 'SecondWhen' | 'GivenContinuation' | 'GivenAfterWhen' | 'WhenAfterThen' | 'OpaqueSequence' | 'NoThen';
+
+// @public
+export type SequenceState = 'Initial' | 'AfterWhen' | 'AfterThen';
+
+// @public
+export type SequenceVerdict<Args extends SequenceArgs, S extends SequenceState> = [Args] extends [readonly [infer H, ...infer R]] ? NextSequenceVerdict<ArgVerdict<H, S>, R> : SequenceOk<S>;
 
 // @public (undocumented)
 export type SequenceViolation<Rule extends SequenceRule> = {
@@ -346,10 +490,14 @@ export type SequenceViolation<Rule extends SequenceRule> = {
 };
 
 // @public (undocumented)
+const sequenceViolation: unique symbol;
+
+// @public
+export type SingleArgVerdict<A, S extends SequenceState> = [A] extends [AnyKindStep] ? [KindOf<A>] extends [never] ? SequenceBad<'OpaqueSequence'> : PhaseTransition<KindOf<A>, S> : SequenceBad<'OpaqueSequence'>;
+
+// @public (undocumented)
 export const Star: ContinuationStepCtor;
 
-// Warning: (ae-forgotten-export) The symbol "StepTag" needs to be exported by the entry point index.d.ts
-//
 // @public (undocumented)
 export interface Step<K extends StepKind = StepPhase, _TArgs = unknown> extends StepTag {
     // (undocumented)
@@ -403,6 +551,14 @@ export type StepResultOf<K extends StepKind> = [K] extends ['Given' | 'When'] ? 
 export const Steps: <const TSteps extends readonly AnyStep[]>(...steps: TSteps) => TSteps;
 
 // @public (undocumented)
+export const StepTag: {
+    readonly _tag: "Step";
+};
+
+// @public (undocumented)
+export type StepTag = typeof StepTag;
+
+// @public (undocumented)
 export interface StoryInput<TArgs = unknown> {
     // (undocumented)
     readonly beforeEach: PlayFunction<Renderer, TArgs>;
@@ -435,8 +591,6 @@ export type ThenStepBuilder<THoles extends readonly Hole[], TArgs = unknown> = S
 // @public (undocumented)
 export type ThenStepCtor = StepCtor<ThenContext, 'Then'>;
 
-// Warning: (ae-forgotten-export) The symbol "UnresolvedCapture_base" needs to be exported by the entry point index.d.ts
-//
 // @public
 export class UnresolvedCapture extends UnresolvedCapture_base {
     // (undocumented)
@@ -444,15 +598,30 @@ export class UnresolvedCapture extends UnresolvedCapture_base {
 }
 
 // @public (undocumented)
+const UnresolvedCapture_base: Schema.Class<UnresolvedCapture, Schema.TaggedStruct<"UnresolvedCapture", {
+    readonly scenario: Schema.String;
+    readonly step: Schema.String;
+    readonly capture: Schema.String;
+}>, YieldableError & {
+    readonly brand: unique symbol;
+}>;
+
+// @public (undocumented)
 export const When: StepCtor<WhenContext, 'When'>;
 
-// Warning: (ae-forgotten-export) The symbol "WhenAfterThen_base" needs to be exported by the entry point index.d.ts
-//
 // @public (undocumented)
 export class WhenAfterThen extends WhenAfterThen_base {
     // (undocumented)
     get message(): string;
 }
+
+// @public (undocumented)
+const WhenAfterThen_base: Schema.Class<WhenAfterThen, Schema.TaggedStruct<"WhenAfterThen", {
+    readonly scenario: Schema.String;
+    readonly step: Schema.String;
+}>, YieldableError & {
+    readonly brand: unique symbol;
+}>;
 
 // @public (undocumented)
 export interface WhenContext {
@@ -472,15 +641,8 @@ export interface Witness {
 }
 
 // @public (undocumented)
-export const Witness: {
-    begin: typeof beginWitnessScope;
-    expect: typeof thenExpect;
-    eventually: typeof thenEventually;
-    violation: typeof thenReturnViolation;
-};
+export const Witness: WitnessHelpers;
 
-// Warning: (ae-forgotten-export) The symbol "WitnessMember" needs to be exported by the entry point index.d.ts
-//
 // @public (undocumented)
 export type WitnessAssertion<T> = { readonly [K in keyof Assertion<Promise<void>, T>]: WitnessMember<Assertion<Promise<void>, T>[K]>; };
 
@@ -490,15 +652,26 @@ export type WitnessEventually = (fn: () => Witness | Promise<Witness>) => Promis
 // @public (undocumented)
 export type WitnessExpect = <T>(actual: T, message?: string) => WitnessAssertion<T>;
 
+// @public
+export interface WitnessHelpers {
+    // (undocumented)
+    readonly begin: <C extends object>(scope: C) => C;
+    // (undocumented)
+    readonly eventually: (scopeOf: () => object) => WitnessEventually;
+    // (undocumented)
+    readonly expect: (scopeOf: () => object, real: RealExpect) => WitnessExpect;
+    // (undocumented)
+    readonly violation: (scope: object, value: ThenResult | undefined, step: string) => ForeignWitness | undefined;
+}
+
+// @public
+export type WitnessMember<M> = M extends Assertion<infer _R, infer V> ? WitnessAssertion<V> : M extends ((...args: infer A) => infer R) ? R extends Promise<void> ? (...args: A) => Promise<Witness> : M : M;
+
+// @public (undocumented)
+const witnessTag: unique symbol;
+
 // @public (undocumented)
 export type WrittenKeyword<K extends StepKind> = K extends ContinuationKind ? 'And' | 'But' | 'Star' : K;
-
-// Warnings were encountered during analysis:
-//
-// dist/index.d.ts:223:3 - (ae-forgotten-export) The symbol "beginWitnessScope" needs to be exported by the entry point index.d.ts
-// dist/index.d.ts:224:3 - (ae-forgotten-export) The symbol "thenExpect" needs to be exported by the entry point index.d.ts
-// dist/index.d.ts:225:3 - (ae-forgotten-export) The symbol "thenEventually" needs to be exported by the entry point index.d.ts
-// dist/index.d.ts:226:3 - (ae-forgotten-export) The symbol "thenReturnViolation" needs to be exported by the entry point index.d.ts
 
 // (No @packageDocumentation comment for this package)
 

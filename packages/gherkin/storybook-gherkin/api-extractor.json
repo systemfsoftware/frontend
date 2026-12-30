@@ -8,6 +8,7 @@
   },
   "apiReport": {
     "enabled": true,
+    "includeForgottenExports": true,
     "reportFolder": "<projectFolder>/etc/",
     "reportTempFolder": "<projectFolder>/temp/main/",
     "reportFileName": "storybook-gherkin.api.md"
@@ -28,7 +29,8 @@
         "logLevel": "warning"
       },
       "ae-forgotten-export": {
-        "logLevel": "error"
+        "logLevel": "none",
+        "addToApiReportFile": false
       },
       "ae-missing-release-tag": {
         "logLevel": "none"
