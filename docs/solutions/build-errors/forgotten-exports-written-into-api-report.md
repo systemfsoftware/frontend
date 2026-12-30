@@ -28,7 +28,7 @@ The same default also puts `dist/...:line` references into the report's analysis
 
 ### How to spot it
 
-An `etc/*.api.md` contains an `ae-forgotten-export` line, an `X_base` name, or a `dist/...:line` reference. A report generator run with `logLevel: error` exits zero even though the report gained warnings. A `public` type signature names a symbol that the entry point does not export, or carries a `$1`/`_2` suffix from two copies of one type or a `typeof` of a private value.
+An `etc/*.api.md` contains an `ae-forgotten-export` line, a `dist/...:line` reference, or mentions an `X_base` name with no declaration of its own in the report. A report generator run with `logLevel: error` exits zero even though the report gained warnings. A `public` type signature names a symbol that the entry point does not export, or carries a `$1`/`_2` suffix from two copies of one type or a `typeof` of a private value.
 
 ## Architectural invariants: what prevents it in the code
 
