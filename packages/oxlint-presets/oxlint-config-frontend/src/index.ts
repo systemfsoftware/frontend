@@ -174,6 +174,7 @@ const frontendConfig: OxlintConfig = {
     { files: ['**/*.ts'], rules: { 'react/rules-of-hooks': 'off' } },
     fetchInComponentsOverride,
     ...storyScreenshotOverrides,
+    { files: ['**/*'], rules: { complexity: 'off' } },
   ],
 }
 

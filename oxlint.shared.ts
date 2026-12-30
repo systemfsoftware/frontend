@@ -8,4 +8,5 @@ export default defineConfig({
     'typescript/strict-boolean-expressions': 'error',
     'typescript/no-non-null-assertion': 'error',
   },
+  overrides: [{ files: ['**/*'], rules: { complexity: 'off' } }],
 })
