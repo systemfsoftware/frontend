@@ -21,6 +21,10 @@
       inputs.importPnpmLock.follows = "importPnpmLock";
     };
     systemfsoftware.url = "github:systemfsoftware/systemfsoftware/bbe4b76d0dc90d5503e405079657bf7f89e9b3f9";
+    tool-sandbox = {
+      url = "github:systemfsoftware/tool-sandbox/d5defc77d1bf20678fb65f045ccf863dea2eab85";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     # The pnpm store is hashless: each tarball's lockfile integrity is its fetch hash, so a lockfile change needs no hash edit.
     importPnpmLock = {
       url = "github:Scrumplex/importPnpmLock.nix";
@@ -28,7 +32,7 @@
     };
   };
 
-  outputs = { self, nixpkgs, comment-checker, pnpm-release-management, systemfsoftware, ... }:
+  outputs = { self, nixpkgs, comment-checker, pnpm-release-management, systemfsoftware, tool-sandbox, ... }:
     let
       lib = nixpkgs.lib;
       systems = [ "x86_64-linux" "aarch64-linux" ];
@@ -70,6 +74,9 @@
             };
             comment-checker = sandboxed;
             comment-checker-unwrapped = unwrapped;
+            fallow = pkgs.callPackage ./nix/fallow.nix {
+              wrapSandboxed = tool-sandbox.lib.wrapSandboxed pkgs;
+            };
           };
           clashes = builtins.attrNames (builtins.intersectAttrs own workspace);
         in
@@ -103,6 +110,7 @@
           packages = [
             dprint
             own.comment-checker
+            own.fallow
             own.sandbox
             pkgs.actionlint
             pkgs.nodejs_26
