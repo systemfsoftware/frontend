@@ -19,7 +19,7 @@ the endgame.
 
 One opinionated shape, enforced end to end — zero knobs — in a GitHub template
 for starting a Cloudflare app: one Worker, deployed with Alchemy. The endgame ships as
-mechanism (the house lint preset, the complexity-1 gate on decisions, mutation
+mechanism (the house lint preset, mutation
 floors, CI at error severity, the vendored constitution, the agent harness),
 never as documentation a reader can ignore: an invariant is carried by a gate
 that fails the build, or not carried at all. Effect 4 is the price of entry. The
@@ -69,7 +69,7 @@ work; the derived repo finds the holes before adopters do.
 ### The enforcement surface (gates, presets, constitution)
 
 The house oxlint preset (`packages/starter/oxlint.config.ts`),
-the complexity-1 gate on decisions, mutation floors (stryker), CI at error
+mutation floors (stryker), CI at error
 severity (`pnpm check:ci`), and the vendored constitution (`repos/constitution/`).
 
 _Why it serves the approach:_ the approach is mechanism over documentation — an
