@@ -1,0 +1,142 @@
+{
+  "$schema": "https://raw.githubusercontent.com/fallow-rs/fallow/v3.59.1/schema.json",
+  "minimumVersion": "3.59.1",
+  "ignorePatterns": [
+    "repos/**",
+    "packages/oxlint-presets/oxlint-config-frontend/ui-state-fixture/**"
+  ],
+  "resolve": {
+    "conditions": [
+      "@systemfsoftware/source"
+    ]
+  },
+  "ignoreDependencies": [
+    "@std/assert"
+  ],
+  "rules": {
+    "boundary-violation": "error",
+    "circular-dependencies": "error",
+    "unresolved-imports": "error",
+    "unlisted-dependencies": "error",
+    "dev-dependencies-in-production": "error"
+  },
+  "boundaries": {
+    "coverage": {
+      "requireAllFiles": true
+    },
+    "zones": [
+      {
+        "name": "tooling/config",
+        "patterns": [
+          "**/oxlint.config.ts",
+          "**/stryker.config.ts",
+          "**/tsdown.config.ts",
+          "**/vite.config.ts",
+          "**/vitest.config.ts",
+          "**/vitest.node.config.ts",
+          "commitlint.config.ts",
+          ".lintstagedrc.js",
+          "oxlint.shared.ts",
+          "stryker.shared.ts",
+          "apps/site/vite-plugins.ts"
+        ]
+      },
+      {
+        "name": "tooling/scripts",
+        "patterns": [
+          "scripts/**"
+        ]
+      },
+      {
+        "name": "app/site",
+        "patterns": [
+          "apps/site/**"
+        ],
+        "publicFiles": [
+          "apps/site/site-worker.ts"
+        ]
+      },
+      {
+        "name": "app/site-e2e",
+        "patterns": [
+          "apps/site-e2e/**"
+        ]
+      },
+      {
+        "name": "library/effect-atom",
+        "patterns": [
+          "packages/atom/effect-atom/**"
+        ],
+        "publicFiles": [
+          "packages/atom/effect-atom/src/mod.ts"
+        ]
+      },
+      {
+        "name": "library/effect-atom-react",
+        "patterns": [
+          "packages/atom/effect-atom-react/**"
+        ],
+        "publicFiles": [
+          "packages/atom/effect-atom-react/src/mod.ts"
+        ]
+      },
+      {
+        "name": "library/storybook-gherkin",
+        "patterns": [
+          "packages/gherkin/storybook-gherkin/**"
+        ],
+        "publicFiles": [
+          "packages/gherkin/storybook-gherkin/src/index.ts"
+        ]
+      },
+      {
+        "name": "toolchain/oxlint-config-frontend",
+        "patterns": [
+          "packages/oxlint-presets/oxlint-config-frontend/**"
+        ],
+        "publicFiles": [
+          "packages/oxlint-presets/oxlint-config-frontend/src/index.ts"
+        ]
+      }
+    ],
+    "rules": [
+      {
+        "from": "tooling/config",
+        "allow": [
+          "toolchain/oxlint-config-frontend",
+          "app/site"
+        ]
+      },
+      {
+        "from": "tooling/scripts",
+        "allow": []
+      },
+      {
+        "from": "app/site",
+        "allow": []
+      },
+      {
+        "from": "app/site-e2e",
+        "allow": []
+      },
+      {
+        "from": "library/effect-atom",
+        "allow": []
+      },
+      {
+        "from": "library/effect-atom-react",
+        "allow": [
+          "library/effect-atom"
+        ]
+      },
+      {
+        "from": "library/storybook-gherkin",
+        "allow": []
+      },
+      {
+        "from": "toolchain/oxlint-config-frontend",
+        "allow": []
+      }
+    ]
+  }
+}
