@@ -16,6 +16,12 @@ export type WitnessAssertion<T> = {
   readonly [K in keyof Assertion<Promise<void>, T>]: WitnessMember<Assertion<Promise<void>, T>[K]>
 }
 
+/** A member of a wrapped assertion: a nested assertion, an async matcher, or a plain value. */
+export type WitnessMember<M> = M extends Assertion<infer _R, infer V> ? WitnessAssertion<V>
+  : M extends (...args: infer A) => infer R ? R extends Promise<void> ? (...args: A) => Promise<Witness>
+    : M
+  : M
+
 export type WitnessExpect = <T>(actual: T, message?: string) => WitnessAssertion<T>
 
 /**
@@ -25,6 +31,7 @@ export type WitnessExpect = <T>(actual: T, message?: string) => WitnessAssertion
  */
 export type WitnessEventually = (fn: () => Witness | Promise<Witness>) => Promise<Witness>
 
+/** The assertion function a Then wraps, such as Vitest or Storybook `expect`. */
 export type RealExpect = <A = unknown>(actual: A, message?: string) => object
 
 type MemberValue = object | Scalar | Callable
@@ -34,11 +41,6 @@ type Scalar = string | number | bigint | boolean | symbol | null | undefined
 type Reflected<A = unknown> = A
 
 type Callable = (this: object, ...args: MemberValue[]) => MemberValue
-
-type WitnessMember<M> = M extends Assertion<infer _R, infer V> ? WitnessAssertion<V>
-  : M extends (...args: infer A) => infer R ? R extends Promise<void> ? (...args: A) => Promise<Witness>
-    : M
-  : M
 
 const nonceOf = new WeakMap<object, string>()
 
@@ -126,7 +128,15 @@ const thenReturnViolation = (
   return violationFor(returned.some((item) => !witnessMatches(item, nonce)), step)
 }
 
-export const Witness = {
+/** The witness helpers a Then context uses to start a scope, wrap expect, wait eventually, and check a violation. */
+export interface WitnessHelpers {
+  readonly begin: <C extends object>(scope: C) => C
+  readonly expect: (scopeOf: () => object, real: RealExpect) => WitnessExpect
+  readonly eventually: (scopeOf: () => object) => WitnessEventually
+  readonly violation: (scope: object, value: ThenResult | undefined, step: string) => ForeignWitness | undefined
+}
+
+export const Witness: WitnessHelpers = {
   begin: beginWitnessScope,
   expect: thenExpect,
   eventually: thenEventually,
