@@ -23,5 +23,5 @@ jobs:
         sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
         mkdir -p .cache
         pnpm bootstrap
-      fast: export TURBO_SCM_BASE="$BASE" TURBO_SCM_HEAD="$HEAD" && pnpm exec turbo run format:check typecheck typecheck:node lint lint:suppressions attw --affected
-      full: pnpm exec turbo run format:check lint typecheck test
+      fast: export TURBO_SCM_BASE="$BASE" TURBO_SCM_HEAD="$HEAD" && pnpm lint:fallow && pnpm exec turbo run format:check typecheck typecheck:node lint lint:suppressions attw --affected
+      full: pnpm lint:fallow && pnpm exec turbo run format:check lint typecheck test
