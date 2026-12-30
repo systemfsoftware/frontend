@@ -9,11 +9,10 @@
  */
 'use client'
 
+import type { Atom } from '@systemfsoftware/effect-atom'
 import { Blueprint } from '@systemfsoftware/effect-cell-types'
 import { type Context, createContext, createElement, type FC, type ReactNode, useContext, useState } from 'react'
 import { type AnyAtom } from './registry-context.js'
-
-type Top<A = unknown> = A
 
 /**
  * The identity every scoped atom carries.
@@ -34,11 +33,16 @@ export type TypeId = typeof TypeId
  * @since 4.0.0
  */
 export interface ScopedAtomIndex {
-  readonly Atom: Top
-  readonly Input: Top
+  readonly Atom: Atom.Top
+  readonly Input: Atom.Top
 }
 
-type FieldOf<X, K extends keyof ScopedAtomIndex> = (X & ScopedAtomIndex)[K]
+/**
+ * The index member a scoped atom carries for `K`.
+ *
+ * @since 4.0.0
+ */
+export type FieldOf<X, K extends keyof ScopedAtomIndex> = (X & ScopedAtomIndex)[K]
 
 /**
  * The `use` accessor of a scoped atom: a hook returning the atom the nearest
@@ -50,7 +54,12 @@ export interface ScopedAtomUse extends Blueprint.Target {
   readonly target: () => FieldOf<this['Index'], 'Atom'>
 }
 
-type ProviderOf<X> = [FieldOf<X, 'Input'>] extends [never] ? FC<{ readonly children?: ReactNode | undefined }>
+/**
+ * The provider component type of a scoped atom indexed by `X`: it takes a `value` prop when the factory expects input.
+ *
+ * @since 4.0.0
+ */
+export type ProviderOf<X> = [FieldOf<X, 'Input'>] extends [never] ? FC<{ readonly children?: ReactNode | undefined }>
   : FC<{ readonly children?: ReactNode | undefined; readonly value: FieldOf<X, 'Input'> }>
 
 /**
@@ -93,8 +102,8 @@ export interface ScopedAtomOps {
 export interface ScopedAtomSpec {
   readonly factory: (() => AnyAtom) | ((input: never) => AnyAtom)
   readonly use: () => AnyAtom
-  readonly Provider: Top
-  readonly Context: Top
+  readonly Provider: Atom.Top
+  readonly Context: Atom.Top
 }
 
 /**
@@ -137,7 +146,7 @@ export type ScopedAtom<A extends AnyAtom, Input = never> = Blueprint.Blueprint<
  *
  * @since 4.0.0
  */
-export type AnyScopedAtom = ScopedAtom<AnyAtom, Top>
+export type AnyScopedAtom = ScopedAtom<AnyAtom, Atom.Top>
 
 function hasNoParameters<A extends AnyAtom, Input>(
   factory: (() => A) | ((input: Input) => A),

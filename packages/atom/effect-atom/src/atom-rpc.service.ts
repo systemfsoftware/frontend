@@ -15,7 +15,6 @@ import * as Effect from 'effect/Effect'
 import * as Headers from 'effect/http/Headers'
 import * as Layer from 'effect/Layer'
 import * as Reactivity from 'effect/reactivity/Reactivity'
-import type { ReadonlyRecord } from 'effect/Record'
 import type * as Rpc from 'effect/rpc/Rpc'
 import * as RpcClient from 'effect/rpc/RpcClient'
 import { RpcClientError } from 'effect/rpc/RpcClientError'
@@ -29,13 +28,11 @@ import type { NoInfer } from 'effect/Types'
 import * as AsyncResult from './async-result.js'
 import { schemaCodec } from './async-result.js'
 import * as Atom from './atom-modules.js'
-
-type AnyAtom<A = unknown> = Atom.Atom<A>
-type ReactivityKey<K = unknown> = readonly K[] | ReadonlyRecord<string, readonly K[]>
-type AnyRecord<V = unknown> = Record<string, V>
+import type { AnyAtom, ReactivityKeys } from './atom.blueprint.js'
+import type { Top } from './top.js'
 interface QueryOptions {
   readonly headers?: Headers.Input | undefined
-  readonly reactivityKeys?: ReactivityKey | undefined
+  readonly reactivityKeys?: ReactivityKeys | undefined
   readonly timeToLive?: Duration.Input | undefined
   readonly serializationKey?: string | undefined
 }
@@ -45,7 +42,7 @@ type QueryKey<Rpcs extends Rpc.Any> = {
     tag: Tag
     payload: Rpc.PayloadConstructor<Rpc.ExtractTag<Rpcs, Tag>>
     headers: Headers.Headers | undefined
-    reactivityKeys: ReactivityKey | undefined
+    reactivityKeys: ReactivityKeys | undefined
     timeToLive: Duration.Duration | undefined
     serializationKey: string | undefined
   }
@@ -231,7 +228,7 @@ export interface AtomRpcClient<Self, Id extends string, Rpcs extends Rpc.Any> ex
     : Atom.AtomResultFn<
       {
         readonly payload: Rpc.PayloadConstructor<Rpc.ExtractTag<Rpcs, Tag>>
-        readonly reactivityKeys?: ReactivityKey | undefined
+        readonly reactivityKeys?: ReactivityKeys | undefined
         readonly headers?: Headers.Input | undefined
       },
       _Success['Type'],
@@ -244,7 +241,7 @@ export interface AtomRpcClient<Self, Id extends string, Rpcs extends Rpc.Any> ex
     payload: Rpc.PayloadConstructor<Rpc.ExtractTag<Rpcs, Tag>>,
     options?: {
       readonly headers?: Headers.Input | undefined
-      readonly reactivityKeys?: ReactivityKey | undefined
+      readonly reactivityKeys?: ReactivityKeys | undefined
       readonly timeToLive?: Duration.Input | undefined
       readonly serializationKey?: string | undefined
     },
@@ -303,7 +300,7 @@ export const Service = <Self>() =>
       | Layer.Layer<Exclude<NoInfer<RM>, Scope.Scope>, ER>
       | ((get: Atom.AtomContext) => Layer.Layer<Exclude<NoInfer<RM>, Scope.Scope>, ER>)
     readonly spanPrefix?: string | undefined
-    readonly spanAttributes?: AnyRecord | undefined
+    readonly spanAttributes?: Record<string, Top> | undefined
     readonly generateRequestId?: (() => RequestId) | undefined
     readonly disableTracing?: boolean | undefined
     readonly makeEffect?:
@@ -411,7 +408,7 @@ export const Service = <Self>() =>
     const rpc = getRpc(tag)
     const fnAtom = runtime.fn<{
       readonly payload: Rpc.PayloadConstructor<Rpc.ExtractTag<Rpcs, Tag>>
-      readonly reactivityKeys?: ReactivityKey | undefined
+      readonly reactivityKeys?: ReactivityKeys | undefined
       readonly headers?: Headers.Input | undefined
     }>()(
       Effect.fnUntraced(function*({ headers, payload, reactivityKeys }) {
@@ -440,7 +437,7 @@ export const Service = <Self>() =>
     : Atom.AtomResultFn<
       {
         readonly payload: Rpc.PayloadConstructor<Rpc.ExtractTag<Rpcs, Tag>>
-        readonly reactivityKeys?: ReactivityKey | undefined
+        readonly reactivityKeys?: ReactivityKeys | undefined
         readonly headers?: Headers.Input | undefined
       },
       _Success['Type'],
@@ -549,7 +546,7 @@ export const Service = <Self>() =>
     payload: Rpc.PayloadConstructor<Rpc.ExtractTag<Rpcs, Tag>>,
     options?: {
       readonly headers?: Headers.Input | undefined
-      readonly reactivityKeys?: ReactivityKey | undefined
+      readonly reactivityKeys?: ReactivityKeys | undefined
       readonly timeToLive?: Duration.Input | undefined
       readonly serializationKey?: string | undefined
     },
@@ -559,7 +556,7 @@ export const Service = <Self>() =>
     payload: Rpc.PayloadConstructor<Rpc.ExtractTag<Rpcs, Tag>>,
     options?: {
       readonly headers?: Headers.Input | undefined
-      readonly reactivityKeys?: ReactivityKey | undefined
+      readonly reactivityKeys?: ReactivityKeys | undefined
       readonly timeToLive?: Duration.Input | undefined
       readonly serializationKey?: string | undefined
     },

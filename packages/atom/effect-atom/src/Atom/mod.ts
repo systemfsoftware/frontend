@@ -4,7 +4,7 @@
  * @since 4.0.0
  */
 export * as AsyncResult from '../async-result.js'
-export { refreshOnWindowFocus, searchParam, windowFocusSignal } from '../atom-browser.js'
+export { refreshOnWindowFocus, searchParam, type StringCodec, windowFocusSignal } from '../atom-browser.js'
 export * as HttpApi from '../atom-http-api.service.js'
 export { kvs } from '../atom-kvs.js'
 export * as Ref from '../atom-ref.handle.js'
@@ -46,6 +46,46 @@ export {
   withReactivity,
 } from '../atom.blueprint.js'
 export { get, getResult, modify, mount, refresh, set, toStream, toStreamResult, update } from '../atom.blueprint.js'
+export type {
+  AnyAtom,
+  AnyAtomResultFn,
+  AnyResult,
+  AtomIndex,
+  AtomOps,
+  AtomSpec,
+  AutoDispose,
+  Equals,
+  Equivalent,
+  ErasedRuntime,
+  KeepAlive,
+  MakeSerializable,
+  ReactivityAtom,
+  ReactivityKeys,
+  Read,
+  Refresh,
+  RuntimeBinding,
+  RuntimeErrorOf,
+  RuntimeMembers,
+  RuntimeOps,
+  RuntimeTarget,
+  SchemaOf,
+  SerializableOptions,
+  SerializableSpec,
+  ServerRead,
+  ServerValue,
+  ServicesOf,
+  SetIdleTTL,
+  SetLazy,
+  ValueOf,
+  WithEquality,
+  WithLabel,
+  WithReactivity,
+  WithServerValue,
+  WithServerValueInitial,
+  WritableOps,
+  Write,
+  WriteOf,
+} from '../atom.blueprint.js'
 export {
   type Atom,
   type AtomContext,
@@ -77,3 +117,4 @@ export {
 export * as Hydration from '../hydration.js'
 export { getServerValue } from '../registry.handle.js'
 export * as Registry from '../registry.handle.js'
+export type { Top } from '../top.js'

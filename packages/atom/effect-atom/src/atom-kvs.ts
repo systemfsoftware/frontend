@@ -12,8 +12,7 @@ import {
   writable,
   type WriteContext,
 } from './atom.blueprint.js'
-
-type Top<A = unknown> = A
+import type { Top } from './top.js'
 
 function readKvs<S extends Schema.ConstraintCodec<Top, Top>, Mode extends 'sync' | 'async'>(
   get: AtomContext,
