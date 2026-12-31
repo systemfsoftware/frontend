@@ -4,9 +4,1911 @@
 
 ```ts
 
+import * as Arr from 'effect/Array';
+import { Blueprint } from '@systemfsoftware/effect-cell-types';
+import * as Cause from 'effect/Cause';
+import { Context as Context$1 } from 'effect';
+import * as Context from 'effect/Context';
+import * as Duration from 'effect/Duration';
+import * as Effect from 'effect/Effect';
+import { Equal as Equal$1 } from 'effect/Equal';
+import * as Equal from 'effect/Equal';
+import * as Exit from 'effect/Exit';
+import * as Fiber from 'effect/Fiber';
+import { Handle } from '@systemfsoftware/effect-cell-types';
+import * as Hash from 'effect/Hash';
+import * as Headers from 'effect/http/Headers';
+import * as HttpApi from 'effect/http-api/HttpApi';
+import * as HttpApiClient from 'effect/http-api/HttpApiClient';
+import * as HttpApiEndpoint from 'effect/http-api/HttpApiEndpoint';
+import * as HttpApiGroup from 'effect/http-api/HttpApiGroup';
+import * as HttpApiMiddleware from 'effect/http-api/HttpApiMiddleware';
+import * as HttpClient from 'effect/http/HttpClient';
+import { HttpClientResponse } from 'effect/http/HttpClientResponse';
+import * as KeyValueStore from 'effect/persistence/KeyValueStore';
+import * as Layer from 'effect/Layer';
+import { LazyArg } from 'effect/Function';
+import { NoInfer } from 'effect/Types';
+import * as Option from 'effect/Option';
+import { Pipeable } from 'effect/Pipeable';
+import { Predicate } from 'effect/Predicate';
+import * as Reactivity from 'effect/reactivity/Reactivity';
+import { ReadonlyRecord } from 'effect/Record';
+import { Refinement } from 'effect/Predicate';
+import { RequestId } from 'effect/rpc/RpcMessage';
+import * as Rpc from 'effect/rpc/Rpc';
+import * as RpcClient from 'effect/rpc/RpcClient';
+import { RpcClientError } from 'effect/rpc/RpcClientError';
+import * as RpcGroup from 'effect/rpc/RpcGroup';
+import * as RpcSchema from 'effect/rpc/RpcSchema';
+import { Scheduler } from 'effect/Scheduler';
+import * as Schema_ from 'effect/Schema';
+import * as Scope from 'effect/Scope';
+import { Simplify } from 'effect/Types';
+import * as Stream from 'effect/Stream';
+import * as SubscriptionRef from 'effect/SubscriptionRef';
+import * as Types from 'effect/Types';
+
+// @public
+function all<const Arg extends Iterable<Top> | Record<string, Top>>(results: Arg): Result<AllSuccess<Arg>, AllError<Arg>>;
+
+// @public (undocumented)
+type AllError<Arg> = [Arg] extends [readonly Top[]] ? Result.Failure<Arg[number]> : [Arg] extends [Iterable<infer _A>] ? Result.Failure<_A> : [Arg] extends [Record<string, Top>] ? Result.Failure<Arg[keyof Arg]> : never;
+
+// @public
+type AllSuccess<Arg> = [Arg] extends [readonly Top[]] ? { -readonly [K in keyof Arg]: [Arg[K]] extends [Result<infer _A, infer _E>] ? _A : Arg[K]; } : [Arg] extends [Iterable<infer _A>] ? _A extends Result<infer _AA, infer _E> ? _AA : _A : [Arg] extends [Record<string, Top>] ? { -readonly [K in keyof Arg]: [Arg[K]] extends [Result<infer _A, infer _E>] ? _A : Arg[K]; } : never;
+
+// @public
+type AnyAtom<A = unknown> = Atom_2<A>;
+
+// @public
+type AnyAtomResultFn<Arg = unknown, A = unknown, E = unknown> = AtomResultFn<Arg, A, E>;
+
+// @public
+type AnyResult<A = unknown, E = unknown> = Result<A, E>;
+
+// @public (undocumented)
+namespace async_result_d_exports {
+    export { AllError, AllSuccess, Builder, BuilderFor, Defect, Failure$1 as Failure, FailureTag, Initial, InitialTag, Interrupt$1 as Interrupt, Result, Schema, Success$1 as Success, SuccessTag, TypeId$3 as TypeId, With$1 as With, all, builder, cause, error, fail, failWith, failWithPrevious, failure, failureWithPrevious, flatMap, fromExit, fromExitWithPrevious, getOrElse, getOrThrow, initial, isAsyncResult, isFailure, isInitial, isInterrupted, isNotInitial, isResult, isSuccess, isWaiting, map$2 as map, match, matchWithError, matchWithWaiting, replacePrevious, schemaCodec, success, successWith, toExit, touch, value, waiting, waitingFrom };
+}
+
 // @public (undocumented)
 export namespace Atom {
-    export { AnyAtom, AnyAtomResultFn, AnyResult, async_result_d_exports as AsyncResult, Atom, AtomContext, AtomIndex, AtomOps, AtomResultFn, AtomRuntime, AtomSpec, AutoDispose, Equals, Equivalent, ErasedRuntime, Failure, FnContext, atom_http_api_service_d_exports as HttpApi, hydration_d_exports as Hydration, Interrupt, KeepAlive, MakeSerializable, PullResult, PullSuccess, ReactivityAtom, ReactivityKeys, Read, atom_ref_handle_d_exports as Ref, Refresh, registry_handle_d_exports as Registry, RegistryRuntimeFactory, Reset, atom_rpc_service_d_exports as Rpc, RuntimeBinding, RuntimeErrorOf, RuntimeFactory, RuntimeMembers, RuntimeOps, RuntimeTarget, SchemaOf, Serializable, SerializableJson, SerializableOptions, SerializableSpec, ServerRead, ServerValue, ServicesOf, SetIdleTTL, SetLazy, SharedRuntimeFactory, StringCodec, Success, Top, Type, TypeId$1 as TypeId, ValueOf, With, WithEquality, WithLabel, WithReactivity, WithServerValue, WithServerValueInitial, WithoutSerializable, Writable, WritableOps, Write, WriteContext, WriteOf, autoDispose, batch, context, debounce, family, fn, fnSync, get$1 as get, getResult, getServerValue, initialValue, isAtom, isSerializable, isWritable, keepAlive, kvs, make$1 as make, makeRead, makeReadWith, makeRefreshOnSignal, makeWith, map$1 as map, mapResult, modify, mount, optimistic, optimisticFn, pull, readable, refresh, refreshOnWindowFocus, searchParam, serializable, set$1 as set, setIdleTTL, setLazy, subscriptionRef, swr, toStream, toStreamResult, transform, update$1 as update, windowFocusSignal, withEquality, withFallback, withLabel, withReactivity, withRefresh, withServerValue, withServerValueInitial, writable };
+    export { AnyAtom, AnyAtomResultFn, AnyResult, async_result_d_exports as AsyncResult, Atom_2 as Atom, AtomContext, AtomIndex, AtomOps, AtomResultFn, AtomRuntime, AtomSpec, AutoDispose, Equals, Equivalent, ErasedRuntime, Failure, FnContext, atom_http_api_service_d_exports as HttpApi, hydration_d_exports as Hydration, Interrupt, KeepAlive, MakeSerializable, PullResult, PullSuccess, ReactivityAtom, ReactivityKeys, Read, atom_ref_handle_d_exports as Ref, Refresh, registry_handle_d_exports as Registry, RegistryRuntimeFactory, Reset, atom_rpc_service_d_exports as Rpc, RuntimeBinding, RuntimeErrorOf, RuntimeFactory, RuntimeMembers, RuntimeOps, RuntimeTarget, SchemaOf, Serializable, SerializableJson, SerializableOptions, SerializableSpec, ServerRead, ServerValue, ServicesOf, SetIdleTTL, SetLazy, SharedRuntimeFactory, StringCodec, Success, Top, Type, TypeId$1 as TypeId, ValueOf, With, WithEquality, WithLabel, WithReactivity, WithServerValue, WithServerValueInitial, WithoutSerializable, Writable, WritableOps, Write, WriteContext, WriteOf, autoDispose, batch, context, debounce, family, fn, fnSync, get$1 as get, getResult, getServerValue, initialValue, isAtom, isSerializable, isWritable, keepAlive, kvs, make$1 as make, makeRead, makeReadWith, makeRefreshOnSignal, makeWith, map$1 as map, mapResult, modify, mount, optimistic, optimisticFn, pull, readable, refresh, refreshOnWindowFocus, searchParam, serializable, set$1 as set, setIdleTTL, setLazy, subscriptionRef, swr, toStream, toStreamResult, transform, update$1 as update, windowFocusSignal, withEquality, withFallback, withLabel, withReactivity, withRefresh, withServerValue, withServerValueInitial, writable };
+}
+
+// @public
+type Atom_2<A = unknown> = Blueprint.Blueprint<TypeId$1, AtomSpec, AtomOps, {
+    readonly Value: A;
+}>;
+
+// @public (undocumented)
+namespace atom_http_api_service_d_exports {
+    export { AtomHttpApiClient, ErrorByMode, ResponseByMode, Service$1 as Service };
+}
+
+// @public (undocumented)
+namespace atom_ref_handle_d_exports {
+    export { AtomRef, AtomRefEngine, AtomRefSlot, Collection, CollectionEngine, CollectionSlot, ItemOf, ReadonlyRef, ReadonlyRefEngine, ReadonlyRefSlot, RefProtocol, TypeId, collection, get, insertAt, isReadonlyRef, make, map, prop, push, remove, set, subscribe, toArray, update };
+}
+
+// @public (undocumented)
+namespace atom_rpc_service_d_exports {
+    export { AtomRpcClient, Service };
+}
+
+// @public
+interface AtomContext {
+    // (undocumented)
+    <A>(atom: Atom_2<A>): A;
+    // (undocumented)
+    addFinalizer(this: AtomContext, f: () => void): void;
+    // (undocumented)
+    get<A>(this: AtomContext, atom: Atom_2<A>): A;
+    // (undocumented)
+    isFn?: boolean | undefined;
+    // (undocumented)
+    mount<A>(this: AtomContext, atom: Atom_2<A>): void;
+    // (undocumented)
+    once<A>(this: AtomContext, atom: Atom_2<A>): A;
+    // (undocumented)
+    refresh<A>(this: AtomContext, atom: Atom_2<A>): void;
+    // (undocumented)
+    refreshSelf(this: AtomContext): void;
+    // (undocumented)
+    readonly registry: RegistryEngine;
+    // (undocumented)
+    result<A, E>(this: AtomContext, atom: Atom_2<Result<A, E>>, options?: {
+        readonly suspendOnWaiting?: boolean | undefined;
+    }): Effect.Effect<A, E>;
+    // (undocumented)
+    resultOnce<A, E>(this: AtomContext, atom: Atom_2<Result<A, E>>, options?: {
+        readonly suspendOnWaiting?: boolean | undefined;
+    }): Effect.Effect<A, E>;
+    // (undocumented)
+    self<A>(this: AtomContext): Option.Option<A>;
+    // (undocumented)
+    set<R, W>(this: AtomContext, atom: Writable<R, W>, value: W): void;
+    // (undocumented)
+    setResult<A, E, W>(this: AtomContext, atom: Writable<Result<A, E>, W>, value: W): Effect.Effect<A, E>;
+    // (undocumented)
+    setSelf<A>(this: AtomContext, a: A): void;
+    // (undocumented)
+    some<A>(this: AtomContext, atom: Atom_2<Option.Option<A>>): Effect.Effect<A>;
+    // (undocumented)
+    someOnce<A>(this: AtomContext, atom: Atom_2<Option.Option<A>>): Effect.Effect<A>;
+    // (undocumented)
+    stream<A>(this: AtomContext, atom: Atom_2<A>, options?: {
+        readonly withoutInitialValue?: boolean;
+        readonly bufferSize?: number;
+    }): Stream.Stream<A>;
+    // (undocumented)
+    streamResult<A, E>(this: AtomContext, atom: Atom_2<Result<A, E>>, options?: {
+        readonly withoutInitialValue?: boolean;
+        readonly bufferSize?: number;
+    }): Stream.Stream<A, E>;
+    // (undocumented)
+    subscribe<A>(this: AtomContext, atom: Atom_2<A>, f: (_: A) => void, options?: {
+        readonly immediate?: boolean;
+    }): void;
+}
+
+// @public
+interface AtomHttpApiClient<Self, Id extends string, Groups extends HttpApiGroup.Constraint> extends Context.Service<Self, HttpApiClient.Client<Groups, never, never>> {
+    // (undocumented)
+    new (_: never): Context.ServiceClass.Shape<Id, HttpApiClient.Client<Groups, never, never>>;
+    // (undocumented)
+    readonly mutation: <GroupIdentifier extends HttpApiGroup.Identifier<Groups>, EndpointIdentifier extends HttpApiEndpoint.Identifier<HttpApiGroup.Endpoints<Group>>, Group extends HttpApiGroup.WithIdentifier<Groups, GroupIdentifier> = HttpApiGroup.WithIdentifier<Groups, GroupIdentifier>, Endpoint extends HttpApiEndpoint.WithIdentifier<HttpApiGroup.Endpoints<Group>, EndpointIdentifier> = HttpApiEndpoint.WithIdentifier<HttpApiGroup.Endpoints<Group>, EndpointIdentifier>, const ResponseMode extends HttpApiEndpoint.ClientResponseMode = HttpApiEndpoint.ClientResponseMode>(group: GroupIdentifier, endpoint: EndpointIdentifier, options?: {
+        readonly responseMode?: ResponseMode | undefined;
+    }) => [Endpoint] extends [HttpApiEndpoint.HttpApiEndpoint<infer _Identifier, infer _Method, infer _Path, infer _Params, infer _Query, infer _Payload, infer _Headers, infer _Success, infer _Error, infer _Middleware, infer _RE>] ? AtomResultFn<Simplify<HttpApiEndpoint.ClientRequest<_Params, _Query, _Payload, _Headers, 'decoded-only'> & {
+        readonly reactivityKeys?: ReactivityKeys | undefined;
+    }>, ResponseByMode<Extract<_Success, Schema_.Top>['Type'], ResponseMode>, ErrorByMode<_Error, _Middleware, ResponseMode>> : never;
+    // (undocumented)
+    readonly query: <GroupIdentifier extends HttpApiGroup.Identifier<Groups>, EndpointIdentifier extends HttpApiEndpoint.Identifier<HttpApiGroup.Endpoints<Group>>, Group extends HttpApiGroup.WithIdentifier<Groups, GroupIdentifier> = HttpApiGroup.WithIdentifier<Groups, GroupIdentifier>, Endpoint extends HttpApiEndpoint.WithIdentifier<HttpApiGroup.Endpoints<Group>, EndpointIdentifier> = HttpApiEndpoint.WithIdentifier<HttpApiGroup.Endpoints<Group>, EndpointIdentifier>, const ResponseMode extends HttpApiEndpoint.ClientResponseMode = 'decoded-only'>(group: GroupIdentifier, endpoint: EndpointIdentifier, request: [Endpoint] extends [HttpApiEndpoint.HttpApiEndpoint<infer _Identifier, infer _Method, infer _Path, infer _Params, infer _Query, infer _Payload, infer _Headers, infer _Success, infer _Error, infer _R, infer _RE>] ? Simplify<HttpApiEndpoint.ClientRequest<_Params, _Query, _Payload, _Headers, ResponseMode> & {
+        readonly reactivityKeys?: ReactivityKeys | undefined;
+        readonly timeToLive?: Duration.Input | undefined;
+        readonly serializationKey?: string | undefined;
+    }> : never) => [Endpoint] extends [HttpApiEndpoint.HttpApiEndpoint<infer _Identifier, infer _Method, infer _Path, infer _Params, infer _Query, infer _Payload, infer _Headers, infer _Success, infer _Error, infer _Middleware, infer _RE>] ? Atom_2<Result<ResponseByMode<Extract<_Success, Schema_.Top>['Type'], ResponseMode>, ErrorByMode<_Error, _Middleware, ResponseMode>>> : never;
+    // (undocumented)
+    readonly runtime: AtomRuntime<Self>;
+}
+
+// @public
+interface AtomIndex {
+    // (undocumented)
+    readonly Value: Top;
+}
+
+// @public
+interface AtomOps {
+    // (undocumented)
+    readonly autoDispose: AutoDispose;
+    // (undocumented)
+    readonly equals: Equals;
+    // (undocumented)
+    readonly keepAlive: KeepAlive;
+    // (undocumented)
+    readonly read: Read;
+    // (undocumented)
+    readonly serializable: MakeSerializable;
+    // (undocumented)
+    readonly serverValue: ServerValue;
+    // (undocumented)
+    readonly setIdleTTL: SetIdleTTL;
+    // (undocumented)
+    readonly setLazy: SetLazy;
+    // (undocumented)
+    readonly withEquality: WithEquality;
+    // (undocumented)
+    readonly withLabel: WithLabel;
+    // (undocumented)
+    readonly withReactivity: WithReactivity;
+    // (undocumented)
+    readonly withServerValue: WithServerValue;
+    // (undocumented)
+    readonly withServerValueInitial: WithServerValueInitial;
+}
+
+// @public
+type AtomRef<A> = Handle.Handle<typeof TypeId, RefProtocol, AtomRefSlot, A>;
+
+// @public
+interface AtomRefEngine<A> extends ReadonlyRefEngine<A> {
+    // (undocumented)
+    prop<K extends keyof A>(prop: K): AtomRef<A[K]>;
+    // (undocumented)
+    set(value: A): void;
+    // (undocumented)
+    update(f: (value: A) => A): void;
+}
+
+// @public
+interface AtomRefSlot extends Handle.Indexed {
+    // (undocumented)
+    readonly slot: AtomRefEngine<this['Index']>;
+}
+
+// @public
+type AtomResultFn<Arg, A, E = never> = Writable<Result<A, E>, Arg | Reset | Interrupt>;
+
+// @public
+interface AtomRpcClient<Self, Id extends string, Rpcs extends Rpc.Any> extends Context.Service<Self, RpcClient.RpcClient.Flat<Rpcs, RpcClientError>> {
+    // (undocumented)
+    new (_: never): Context.ServiceClass.Shape<Id, RpcClient.RpcClient.Flat<Rpcs, RpcClientError>>;
+    // (undocumented)
+    readonly mutation: <Tag extends Rpc.Tag<Rpcs>>(arg: Tag) => Rpc.ExtractTag<Rpcs, Tag> extends Rpc.Rpc<infer _Tag, infer _Payload, infer _Success, infer _Error, infer _Middleware, infer _Requires> ? [_Success] extends [RpcSchema.Stream<infer _A, infer _E>] ? never : AtomResultFn<{
+        readonly payload: Rpc.PayloadConstructor<Rpc.ExtractTag<Rpcs, Tag>>;
+        readonly reactivityKeys?: ReactivityKeys | undefined;
+        readonly headers?: Headers.Input | undefined;
+    }, _Success['Type'], _Error['Type'] | RpcClientError | _Middleware['error']['Type']> : never;
+    // (undocumented)
+    readonly query: <Tag extends Rpc.Tag<Rpcs>>(tag: Tag, payload: Rpc.PayloadConstructor<Rpc.ExtractTag<Rpcs, Tag>>, options?: {
+        readonly headers?: Headers.Input | undefined;
+        readonly reactivityKeys?: ReactivityKeys | undefined;
+        readonly timeToLive?: Duration.Input | undefined;
+        readonly serializationKey?: string | undefined;
+    }) => Rpc.ExtractTag<Rpcs, Tag> extends Rpc.Rpc<infer _Tag, infer _Payload, infer _Success, infer _Error, infer _Middleware> ? [_Success] extends [RpcSchema.Stream<infer _A, infer _E>] ? Writable<PullResult<_A['Type'], _E['Type'] | _Error['Type'] | RpcClientError | _Middleware['error']['Type']>, void> : Atom_2<Result<_Success['Type'], _Error['Type'] | RpcClientError | _Middleware['error']['Type']>> : never;
+    // (undocumented)
+    readonly runtime: AtomRuntime<Self>;
+}
+
+// @public
+type AtomRuntime<R, ER = never> = Blueprint.Blueprint<TypeId$1, AtomSpec, RuntimeOps, {
+    readonly Value: Result<Context.Context<R>, ER>;
+}>;
+
+// @public
+interface AtomSpec {
+    // (undocumented)
+    readonly equals: (value: never, next: never) => boolean;
+    // (undocumented)
+    readonly idleTTL: number | undefined;
+    // (undocumented)
+    readonly initialValueTarget: Atom_2 | undefined;
+    // (undocumented)
+    readonly keepAlive: boolean;
+    // (undocumented)
+    readonly label: readonly [name: string, stack: string] | undefined;
+    // (undocumented)
+    readonly lazy: boolean;
+    // (undocumented)
+    readonly read: (get: AtomContext) => Top;
+    // (undocumented)
+    readonly refresh: Refresh | undefined;
+    // (undocumented)
+    readonly runtime: RuntimeBinding | undefined;
+    // (undocumented)
+    readonly serializable: SerializableSpec | undefined;
+    // (undocumented)
+    readonly serverValue: ((get: <A>(atom: Atom_2<A>) => A) => Top) | undefined;
+    // (undocumented)
+    readonly write: ((ctx: WriteContext<never>, value: never) => void) | undefined;
+}
+
+// @public
+interface AutoDispose extends Blueprint.Step<readonly []> {
+    // (undocumented)
+    readonly last: <A extends Atom_2>(self: A) => A;
+}
+
+// @public
+const autoDispose: <A extends Atom_2>(self: A) => A;
+
+// @public
+const batch$1: {
+    (f: () => void): (self: Registry) => void;
+    (self: Registry, f: () => void): void;
+};
+
+// @public
+const batch: typeof batch$1;
+
+// @public
+type Builder<Out, A, E, I, F> = Pipeable & {
+    onWaiting<B>(f: (result: Result<A, E>) => B): Builder<Out | B, A, E, I, F>;
+    orElse<B>(orElse: LazyArg<B>): Out | B;
+    orNull(): Out | null;
+    render(): [A | I] extends [never] ? Out : Out | null;
+} & ([A | E | I | F] extends [never] ? {
+    exhaustive(): Out;
+} : Top) & ([I] extends [never] ? Top : {
+    onInitial<B>(f: (result: Initial<A, E>) => B): Builder<Out | B, A, E, never, F>;
+    onInitialOrWaiting<B>(f: (result: Result<A, E>) => B): Builder<Out | B, A, E, never, F>;
+}) & ([A] extends [never] ? Top : {
+    onSuccess<B>(f: (value: A, result: Success$1<A, E>) => B): Builder<Out | B, never, E, I, F>;
+}) & ([E] extends [never] ? Top : {
+    onError<B>(f: (error: E, result: Failure$1<A, E>) => B): Builder<Out | B, A, never, I, F>;
+    onErrorIf<B extends E, C>(refinement: Refinement<E, B>, f: (error: B, result: Failure$1<A, E>) => C): Builder<Out | C, A, Types.EqualsWith<E, B, E, Exclude<E, B>>, I, F>;
+    onErrorIf<C>(predicate: Predicate<E>, f: (error: E, result: Failure$1<A, E>) => C): Builder<Out | C, A, E, I, F>;
+    onErrorTag<const Tags extends readonly Types.Tags<E>[], B>(tags: Tags, f: (error: Types.ExtractTag<E, Tags[number]>, result: Failure$1<A, E>) => B): Builder<Out | B, A, Types.ExcludeTag<E, Tags[number]>, I, F>;
+    onErrorTag<const Tag extends Types.Tags<E>, B>(tag: Tag, f: (error: Types.ExtractTag<E, Tag>, result: Failure$1<A, E>) => B): Builder<Out | B, A, Types.ExcludeTag<E, Tag>, I, F>;
+}) & ([E | F] extends [never] ? Top : {
+    onFailure<B>(f: (cause: Cause.Cause<E>, result: Failure$1<A, E>) => B): Builder<Out | B, A, never, I, never>;
+}) & (Interrupt$1 extends F ? {
+    onInterrupt<B>(f: (interruptors: ReadonlySet<number>, result: Failure$1<A, E>) => B): Builder<Out | B, A, E, I, Exclude<F, Interrupt$1>>;
+} : Top) & (Defect extends F ? {
+    onDefect<B>(f: (defect: Top, result: Failure$1<A, E>) => B): Builder<Out | B, A, E, I, Exclude<F, Defect>>;
+} : Top);
+
+// @public
+function builder<A extends Result<Top, Top>>(self: A): BuilderFor<A>;
+
+// @public
+type BuilderFor<A extends Result<Top, Top>> = Builder<never, A extends Success$1<infer _A, infer _E> ? _A : never, A extends Failure$1<infer _A, infer _E> ? _E : never, A extends Initial<infer _A, infer _E> ? true : never, A extends Failure$1<infer _A, infer _E> ? Defect | Interrupt$1 : never>;
+
+// @public
+const cause: <A, E>(self: Result<A, E>) => Option.Option<Cause.Cause<E>>;
+
+// @public
+type Collection<A> = Handle.Handle<typeof TypeId, RefProtocol, CollectionSlot, readonly AtomRef<A>[]>;
+
+// @public
+const collection: <A>(items: Iterable<A>) => Collection<A>;
+
+// @public
+interface CollectionEngine<A> extends ReadonlyRefEngine<readonly AtomRef<A>[]> {
+    // (undocumented)
+    insertAt(index: number, item: A): void;
+    // (undocumented)
+    push(item: A): void;
+    // (undocumented)
+    remove(ref: AtomRef<A>): void;
+    // (undocumented)
+    toArray(): A[];
+}
+
+// @public
+interface CollectionSlot extends Handle.Indexed {
+    // (undocumented)
+    readonly slot: CollectionEngine<ItemOf<this['Index']>>;
+}
+
+// @public
+function context(): RegistryRuntimeFactory;
+
+// @public (undocumented)
+function context(options: {
+    readonly memoMap: Atom_2<Layer.MemoMap>;
+}): RegistryRuntimeFactory;
+
+// @public (undocumented)
+function context(options: {
+    readonly memoMap: Layer.MemoMap;
+}): SharedRuntimeFactory;
+
+// @public
+class Current extends Current_base {}
+
+// @public (undocumented)
+const Current_base: Context$1.ServiceClass<Current, "@systemfsoftware/effect-atom/current-registry.service/Current", Registry>;
+
+// @public
+const debounce: {
+    (duration: Duration.Input): <A extends Atom_2<Top>>(self: A) => WithoutSerializable<A>;
+    <A extends Atom_2<Top>>(self: A, duration: Duration.Input): WithoutSerializable<A>;
+};
+
+// @public
+interface Defect {
+    // (undocumented)
+    readonly _: unique symbol;
+}
+
+// @public
+const dehydrate: {
+    (options?: {
+        readonly encodeInitialAs?: 'ignore' | 'deferred' | 'value-only' | undefined;
+    }): (registry: Registry) => DehydratedAtomValue[];
+    (registry: Registry, options?: {
+        readonly encodeInitialAs?: 'ignore' | 'deferred' | 'value-only' | undefined;
+    }): DehydratedAtomValue[];
+};
+
+// @public
+interface DehydratedAtom {
+    // (undocumented)
+    readonly '~effect/reactivity/DehydratedAtom': true;
+}
+
+// @public
+interface DehydratedAtomValue<V = unknown> extends DehydratedAtom {
+    // (undocumented)
+    readonly dehydratedAt: number;
+    // (undocumented)
+    readonly key: string;
+    // (undocumented)
+    readonly value: V;
+}
+
+// @public
+const dispose: (self: Registry) => void;
+
+// @public
+interface Equals extends Blueprint.Target {
+    // (undocumented)
+    readonly target: Equivalent<ValueOf<this['Index']>>['bivariant'];
+}
+
+// @public
+interface Equivalent<A> {
+    // (undocumented)
+    bivariant(value: A, next: A): boolean;
+}
+
+// @public
+interface ErasedRuntime {
+    // (undocumented)
+    readonly atom: (...args: never[]) => Top;
+    // (undocumented)
+    readonly factory: RuntimeMembers<never, never>['factory'];
+    // (undocumented)
+    readonly fn: (...args: never[]) => Top;
+    // (undocumented)
+    readonly layer: Atom_2;
+    // (undocumented)
+    readonly pull: (...args: never[]) => Top;
+    // (undocumented)
+    readonly subscriptionRef: (...args: never[]) => Top;
+}
+
+// @public
+const error: <A, E>(self: Result<A, E>) => Option.Option<E>;
+
+// @public
+type ErrorByMode<Error extends Schema_.Constraint, Middleware, ResponseMode extends HttpApiEndpoint.ClientResponseMode> = HttpApiMiddleware.Error<Middleware> | HttpApiMiddleware.ClientError<Middleware> | ([ResponseMode] extends ['response-only'] ? never : Error['Type']);
+
+// @public
+const fail: <E, A = never>(error: E) => Failure$1<A, E>;
+
+// @public
+interface Failure$1<A, E = never> extends Result.Proto<A, E>, FailureTag {
+    // (undocumented)
+    readonly cause: Cause.Cause<E>;
+    // (undocumented)
+    readonly previousSuccess: Option.Option<Success$1<A, E>>;
+}
+
+// @public
+type Failure<T extends AnyAtom> = T extends Atom_2<Result<infer _, infer E>> ? E : never;
+
+// @public
+const failure: {
+    <A, E = never>(options?: {
+        readonly previousSuccess?: Option.Option<Success$1<A, E>> | undefined;
+        readonly waiting?: boolean | undefined;
+    }): (cause: Cause.Cause<E>) => Failure$1<A, E>;
+    <A, E = never>(cause: Cause.Cause<E>, options?: {
+        readonly previousSuccess?: Option.Option<Success$1<A, E>> | undefined;
+        readonly waiting?: boolean | undefined;
+    }): Failure$1<A, E>;
+};
+
+// @public (undocumented)
+const FailureTag: {
+    readonly _tag: 'Failure';
+};
+
+// @public (undocumented)
+type FailureTag = typeof FailureTag;
+
+// @public
+const failureWithPrevious: {
+    <A, E>(options: {
+        readonly previous: Option.Option<Result<A, E>>;
+        readonly waiting?: boolean | undefined;
+    }): (cause: Cause.Cause<E>) => Failure$1<A, E>;
+    <A, E>(cause: Cause.Cause<E>, options: {
+        readonly previous: Option.Option<Result<A, E>>;
+        readonly waiting?: boolean | undefined;
+    }): Failure$1<A, E>;
+};
+
+// @public
+const failWith: {
+    <A, E>(options: {
+        readonly previousSuccess?: Option.Option<Success$1<A, E>> | undefined;
+        readonly waiting?: boolean | undefined;
+    }): (error: E) => Failure$1<A, E>;
+    <A, E>(error: E, options: {
+        readonly previousSuccess?: Option.Option<Success$1<A, E>> | undefined;
+        readonly waiting?: boolean | undefined;
+    }): Failure$1<A, E>;
+};
+
+// @public
+const failWithPrevious: {
+    <A, E>(options: {
+        readonly previous: Option.Option<Result<A, E>>;
+        readonly waiting?: boolean | undefined;
+    }): (error: E) => Failure$1<A, E>;
+    <A, E>(error: E, options: {
+        readonly previous: Option.Option<Result<A, E>>;
+        readonly waiting?: boolean | undefined;
+    }): Failure$1<A, E>;
+};
+
+// @public
+const family: <Arg, T extends object>(f: (arg: Arg) => T) => (arg: Arg) => T;
+
+// @public
+const flatMap: {
+    <A, E, B, E2>(f: (a: A, prev: Success$1<A, E>) => Result<B, E2>): (self: Result<A, E>) => Result<B, E | E2>;
+    <E, A, B, E2>(self: Result<A, E>, f: (a: A, prev: Success$1<A, E>) => Result<B, E2>): Result<B, E | E2>;
+};
+
+// @public
+function fn<Arg>(): <E, A>(fn: (arg: Arg, get: FnContext) => Effect.Effect<A, E, Scope.Scope | Current>, options?: {
+    readonly initialValue?: A | undefined;
+    readonly concurrent?: boolean | undefined;
+}) => AtomResultFn<Arg, A, E>;
+
+// @public (undocumented)
+function fn<E, A, Arg = void>(fn: (arg: Arg, get: FnContext) => Effect.Effect<A, E, Scope.Scope | Current>, options?: {
+    readonly initialValue?: A | undefined;
+    readonly concurrent?: boolean | undefined;
+}): AtomResultFn<Arg, A, E>;
+
+// @public (undocumented)
+function fn<Arg>(): <E, A>(fn: (arg: Arg, get: FnContext) => Stream.Stream<A, E, Current>, options?: {
+    readonly initialValue?: A | undefined;
+    readonly concurrent?: boolean | undefined;
+}) => AtomResultFn<Arg, A, E | Cause.NoSuchElementError>;
+
+// @public (undocumented)
+function fn<E, A, Arg = void>(fn: (arg: Arg, get: FnContext) => Stream.Stream<A, E, Current>, options?: {
+    readonly initialValue?: A | undefined;
+    readonly concurrent?: boolean | undefined;
+}): AtomResultFn<Arg, A, E | Cause.NoSuchElementError>;
+
+// @public (undocumented)
+function fn<E, A, Arg = void>(options?: {
+    readonly initialValue?: A | undefined;
+    readonly concurrent?: boolean | undefined;
+}): (fn: (arg: Arg, get: FnContext) => Effect.Effect<A, E, Scope.Scope | Current>) => AtomResultFn<Arg, A, E>;
+
+// @public (undocumented)
+function fn<E, A, Arg = void>(options?: {
+    readonly initialValue?: A | undefined;
+    readonly concurrent?: boolean | undefined;
+}): (fn: (arg: Arg, get: FnContext) => Stream.Stream<A, E, Current>) => AtomResultFn<Arg, A, E | Cause.NoSuchElementError>;
+
+// @public
+interface FnContext {
+    // (undocumented)
+    <A>(atom: Atom_2<A>): A;
+    // (undocumented)
+    addFinalizer(this: FnContext, f: () => void): void;
+    // (undocumented)
+    mount<A>(this: FnContext, atom: Atom_2<A>): void;
+    // (undocumented)
+    refresh<A>(this: FnContext, atom: Atom_2<A>): void;
+    // (undocumented)
+    readonly registry: RegistryEngine;
+    // (undocumented)
+    result<A, E>(this: FnContext, atom: Atom_2<Result<A, E>>, options?: {
+        readonly suspendOnWaiting?: boolean | undefined;
+    }): Effect.Effect<A, E>;
+    // (undocumented)
+    self(this: FnContext): Option.Option<Top>;
+    // (undocumented)
+    set<R, W>(this: FnContext, atom: Writable<R, W>, value: W): void;
+    // (undocumented)
+    setResult<A, E, W>(this: FnContext, atom: Writable<Result<A, E>, W>, value: W): Effect.Effect<A, E>;
+    // (undocumented)
+    setSelf<A>(this: FnContext, a: A): void;
+    // (undocumented)
+    some<A>(this: FnContext, atom: Atom_2<Option.Option<A>>): Effect.Effect<A>;
+    // (undocumented)
+    stream<A>(this: FnContext, atom: Atom_2<A>, options?: {
+        readonly withoutInitialValue?: boolean;
+        readonly bufferSize?: number;
+    }): Stream.Stream<A>;
+    // (undocumented)
+    streamResult<A, E>(this: FnContext, atom: Atom_2<Result<A, E>>, options?: {
+        readonly withoutInitialValue?: boolean;
+        readonly bufferSize?: number;
+    }): Stream.Stream<A, E>;
+    // (undocumented)
+    subscribe<A>(this: FnContext, atom: Atom_2<A>, f: (_: A) => void, options?: {
+        readonly immediate?: boolean;
+    }): void;
+}
+
+// @public
+function fnSync<Arg>(): {
+    <A>(f: (arg: Arg, get: FnContext) => A): Writable<Option.Option<A>, Arg>;
+    <A>(f: (arg: Arg, get: FnContext) => A, options: {
+        readonly initialValue: A;
+    }): Writable<A, Arg>;
+};
+
+// @public (undocumented)
+function fnSync<A, Arg = void>(f: (arg: Arg, get: FnContext) => A): Writable<Option.Option<A>, Arg>;
+
+// @public (undocumented)
+function fnSync<A, Arg = void>(f: (arg: Arg, get: FnContext) => A, options: {
+    readonly initialValue: A;
+}): Writable<A, Arg>;
+
+// @public (undocumented)
+function fnSync<A, Arg = void>(options: {
+    readonly initialValue: A;
+}): (f: (arg: Arg, get: FnContext) => A) => Writable<A, Arg>;
+
+// @public
+const fromExit: <A, E>(exit: Exit.Exit<A, E>) => Success$1<A, E> | Failure$1<A, E>;
+
+// @public
+const fromExitWithPrevious: {
+    <A, E>(previous: Option.Option<Result<A, E>>): (exit: Exit.Exit<A, E>) => Success$1<A, E> | Failure$1<A, E>;
+    <A, E>(exit: Exit.Exit<A, E>, previous: Option.Option<Result<A, E>>): Success$1<A, E> | Failure$1<A, E>;
+};
+
+// @public
+const get$1: <A>(self: Atom_2<A>) => Effect.Effect<A, never, Current>;
+
+// @public
+const get$2: {
+    <A>(atom: Atom_2<A>): (self: Registry) => A;
+    <A>(self: Registry, atom: Atom_2<A>): A;
+};
+
+// @public
+const get: <A>(self: ReadonlyRef<A>) => A;
+
+// @public
+const getNodes: (self: Registry) => ReadonlyMap<Atom_2 | string, Node>;
+
+// @public
+const getOrElse: {
+    <B>(orElse: LazyArg<B>): <A, E>(self: Result<A, E>) => A | B;
+    <A, E, B>(self: Result<A, E>, orElse: LazyArg<B>): A | B;
+};
+
+// @public
+const getOrThrow: <A, E>(self: Result<A, E>) => A;
+
+// @public
+const getRaw: {
+    <A>(atom: Atom_2<A>): (self: Registry) => Option.Option<A>;
+    <A>(self: Registry, atom: Atom_2<A>): Option.Option<A>;
+};
+
+// @public
+const getResult$1: {
+    <A, E>(atom: Atom_2<Result<A, E>>, options?: {
+        readonly suspendOnWaiting?: boolean | undefined;
+    }): (self: Registry) => Effect.Effect<A, E>;
+    <A, E>(self: Registry, atom: Atom_2<Result<A, E>>, options?: {
+        readonly suspendOnWaiting?: boolean | undefined;
+    }): Effect.Effect<A, E>;
+};
+
+// @public
+const getResult: {
+    <A, E>(self: Atom_2<Result<A, E>>, options?: {
+        readonly suspendOnWaiting?: boolean | undefined;
+    }): Effect.Effect<A, E, Current>;
+    <A, E>(options?: {
+        readonly suspendOnWaiting?: boolean | undefined;
+    }): (self: Atom_2<Result<A, E>>) => Effect.Effect<A, E, Current>;
+};
+
+// @public
+const getServerValue: {
+    (registry: Registry): <A>(self: Atom_2<A>) => A;
+    <A>(self: Atom_2<A>, registry: Registry): A;
+};
+
+// @public
+const hydrate: {
+    (dehydratedState: Iterable<HydrationEntry>): (registry: Registry) => Fiber.Fiber<void, never>;
+    (registry: Registry, dehydratedState: Iterable<HydrationEntry>): Fiber.Fiber<void, never>;
+};
+
+// @public (undocumented)
+namespace hydration_d_exports {
+    export { DehydratedAtom, DehydratedAtomValue, HydrationEntry, dehydrate, hydrate };
+}
+
+// @public
+type HydrationEntry = DehydratedAtomValue | Schema_.Json;
+
+// @public
+interface Initial<A, E = never> extends Result.Proto<A, E>, InitialTag {}
+
+// @public
+const initial: <A = never, E = never>(waiting?: boolean) => Initial<A, E>;
+
+// @public (undocumented)
+const InitialTag: {
+    readonly _tag: 'Initial';
+};
+
+// @public (undocumented)
+type InitialTag = typeof InitialTag;
+
+// @public
+const initialValue: {
+    <A>(initialValue: A): (self: Atom_2<A>) => readonly [Atom_2<A>, A];
+    <A>(self: Atom_2<A>, initialValue: A): readonly [Atom_2<A>, A];
+};
+
+// @public
+const insertAt: {
+    <A>(index: number, item: A): (self: Collection<A>) => Collection<A>;
+    <A>(self: Collection<A>, index: number, item: A): Collection<A>;
+};
+
+// @public
+interface Interrupt$1 {
+    // (undocumented)
+    readonly _: unique symbol;
+}
+
+// @public (undocumented)
+const Interrupt: unique symbol;
+
+// @public (undocumented)
+type Interrupt = typeof Interrupt;
+
+// @public
+const isAsyncResult: (u: unknown) => u is Result<Top, Top>;
+
+// @public
+const isAtom: (u: unknown) => u is Blueprint.Blueprint<typeof TypeId$1, AtomSpec, AtomOps, AtomIndex>;
+
+// @public
+const isFailure: <A, E>(result: Result<A, E>) => result is Failure$1<A, E>;
+
+// @public
+const isInitial: <A, E>(result: Result<A, E>) => result is Initial<A, E>;
+
+// @public
+const isInterrupted: <A, E>(result: Result<A, E>) => result is Failure$1<A, E>;
+
+// @public
+const isNotInitial: <A, E>(result: Result<A, E>) => result is Success$1<A, E> | Failure$1<A, E>;
+
+// @public
+const isReadonlyRef: (u: unknown) => u is Handle.Handle<typeof TypeId, RefProtocol, ReadonlyRefSlot, unknown>;
+
+// @public
+const isRegistry: (u: unknown) => u is Handle.Handle<typeof TypeId$2, Record<never, never>, RegistryEngine, never>;
+
+// @public
+const isResult: (u: unknown) => u is Result<Top, Top>;
+
+// @public
+const isSerializable: <A>(self: Atom_2<A>) => self is Atom_2<A> & Serializable<Schema_.Constraint>;
+
+// @public
+const isSuccess: <A, E>(result: Result<A, E>) => result is Success$1<A, E>;
+
+// @public
+const isWaiting: <A, E>(result: Result<A, E>) => boolean;
+
+// @public
+const isWritable: <R, W>(atom: Atom_2<R>) => atom is Writable<R, W>;
+
+// @public
+type ItemOf<X> = X extends readonly AtomRef<infer A>[] ? A : never;
+
+// @public
+interface KeepAlive extends Blueprint.Step<readonly []> {
+    // (undocumented)
+    readonly last: <A extends Atom_2>(self: A) => A;
+}
+
+// @public
+const keepAlive: <A extends Atom_2>(self: A) => A;
+
+// @public
+function kvs<S extends Schema_.ConstraintCodec<Top, Top>, const Mode extends 'sync' | 'async' = never>(options: {
+    readonly runtime: AtomRuntime<KeyValueStore.KeyValueStore, Top>;
+    readonly key: string;
+    readonly schema: S;
+    readonly defaultValue: LazyArg<S['Type']>;
+    readonly mode?: Mode | undefined;
+}): Writable<'async' extends Mode ? Result<S['Type']> : S['Type'], S['Type']>;
+
+// @public
+const layer: {
+    (options?: RegistryMakeOptions): <I>(tag: Context.Key<I, Registry>) => Layer.Layer<I>;
+    <I>(tag: Context.Key<I, Registry>, options?: RegistryMakeOptions): Layer.Layer<I>;
+};
+
+// @public
+function make$1<A, E>(create: (get: AtomContext) => Effect.Effect<A, E, Scope.Scope | Current>): Atom_2<Result<A, E>>;
+
+// @public (undocumented)
+function make$1<A, E>(effect: Effect.Effect<A, E, Scope.Scope | Current>): Atom_2<Result<A, E>>;
+
+// @public (undocumented)
+function make$1<A, E>(create: (get: AtomContext) => Stream.Stream<A, E, Current>): Atom_2<Result<A, E | Cause.NoSuchElementError>>;
+
+// @public (undocumented)
+function make$1<A, E>(stream: Stream.Stream<A, E, Current>): Atom_2<Result<A, E | Cause.NoSuchElementError>>;
+
+// @public (undocumented)
+function make$1<A>(create: (get: AtomContext) => A): Atom_2<A>;
+
+// @public (undocumented)
+function make$1<A>(initialValue: A): Writable<A>;
+
+// @public
+const make$2: (options?: RegistryMakeOptions) => Registry;
+
+// @public
+const make: <A>(value: A) => AtomRef<A>;
+
+// @public (undocumented)
+function makeRead<A, E>(effect: Effect.Effect<A, E, Scope.Scope | Current>): (get: AtomContext, services?: Context.Context<never>) => Result<A, E>;
+
+// @public (undocumented)
+function makeRead<A, E>(create: (get: AtomContext) => Effect.Effect<A, E, Scope.Scope | Current>): (get: AtomContext, services?: Context.Context<never>) => Result<A, E>;
+
+// @public (undocumented)
+function makeRead<A, E>(stream: Stream.Stream<A, E, Current>): (get: AtomContext, services?: Context.Context<never>) => Result<A, E | Cause.NoSuchElementError>;
+
+// @public (undocumented)
+function makeRead<A, E>(create: (get: AtomContext) => Stream.Stream<A, E, Current>): (get: AtomContext, services?: Context.Context<never>) => Result<A, E | Cause.NoSuchElementError>;
+
+// @public (undocumented)
+function makeRead<A>(create: (get: AtomContext) => A): (get: AtomContext, services?: Context.Context<never>) => A;
+
+// @public (undocumented)
+function makeRead<A>(initialValue: A): Writable<A>;
+
+// @public
+const makeReadWith: {
+    <A, E>(effect: Effect.Effect<A, E, Scope.Scope | Current>, options: {
+        readonly initialValue?: A;
+        readonly uninterruptible?: boolean | undefined;
+    }): (get: AtomContext, services?: Context.Context<never>) => Result<A, E>;
+    <A, E>(create: (get: AtomContext) => Effect.Effect<A, E, Scope.Scope | Current>, options: {
+        readonly initialValue?: A;
+        readonly uninterruptible?: boolean | undefined;
+    }): (get: AtomContext, services?: Context.Context<never>) => Result<A, E>;
+    <A, E>(stream: Stream.Stream<A, E, Current>, options: {
+        readonly initialValue?: A;
+        readonly uninterruptible?: boolean | undefined;
+    }): (get: AtomContext, services?: Context.Context<never>) => Result<A, E | Cause.NoSuchElementError>;
+    <A, E>(create: (get: AtomContext) => Stream.Stream<A, E, Current>, options: {
+        readonly initialValue?: A;
+        readonly uninterruptible?: boolean | undefined;
+    }): (get: AtomContext, services?: Context.Context<never>) => Result<A, E | Cause.NoSuchElementError>;
+    <A, E>(options: {
+        readonly initialValue?: A;
+        readonly uninterruptible?: boolean | undefined;
+    }): (effect: Effect.Effect<A, E, Scope.Scope | Current>) => (get: AtomContext, services?: Context.Context<never>) => Result<A, E>;
+    <A, E>(options: {
+        readonly initialValue?: A;
+        readonly uninterruptible?: boolean | undefined;
+    }): (create: (get: AtomContext) => Effect.Effect<A, E, Scope.Scope | Current>) => (get: AtomContext, services?: Context.Context<never>) => Result<A, E>;
+    <A, E>(options: {
+        readonly initialValue?: A;
+        readonly uninterruptible?: boolean | undefined;
+    }): (stream: Stream.Stream<A, E, Current>) => (get: AtomContext, services?: Context.Context<never>) => Result<A, E | Cause.NoSuchElementError>;
+    <A, E>(options: {
+        readonly initialValue?: A;
+        readonly uninterruptible?: boolean | undefined;
+    }): (create: (get: AtomContext) => Stream.Stream<A, E, Current>) => (get: AtomContext, services?: Context.Context<never>) => Result<A, E | Cause.NoSuchElementError>;
+};
+
+// @public
+const makeRefreshOnSignal: <S>(signal: Atom_2<S>) => <A extends AnyAtom>(self: A) => WithoutSerializable<A>;
+
+// @public
+interface MakeSerializable extends Blueprint.Operation {
+    // (undocumented)
+    readonly last: <S extends Schema_.Constraint>(options: SerializableOptions<S>) => <R extends Atom_2>(self: R) => R & Serializable<S>;
+    // (undocumented)
+    readonly lastFirst: never;
+    // (undocumented)
+    readonly lastRest: readonly [];
+    // (undocumented)
+    readonly out: this['Self'] & Serializable<SchemaOf<this['Args']>>;
+    // (undocumented)
+    readonly params: readonly [options: SerializableOptions];
+}
+
+// @public
+const makeWith: {
+    <A, E>(create: (get: AtomContext) => Effect.Effect<A, E, Scope.Scope | Current>, options: {
+        readonly initialValue?: A | undefined;
+        readonly uninterruptible?: boolean | undefined;
+    }): Atom_2<Result<A, E>>;
+    <A, E>(effect: Effect.Effect<A, E, Scope.Scope | Current>, options: {
+        readonly initialValue?: A;
+        readonly uninterruptible?: boolean | undefined;
+    }): Atom_2<Result<A, E>>;
+    <A, E>(create: (get: AtomContext) => Stream.Stream<A, E, Current>, options: {
+        readonly initialValue?: A;
+    }): Atom_2<Result<A, E | Cause.NoSuchElementError>>;
+    <A, E>(stream: Stream.Stream<A, E, Current>, options: {
+        readonly initialValue?: A;
+    }): Atom_2<Result<A, E | Cause.NoSuchElementError>>;
+    <A, E>(options: {
+        readonly initialValue?: A | undefined;
+        readonly uninterruptible?: boolean | undefined;
+    }): (create: (get: AtomContext) => Effect.Effect<A, E, Scope.Scope | Current>) => Atom_2<Result<A, E>>;
+    <A, E>(options: {
+        readonly initialValue?: A | undefined;
+        readonly uninterruptible?: boolean | undefined;
+    }): (effect: Effect.Effect<A, E, Scope.Scope | Current>) => Atom_2<Result<A, E>>;
+    <A, E>(options: {
+        readonly initialValue?: A;
+    }): (create: (get: AtomContext) => Stream.Stream<A, E, Current>) => Atom_2<Result<A, E | Cause.NoSuchElementError>>;
+    <A, E>(options: {
+        readonly initialValue?: A;
+    }): (stream: Stream.Stream<A, E, Current>) => Atom_2<Result<A, E | Cause.NoSuchElementError>>;
+};
+
+// @public
+const map$1: {
+    <R extends Atom_2<Top>, B>(f: (_: Type<R>) => B): (self: R) => With<R, B>;
+    <R extends Atom_2<Top>, B>(self: R, f: (_: Type<R>) => B): With<R, B>;
+};
+
+// @public
+const map$2: {
+    <A, B>(f: (a: A) => B): <E>(self: Result<A, E>) => Result<B, E>;
+    <E, A, B>(self: Result<A, E>, f: (a: A) => B): Result<B, E>;
+};
+
+// @public
+const map: {
+    <A, B>(f: (a: A) => B): (self: ReadonlyRef<A>) => ReadonlyRef<B>;
+    <A, B>(self: ReadonlyRef<A>, f: (a: A) => B): ReadonlyRef<B>;
+};
+
+// @public (undocumented)
+function mapResult<R extends Atom_2<Result<Top, Top>>, B>(f: (_: Result.Success<Type<R>>) => B): (self: R) => With<R, Result<B, Result.Failure<Type<R>>>>;
+
+// @public (undocumented)
+function mapResult<R extends Atom_2<Result<Top, Top>>, B>(self: R, f: (_: Result.Success<Type<R>>) => B): With<R, Result<B, Result.Failure<Type<R>>>>;
+
+// @public
+const match: {
+    <A, E, X, Y, Z>(options: {
+        readonly onInitial: (_: Initial<A, E>) => X;
+        readonly onFailure: (_: Failure$1<A, E>) => Y;
+        readonly onSuccess: (_: Success$1<A, E>) => Z;
+    }): (self: Result<A, E>) => X | Y | Z;
+    <A, E, X, Y, Z>(self: Result<A, E>, options: {
+        readonly onInitial: (_: Initial<A, E>) => X;
+        readonly onFailure: (_: Failure$1<A, E>) => Y;
+        readonly onSuccess: (_: Success$1<A, E>) => Z;
+    }): X | Y | Z;
+};
+
+// @public
+const matchWithError: {
+    <A, E, W, X, Y, Z>(options: {
+        readonly onInitial: (_: Initial<A, E>) => W;
+        readonly onError: (error: E, _: Failure$1<A, E>) => X;
+        readonly onDefect: (defect: Top, _: Failure$1<A, E>) => Y;
+        readonly onSuccess: (_: Success$1<A, E>) => Z;
+    }): (self: Result<A, E>) => W | X | Y | Z;
+    <A, E, W, X, Y, Z>(self: Result<A, E>, options: {
+        readonly onInitial: (_: Initial<A, E>) => W;
+        readonly onError: (error: E, _: Failure$1<A, E>) => X;
+        readonly onDefect: (defect: Top, _: Failure$1<A, E>) => Y;
+        readonly onSuccess: (_: Success$1<A, E>) => Z;
+    }): W | X | Y | Z;
+};
+
+// @public
+const matchWithWaiting: {
+    <A, E, W, X, Y, Z>(options: {
+        readonly onWaiting: (_: Result<A, E>) => W;
+        readonly onError: (error: E, _: Failure$1<A, E>) => X;
+        readonly onDefect: (defect: Top, _: Failure$1<A, E>) => Y;
+        readonly onSuccess: (_: Success$1<A, E>) => Z;
+    }): (self: Result<A, E>) => W | X | Y | Z;
+    <A, E, W, X, Y, Z>(self: Result<A, E>, options: {
+        readonly onWaiting: (_: Result<A, E>) => W;
+        readonly onError: (error: E, _: Failure$1<A, E>) => X;
+        readonly onDefect: (defect: Top, _: Failure$1<A, E>) => Y;
+        readonly onSuccess: (_: Success$1<A, E>) => Z;
+    }): W | X | Y | Z;
+};
+
+// @public (undocumented)
+const modify$1: {
+    <R, W, A>(atom: Writable<R, W>, f: ModifyFunction<R, W, A>): (self: Registry) => A;
+    <R, W, A>(self: Registry, atom: Writable<R, W>, f: ModifyFunction<R, W, A>): A;
+};
+
+// @public
+const modify: {
+    <R, W, A>(f: (_: R) => [A, W]): (self: Writable<R, W>) => Effect.Effect<A, never, Current>;
+    <R, W, A>(self: Writable<R, W>, f: (_: R) => [A, W]): Effect.Effect<A, never, Current>;
+};
+
+// @public
+type ModifyFunction<R, W, A> = (_: R) => [returnValue: A, nextValue: W];
+
+// @public
+const mount$1: {
+    <A>(atom: Atom_2<A>): (self: Registry) => Effect.Effect<void, never, Scope.Scope>;
+    <A>(self: Registry, atom: Atom_2<A>): Effect.Effect<void, never, Scope.Scope>;
+};
+
+// @public
+const mount: <A>(self: Atom_2<A>) => Effect.Effect<void, never, Current | Scope.Scope>;
+
+// @public
+interface Node<A = unknown> {
+    // (undocumented)
+    readonly atom: Atom_2<A>;
+    // (undocumented)
+    readonly children: ReadonlySet<Node>;
+    // (undocumented)
+    currentState(): 'uninitialized' | 'stale' | 'valid' | 'removed';
+    // (undocumented)
+    readonly listeners: ReadonlySet<() => void>;
+    readonly parents: ReadonlySet<Node>;
+    // (undocumented)
+    readonly value: () => A;
+}
+
+// @public
+const now: (self: Registry) => number;
+
+// @public
+const optimistic: <A>(self: Atom_2<A>) => Writable<A, Atom_2<Result<A, Top>>>;
+
+// @public
+const optimisticFn: {
+    <A, W, XA, XE, OW = void>(options: {
+        readonly reducer: (current: NoInfer<A>, update: OW) => NoInfer<W>;
+        readonly fn: AtomResultFn<OW, XA, XE> | ((set: (result: NoInfer<W>) => void) => AtomResultFn<OW, XA, XE>);
+    }): (self: Writable<A, Atom_2<Result<W, Top>>>) => AtomResultFn<OW, XA, XE>;
+    <A, W, XA, XE, OW = void>(self: Writable<A, Atom_2<Result<W, Top>>>, options: {
+        readonly reducer: (current: NoInfer<A>, update: OW) => NoInfer<W>;
+        readonly fn: AtomResultFn<OW, XA, XE> | ((set: (result: NoInfer<W>) => void) => AtomResultFn<OW, XA, XE>);
+    }): AtomResultFn<OW, XA, XE>;
+};
+
+// @public
+interface PreloadRefused {
+    // (undocumented)
+    readonly issue: string;
+    // (undocumented)
+    readonly key: string | undefined;
+}
+
+// @public
+const prop: {
+    <A, K extends keyof A>(prop: K): (self: AtomRef<A>) => AtomRef<A[K]>;
+    <A, K extends keyof A>(self: AtomRef<A>, prop: K): AtomRef<A[K]>;
+};
+
+// @public
+const pull: {
+    <A, E>(options?: {
+        readonly disableAccumulation?: boolean | undefined;
+    }): (create: ((get: AtomContext) => Stream.Stream<A, E, Current>) | Stream.Stream<A, E, Current>) => Writable<PullResult<A, E>, void>;
+    <A, E>(create: ((get: AtomContext) => Stream.Stream<A, E, Current>) | Stream.Stream<A, E, Current>, options?: {
+        readonly disableAccumulation?: boolean | undefined;
+    }): Writable<PullResult<A, E>, void>;
+};
+
+// @public
+type PullResult<A, E = never> = Result<{
+    readonly done: boolean;
+    readonly items: Arr.NonEmptyReadonlyArray<A>;
+}, E | Cause.NoSuchElementError>;
+
+// @public
+type PullSuccess<T extends AnyAtom> = T extends Atom_2<PullResult<infer A, infer _>> ? A : never;
+
+// @public
+const push: {
+    <A>(item: A): (self: Collection<A>) => Collection<A>;
+    <A>(self: Collection<A>, item: A): Collection<A>;
+};
+
+// @public
+type ReactivityAtom = Atom_2<Result<Reactivity.Reactivity>>;
+
+// @public
+type ReactivityKeys<K = unknown> = readonly K[] | ReadonlyRecord<string, readonly K[]>;
+
+// @public
+interface Read extends Blueprint.Target {
+    // (undocumented)
+    readonly target: (get: AtomContext) => ValueOf<this['Index']>;
+}
+
+// @public
+const readable: {
+    <A>(read: (get: AtomContext) => A, refresh?: Refresh): Atom_2<A>;
+    (refresh?: Refresh): <A>(read: (get: AtomContext) => A) => Atom_2<A>;
+};
+
+// @public
+type ReadonlyRef<A> = Handle.Handle<typeof TypeId, RefProtocol, ReadonlyRefSlot, A>;
+
+// @public
+interface ReadonlyRefEngine<A> {
+    // (undocumented)
+    equals(that: Equal$1): boolean;
+    // (undocumented)
+    hash(): number;
+    // (undocumented)
+    map<B>(f: (a: A) => B): ReadonlyRef<B>;
+    // (undocumented)
+    subscribe(f: (a: A) => void): () => void;
+    // (undocumented)
+    value(): A;
+}
+
+// @public
+interface ReadonlyRefSlot extends Handle.Indexed {
+    // (undocumented)
+    readonly slot: ReadonlyRefEngine<this['Index']>;
+}
+
+// @public
+const recordRefusal: {
+    (refusal: PreloadRefused): (self: Registry) => void;
+    (self: Registry, refusal: PreloadRefused): void;
+};
+
+// @public
+interface RefProtocol {
+    // (undocumented)
+    readonly [Equal.symbol]: (that: Equal$1) => boolean;
+    // (undocumented)
+    readonly [Hash.symbol]: () => number;
+}
+
+// @public
+const refresh$1: {
+    <A>(atom: Atom_2<A>): (self: Registry) => void;
+    <A>(self: Registry, atom: Atom_2<A>): void;
+};
+
+// @public
+type Refresh = (f: <A>(atom: Atom_2<A>) => void) => void;
+
+// @public
+const refresh: <A>(self: Atom_2<A>) => Effect.Effect<void, never, Current>;
+
+// @public
+const refreshOnWindowFocus: <A extends AnyAtom>(self: A) => WithoutSerializable<A>;
+
+// @public
+const refusals: (self: Registry) => ReadonlyArray<PreloadRefused>;
+
+// @public
+interface Registry extends Handle.Handle<TypeId$2, Record<never, never>, RegistryEngine> {}
+
+// @public (undocumented)
+namespace registry_handle_d_exports {
+    export { Current, DehydratedAtom, DehydratedAtomValue, HydrationEntry, ModifyFunction, Node, PreloadRefused, Registry, RegistryEngine, RegistryMakeOptions, TypeId$2 as TypeId, batch$1 as batch, dehydrate, dispose, get$2 as get, getNodes, getRaw, getResult$1 as getResult, getServerValue, hydrate, isRegistry, layer, make$2 as make, modify$1 as modify, mount$1 as mount, now, recordRefusal, refresh$1 as refresh, refusals, reset, scheduleTimer, set$2 as set, setInitialValue, setSerializable, storage, subscribe$1 as subscribe, toStream$1 as toStream, toStreamResult$1 as toStreamResult, update$2 as update };
+}
+
+// @public
+interface RegistryEngine {
+    // (undocumented)
+    batchOn(f: () => void): void;
+    // (undocumented)
+    dispose(): void;
+    // (undocumented)
+    get<A>(atom: Atom_2<A>): A;
+    // (undocumented)
+    getNodes(): ReadonlyMap<Atom_2 | string, Node>;
+    // (undocumented)
+    getRaw<A>(atom: Atom_2<A>): Option.Option<A>;
+    // (undocumented)
+    readonly handle: Registry;
+    // (undocumented)
+    modify<R, W, A>(atom: Writable<R, W>, f: ModifyFunction<R, W, A>): A;
+    // (undocumented)
+    mount<A>(atom: Atom_2<A>): () => void;
+    // (undocumented)
+    readonly now: () => number;
+    // (undocumented)
+    refresh<A>(atom: Atom_2<A>): void;
+    // (undocumented)
+    refusals(): {
+        readonly entries: Array<PreloadRefused>;
+    };
+    // (undocumented)
+    reset(): void;
+    // (undocumented)
+    readonly scheduler: Scheduler;
+    // (undocumented)
+    readonly scheduleTimer: (f: () => void, delayMillis: number) => () => void;
+    // (undocumented)
+    set<R, W>(atom: Writable<R, W>, value: W): void;
+    // (undocumented)
+    setInitialValue<A>(atom: Atom_2<A>, value: A): void;
+    // (undocumented)
+    setSerializable<T = unknown>(key: string, encoded: T): void;
+    // (undocumented)
+    storageFor<I, A>(key: Context.Key<I, A>, make: LazyArg<A>): A;
+    // (undocumented)
+    subscribe<A>(atom: Atom_2<A>, f: (_: A) => void, options?: {
+        readonly immediate?: boolean;
+    }): () => void;
+    // (undocumented)
+    update<R, W>(atom: Writable<R, W>, f: (_: R) => W): void;
+}
+
+// @public
+type RegistryMakeOptions = {
+    readonly initialValues?: Iterable<readonly [Atom_2, Top]> | undefined;
+    readonly scheduleTask?: ((f: () => void) => () => void) | undefined;
+    readonly timeoutResolution?: number | undefined;
+    readonly defaultIdleTTL?: number | undefined;
+    readonly now?: (() => number) | undefined;
+    readonly scheduleTimer?: ((f: () => void, delayMillis: number) => () => void) | undefined;
+};
+
+// @public
+interface RegistryRuntimeFactory extends RuntimeFactory {
+    // (undocumented)
+    readonly memoMap: Atom_2<Layer.MemoMap>;
+}
+
+// @public
+const remove: {
+    <A>(ref: AtomRef<A>): (self: Collection<A>) => Collection<A>;
+    <A>(self: Collection<A>, ref: AtomRef<A>): Collection<A>;
+};
+
+// @public
+const replacePrevious: {
+    <R extends Result<Top, Top>, XE, A>(previous: Option.Option<Result<A, XE>>): (self: R) => With$1<R, A, Result.Failure<R>>;
+    <R extends Result<Top, Top>, XE, A>(self: R, previous: Option.Option<Result<A, XE>>): With$1<R, A, Result.Failure<R>>;
+};
+
+// @public
+const Reset: unique symbol;
+
+// @public (undocumented)
+type Reset = typeof Reset;
+
+// @public
+const reset: (self: Registry) => void;
+
+// @public
+type ResponseByMode<Success, ResponseMode extends HttpApiEndpoint.ClientResponseMode> = [ResponseMode] extends ['decoded-and-response'] ? [Success, HttpClientResponse] : [ResponseMode] extends ['response-only'] ? HttpClientResponse : Success;
+
+// @public
+namespace Result {
+    type Failure<R> = R extends Result<infer _, infer E> ? E : never;
+    interface Proto<A, E> extends Pipeable {
+        // (undocumented)
+        readonly [TypeId$3]: {
+            readonly E: (_: never) => E;
+            readonly A: (_: never) => A;
+        };
+        // (undocumented)
+        readonly waiting: boolean;
+    }
+    type Success<R> = R extends Result<infer A, infer _> ? A : never;
+}
+
+// @public
+type Result<A, E = never> = Initial<A, E> | Success$1<A, E> | Failure$1<A, E>;
+
+// @public
+interface RuntimeBinding {
+    // (undocumented)
+    readonly bound: (self: Atom_2) => ErasedRuntime;
+    // (undocumented)
+    readonly build: (self: Atom_2) => ErasedRuntime;
+}
+
+// @public
+type RuntimeErrorOf<X> = ValueOf<X> extends Result<infer _, infer E> ? E : never;
+
+// @public
+interface RuntimeFactory {
+    // (undocumented)
+    <R, E>(create: Layer.Layer<R, E, Top> | ((get: AtomContext) => Layer.Layer<R, E, Top>)): AtomRuntime<R, E>;
+    // (undocumented)
+    readonly addGlobalLayer: <A, E>(layer: Layer.Layer<A, E, Current | Reactivity.Reactivity>) => void;
+    readonly withReactivity: (keys: readonly Top[] | ReadonlyRecord<string, readonly Top[]>) => <A extends Atom_2<Top>>(atom: A) => A;
+}
+
+// @public
+interface RuntimeMembers<R, ER> {
+    // (undocumented)
+    readonly atom: {
+        <A, E>(create: (get: AtomContext) => Effect.Effect<A, E, Scope.Scope | R | Current | Reactivity.Reactivity>, options?: {
+            readonly initialValue?: A;
+            readonly uninterruptible?: boolean | undefined;
+        }): Atom_2<Result<A | Context.Context<R>, E | ER | Cause.NoSuchElementError>>;
+        <A, E>(effect: Effect.Effect<A, E, Scope.Scope | R | Current | Reactivity.Reactivity>, options?: {
+            readonly initialValue?: A;
+            readonly uninterruptible?: boolean | undefined;
+        }): Atom_2<Result<A | Context.Context<R>, E | ER | Cause.NoSuchElementError>>;
+        <A, E>(create: (get: AtomContext) => Stream.Stream<A, E, Current | Reactivity.Reactivity | R>, options?: {
+            readonly initialValue?: A;
+        }): Atom_2<Result<A | Context.Context<R>, E | ER | Cause.NoSuchElementError>>;
+        <A, E>(stream: Stream.Stream<A, E, Current | Reactivity.Reactivity | R>, options?: {
+            readonly initialValue?: A;
+        }): Atom_2<Result<A | Context.Context<R>, E | ER | Cause.NoSuchElementError>>;
+    };
+    // (undocumented)
+    readonly factory: RuntimeFactory;
+    // (undocumented)
+    readonly fn: {
+        <Arg>(): {
+            <E, A>(fn: (arg: Arg, get: FnContext) => Effect.Effect<A, E, Scope.Scope | Current | Reactivity.Reactivity | R>, options?: {
+                readonly initialValue?: A | undefined;
+                readonly reactivityKeys?: readonly Top[] | ReadonlyRecord<string, readonly Top[]> | undefined;
+                readonly concurrent?: boolean | undefined;
+            }): AtomResultFn<Arg, A, E | ER> | AnyAtomResultFn;
+            <E, A>(fn: (arg: Arg, get: FnContext) => Stream.Stream<A, E, Current | Reactivity.Reactivity | R>, options?: {
+                readonly initialValue?: A | undefined;
+                readonly reactivityKeys?: readonly Top[] | ReadonlyRecord<string, readonly Top[]> | undefined;
+                readonly concurrent?: boolean | undefined;
+            }): AtomResultFn<Arg, A, E | ER | Cause.NoSuchElementError> | AnyAtomResultFn;
+        };
+        <E, A, Arg = void>(fn: (arg: Arg, get: FnContext) => Effect.Effect<A, E, Scope.Scope | Current | Reactivity.Reactivity | R>, options?: {
+            readonly initialValue?: A | undefined;
+            readonly reactivityKeys?: readonly Top[] | ReadonlyRecord<string, readonly Top[]> | undefined;
+            readonly concurrent?: boolean | undefined;
+        }): AtomResultFn<Arg, A, E | ER> | AnyAtomResultFn;
+        <E, A, Arg = void>(fn: (arg: Arg, get: FnContext) => Stream.Stream<A, E, Current | Reactivity.Reactivity | R>, options?: {
+            readonly initialValue?: A | undefined;
+            readonly reactivityKeys?: readonly Top[] | ReadonlyRecord<string, readonly Top[]> | undefined;
+            readonly concurrent?: boolean | undefined;
+        }): AtomResultFn<Arg, A, E | ER | Cause.NoSuchElementError> | AnyAtomResultFn;
+    };
+    // (undocumented)
+    readonly layer: Atom_2<Layer.Layer<R, ER, Top>>;
+    // (undocumented)
+    readonly pull: <A, E>(create: ((get: AtomContext) => Stream.Stream<A, E, R | Current | Reactivity.Reactivity>) | Stream.Stream<A, E, R | Current | Reactivity.Reactivity>, options?: {
+        readonly disableAccumulation?: boolean;
+        readonly initialValue?: readonly A[];
+    }) => Writable<PullResult<A | Context.Context<R>, E | ER | Cause.NoSuchElementError>, void>;
+    // (undocumented)
+    readonly subscriptionRef: <A, E>(create: Effect.Effect<SubscriptionRef.SubscriptionRef<A>, E, Scope.Scope | R | Current | Reactivity.Reactivity> | ((get: AtomContext) => Effect.Effect<SubscriptionRef.SubscriptionRef<A>, E, Scope.Scope | R | Current | Reactivity.Reactivity>)) => Writable<Result<A | Context.Context<R>, E | ER | Cause.NoSuchElementError>, A>;
+}
+
+// @public
+interface RuntimeOps extends AtomOps {
+    // (undocumented)
+    readonly atom: RuntimeTarget<'atom'>;
+    // (undocumented)
+    readonly factory: RuntimeTarget<'factory'>;
+    // (undocumented)
+    readonly fn: RuntimeTarget<'fn'>;
+    // (undocumented)
+    readonly layer: RuntimeTarget<'layer'>;
+    // (undocumented)
+    readonly pull: RuntimeTarget<'pull'>;
+    // (undocumented)
+    readonly subscriptionRef: RuntimeTarget<'subscriptionRef'>;
+}
+
+// @public
+interface RuntimeTarget<K extends keyof ErasedRuntime> extends Blueprint.Target {
+    // (undocumented)
+    readonly target: RuntimeMembers<ServicesOf<this['Index']>, RuntimeErrorOf<this['Index']>>[K];
+}
+
+// @public
+const scheduleTimer: {
+    (f: () => void, delayMillis: number): (self: Registry) => () => void;
+    (self: Registry, f: () => void, delayMillis: number): () => void;
+};
+
+// @public
+interface Schema<Success extends Schema_.Constraint, Error extends Schema_.Constraint> extends Schema_.declareConstructor<Result<(Success | typeof Schema_.Never)['Type'], (Error | typeof Schema_.Never)['Type']>, Result<(Success | typeof Schema_.Never)['Encoded'], (Error | typeof Schema_.Never)['Encoded']>, readonly [Success | typeof Schema_.Never, Schema_.Cause<Error | typeof Schema_.Never, Schema_.Defect>]> {
+    // (undocumented)
+    readonly error: Error | typeof Schema_.Never;
+    // (undocumented)
+    readonly success: Success | typeof Schema_.Never;
+}
+
+// @public
+const Schema: <A extends Schema_.Constraint = typeof Schema_.Never, E extends Schema_.Constraint = typeof Schema_.Never>(options: {
+    readonly success?: A | undefined;
+    readonly error?: E | undefined;
+}) => Schema<A, E>;
+
+// @public
+const schemaCodec: {
+    (error: Schema_.Top): (success: Schema_.Top) => Schema<Schema_.Top, Schema_.Top>;
+    (success: Schema_.Top, error: Schema_.Top): Schema<Schema_.Top, Schema_.Top>;
+};
+
+// @public
+type SchemaOf<Args> = Args extends readonly [SerializableOptions<infer S>] ? S : never;
+
+// @public
+function searchParam<S extends StringCodec = never>(options?: {
+    readonly schema?: S | undefined;
+}): (name: string) => Writable<[S] extends [never] ? string : Option.Option<S['Type']>>;
+
+// @public (undocumented)
+function searchParam<S extends StringCodec = never>(name: string, options?: {
+    readonly schema?: S | undefined;
+}): Writable<[S] extends [never] ? string : Option.Option<S['Type']>>;
+
+// @public
+interface Serializable<S extends Schema_.Constraint> {
+    // (undocumented)
+    readonly spec: {
+        readonly serializable: SerializableSpec<S>;
+    };
+}
+
+// @public
+const serializable: {
+    <S extends Schema_.Constraint>(options: SerializableOptions<S>): <R extends Atom_2>(self: R) => R & Serializable<S>;
+    <R extends Atom_2, S extends Schema_.Constraint>(self: R, options: SerializableOptions<S>): R & Serializable<S>;
+};
+
+// @public
+type SerializableJson = string | number | boolean | null | ReadonlyArray<SerializableJson> | {
+    readonly [key: string]: SerializableJson;
+};
+
+// @public
+interface SerializableOptions<S extends Schema_.Constraint = Schema_.Constraint> {
+    // (undocumented)
+    readonly key: string;
+    // (undocumented)
+    readonly schema: S;
+}
+
+// @public
+interface SerializableSpec<S extends Schema_.Constraint = Schema_.Constraint> {
+    // (undocumented)
+    readonly codecJson: Schema_.toCodecJson<S>;
+    // (undocumented)
+    readonly key: string;
+}
+
+// @public
+type ServerRead<A> = (get: <A2>(atom: Atom_2<A2>) => A2) => A;
+
+// @public
+interface ServerValue extends Blueprint.Target {
+    // (undocumented)
+    readonly target: ServerRead<ValueOf<this['Index']>> | undefined;
+}
+
+// @public
+const Service$1: <Self>() => <const Id extends string, ApiId extends string, Groups extends HttpApiGroup.Constraint>(id: Id, options: {
+    readonly api: HttpApi.HttpApi<ApiId, Groups>;
+    readonly httpClient: Layer.Layer<HttpApiGroup.ClientServices<Groups> | HttpApiGroup.MiddlewareClient<Groups> | HttpClient.HttpClient> | ((get: AtomContext) => Layer.Layer<HttpApiGroup.ClientServices<Groups> | HttpApiGroup.MiddlewareClient<Groups> | HttpClient.HttpClient>);
+    readonly transformClient?: ((client: HttpClient.HttpClient) => HttpClient.HttpClient) | undefined;
+    readonly transformResponse?: ((effect: Effect.Effect<Top, Top, Top>) => Effect.Effect<Top, Top, Top>) | undefined;
+    readonly baseUrl?: URL | string | undefined;
+    readonly runtime?: RuntimeFactory | undefined;
+}) => AtomHttpApiClient<Self, Id, Groups>;
+
+// @public
+const Service: <Self>() => <const Id extends string, Rpcs extends Rpc.Any, ER, RM = RpcClient.Protocol | Rpc.MiddlewareClient<NoInfer<Rpcs>> | Rpc.ServicesClient<NoInfer<Rpcs>>>(id: Id, options: {
+    readonly group: RpcGroup.RpcGroup<Rpcs>;
+    readonly protocol: Layer.Layer<Exclude<NoInfer<RM>, Scope.Scope>, ER> | ((get: AtomContext) => Layer.Layer<Exclude<NoInfer<RM>, Scope.Scope>, ER>);
+    readonly spanPrefix?: string | undefined;
+    readonly spanAttributes?: Record<string, Top> | undefined;
+    readonly generateRequestId?: (() => RequestId) | undefined;
+    readonly disableTracing?: boolean | undefined;
+    readonly makeEffect?: Effect.Effect<RpcClient.RpcClient.Flat<Rpcs, RpcClientError>, never, RM | RpcClient.Protocol | Rpc.MiddlewareClient<Rpcs> | Scope.Scope> | undefined;
+    readonly runtime?: RuntimeFactory | undefined;
+}) => AtomRpcClient<Self, Id, Rpcs>;
+
+// @public
+type ServicesOf<X> = ValueOf<X> extends Result<Context.Context<infer R>, infer _> ? R : never;
+
+// @public
+const set$1: {
+    <W>(value: W): <R>(self: Writable<R, W>) => Effect.Effect<void, never, Current>;
+    <R, W>(self: Writable<R, W>, value: W): Effect.Effect<void, never, Current>;
+};
+
+// @public
+const set$2: {
+    <R, W>(atom: Writable<R, W>, value: W): (self: Registry) => void;
+    <R, W>(self: Registry, atom: Writable<R, W>, value: W): void;
+};
+
+// @public
+const set: {
+    <A>(value: A): (self: AtomRef<A>) => AtomRef<A>;
+    <A>(self: AtomRef<A>, value: A): AtomRef<A>;
+};
+
+// @public
+interface SetIdleTTL extends Blueprint.Step<readonly [duration: Duration.Input]> {
+    // (undocumented)
+    readonly last: (duration: Duration.Input) => <A extends Atom_2>(self: A) => A;
+}
+
+// @public
+const setIdleTTL: {
+    (duration: Duration.Input): <A extends Atom_2>(self: A) => A;
+    <A extends Atom_2>(self: A, duration: Duration.Input): A;
+};
+
+// @public
+const setInitialValue: {
+    <A>(atom: Atom_2<A>, value: A): (self: Registry) => void;
+    <A>(self: Registry, atom: Atom_2<A>, value: A): void;
+};
+
+// @public
+interface SetLazy extends Blueprint.Step<readonly [lazy: boolean]> {
+    // (undocumented)
+    readonly last: (lazy: boolean) => <A extends Atom_2>(self: A) => A;
+}
+
+// @public
+const setLazy: {
+    (lazy: boolean): <A extends Atom_2>(self: A) => A;
+    <A extends Atom_2>(self: A, lazy: boolean): A;
+};
+
+// @public
+const setSerializable: {
+    <T = unknown>(key: string, encoded: T): (self: Registry) => void;
+    <T = unknown>(self: Registry, key: string, encoded: T): void;
+};
+
+// @public
+interface SharedRuntimeFactory extends RuntimeFactory {
+    // (undocumented)
+    readonly memoMap: Layer.MemoMap;
+}
+
+// @public
+const storage: {
+    <I, A>(key: Context.Key<I, A>, make: LazyArg<A>): (self: Registry) => A;
+    <I, A>(self: Registry, key: Context.Key<I, A>, make: LazyArg<A>): A;
+};
+
+// @public
+type StringCodec<Type = unknown, Encoded extends string = string> = Schema_.ConstraintCodec<Type, Encoded>;
+
+// @public
+const subscribe$1: {
+    <A>(atom: Atom_2<A>, f: (_: A) => void, options?: {
+        readonly immediate?: boolean;
+    }): (self: Registry) => () => void;
+    <A>(self: Registry, atom: Atom_2<A>, f: (_: A) => void, options?: {
+        readonly immediate?: boolean;
+    }): () => void;
+};
+
+// @public
+const subscribe: {
+    <A>(f: (a: A) => void): (self: ReadonlyRef<A>) => () => void;
+    <A>(self: ReadonlyRef<A>, f: (a: A) => void): () => void;
+};
+
+// @public
+const subscriptionRef: {
+    <A>(ref: SubscriptionRef.SubscriptionRef<A> | ((get: AtomContext) => SubscriptionRef.SubscriptionRef<A>)): Writable<A> | Writable<Top, Top>;
+    <A, E>(effect: Effect.Effect<SubscriptionRef.SubscriptionRef<A>, E, Scope.Scope | Current> | ((get: AtomContext) => Effect.Effect<SubscriptionRef.SubscriptionRef<A>, E, Scope.Scope | Current>)): Writable<Result<A, E | Cause.NoSuchElementError>, A> | Writable<Top, Top>;
+};
+
+// @public
+interface Success$1<A, E = never> extends Result.Proto<A, E>, SuccessTag {
+    // (undocumented)
+    readonly timestamp: number;
+    // (undocumented)
+    readonly value: A;
+}
+
+// @public
+type Success<T extends AnyAtom> = T extends Atom_2<Result<infer A, infer _>> ? A : never;
+
+// @public
+const success: <A, E = never>(value: A) => Success$1<A, E>;
+
+// @public (undocumented)
+const SuccessTag: {
+    readonly _tag: 'Success';
+};
+
+// @public (undocumented)
+type SuccessTag = typeof SuccessTag;
+
+// @public
+const successWith: {
+    <A, E = never>(options: {
+        readonly waiting?: boolean | undefined;
+        readonly timestamp?: number | undefined;
+    }): (value: A) => Success$1<A, E>;
+    <A, E = never>(value: A, options: {
+        readonly waiting?: boolean | undefined;
+        readonly timestamp?: number | undefined;
+    }): Success$1<A, E>;
+};
+
+// @public
+const swr: {
+    (options: {
+        readonly staleTime: Duration.Input;
+        readonly revalidateOnMount?: boolean | undefined;
+        readonly revalidateOnFocus?: boolean | 'always' | undefined;
+        readonly focusSignal?: Atom_2<Top> | undefined;
+    }): <R extends Atom_2<Result<Top, Top>>>(self: R) => WithoutSerializable<R>;
+    <R extends Atom_2<Result<Top, Top>>>(self: R, options: {
+        readonly staleTime: Duration.Input;
+        readonly revalidateOnMount?: boolean | undefined;
+        readonly revalidateOnFocus?: boolean | 'always' | undefined;
+        readonly focusSignal?: Atom_2<Top> | undefined;
+    }): WithoutSerializable<R>;
+};
+
+// @public
+const toArray: <A>(self: Collection<A>) => A[];
+
+// @public
+const toExit: {
+    <A, E>(self: Success$1<A, E> | Failure$1<A, E>): Exit.Exit<A, E>;
+    <A, E>(self: Result<A, E>): Exit.Exit<A, E | Cause.NoSuchElementError>;
+};
+
+// @public
+type Top<A = unknown> = A;
+
+// @public
+const toStream$1: {
+    <A>(atom: Atom_2<A>): (self: Registry) => Stream.Stream<A>;
+    <A>(self: Registry, atom: Atom_2<A>): Stream.Stream<A>;
+};
+
+// @public
+const toStream: <A>(self: Atom_2<A>) => Stream.Stream<A, never, Current>;
+
+// @public
+const toStreamResult$1: {
+    <A, E>(atom: Atom_2<Result<A, E>>): (self: Registry) => Stream.Stream<A, E>;
+    <A, E>(self: Registry, atom: Atom_2<Result<A, E>>): Stream.Stream<A, E>;
+};
+
+// @public
+const toStreamResult: <A, E>(self: Atom_2<Result<A, E>>) => Stream.Stream<A, E, Current>;
+
+// @public
+const touch: <A extends Result<Top, Top>>(result: A) => A;
+
+// @public
+const transform: {
+    <R extends Atom_2, B>(f: (get: AtomContext, atom: R) => B, options?: {
+        readonly initialValueTarget?: Atom_2<B> | undefined;
+    }): (self: R) => With<R, B>;
+    <R extends Atom_2, B>(self: R, f: (get: AtomContext, atom: R) => B, options?: {
+        readonly initialValueTarget?: Atom_2<B> | undefined;
+    }): With<R, B>;
+};
+
+// @public
+type Type<T extends Atom_2> = T extends {
+    readonly read: (get: AtomContext) => infer A;
+} ? A : never;
+
+// @public
+const TypeId$1: unique symbol;
+
+// @public
+type TypeId$1 = typeof TypeId$1;
+
+// @public
+const TypeId$2: unique symbol;
+
+// @public
+type TypeId$2 = typeof TypeId$2;
+
+// @public
+type TypeId$3 = '~effect-atom/atom/Result';
+
+// @public
+const TypeId$3: TypeId$3;
+
+// @public
+const TypeId: unique symbol;
+
+// @public
+type TypeId = typeof TypeId;
+
+// @public
+const update$1: {
+    <R, W>(f: (_: R) => W): (self: Writable<R, W>) => Effect.Effect<void, never, Current>;
+    <R, W>(self: Writable<R, W>, f: (_: R) => W): Effect.Effect<void, never, Current>;
+};
+
+// @public
+const update$2: {
+    <R, W>(atom: Writable<R, W>, f: (_: R) => W): (self: Registry) => void;
+    <R, W>(self: Registry, atom: Writable<R, W>, f: (_: R) => W): void;
+};
+
+// @public
+const update: {
+    <A>(f: (value: A) => A): (self: AtomRef<A>) => AtomRef<A>;
+    <A>(self: AtomRef<A>, f: (value: A) => A): AtomRef<A>;
+};
+
+// @public
+const value: <A, E>(self: Result<A, E>) => Option.Option<A>;
+
+// @public
+type ValueOf<X> = X extends {
+    readonly Value: infer A;
+} ? A : never;
+
+// @public
+const waiting: {
+    <R extends Result<Top, Top>>(options?: {
+        readonly touch?: boolean | undefined;
+    }): (self: R) => R;
+    <R extends Result<Top, Top>>(self: R, options?: {
+        readonly touch?: boolean | undefined;
+    }): R;
+};
+
+// @public
+const waitingFrom: <A, E>(previous: Option.Option<Result<A, E>>) => Result<A, E>;
+
+// @public
+const windowFocusSignal: Atom_2<number>;
+
+// @public
+type With$1<R extends Result<Top, Top>, A, E> = R extends Initial<infer _A, infer _E> ? Initial<A, E> : R extends Success$1<infer _A, infer _E> ? Success$1<A, E> : R extends Failure$1<infer _A, infer _E> ? Failure$1<A, E> : never;
+
+// @public
+type With<R extends Atom_2, B> = R extends {
+    readonly write: (ctx: never, value: infer W) => void;
+} ? Writable<B, W> : Atom_2<B>;
+
+// @public
+interface WithEquality extends Blueprint.Operation {
+    // (undocumented)
+    readonly last: <T extends Atom_2>(equals: (value: Type<T>, next: Type<T>) => boolean) => (self: T) => T;
+    // (undocumented)
+    readonly lastFirst: never;
+    // (undocumented)
+    readonly lastRest: readonly [];
+    // (undocumented)
+    readonly out: this['Self'];
+    // (undocumented)
+    readonly params: readonly [equals: Equivalent<ValueOf<this['Index']>>['bivariant']];
+}
+
+// @public
+const withEquality: {
+    <T extends Atom_2>(equals: (value: Type<T>, next: Type<T>) => boolean): (self: T) => T;
+    <T extends Atom_2>(self: T, equals: (value: Type<T>, next: Type<T>) => boolean): T;
+};
+
+// @public
+const withFallback: {
+    <E2, A2>(fallback: Atom_2<Result<A2, E2>>): <R extends Atom_2<Result<Top, Top>>>(self: R) => With<R, Result<Top, Top> | Result<A2, E2>>;
+    <R extends Atom_2<Result<Top, Top>>, A2, E2>(self: R, fallback: Atom_2<Result<A2, E2>>): With<R, Result<Top, Top> | Result<A2, E2>>;
+};
+
+// @public
+interface WithLabel extends Blueprint.Step<readonly [name: string]> {
+    // (undocumented)
+    readonly last: (name: string) => <A extends Atom_2>(self: A) => A;
+}
+
+// @public
+const withLabel: {
+    (name: string): <A extends Atom_2>(self: A) => A;
+    <A extends Atom_2>(self: A, name: string): A;
+};
+
+// @public
+type WithoutSerializable<T extends Atom_2> = With<T, Type<T>>;
+
+// @public
+interface WithReactivity extends Blueprint.Operation {
+    // (undocumented)
+    readonly last: (keys: ReactivityKeys, reactivity: ReactivityAtom) => <A extends Atom_2>(self: A) => A;
+    // (undocumented)
+    readonly lastFirst: ReactivityKeys;
+    // (undocumented)
+    readonly lastRest: readonly [reactivity: ReactivityAtom];
+    // (undocumented)
+    readonly out: this['Self'];
+    // (undocumented)
+    readonly params: readonly [keys: ReactivityKeys, reactivity: ReactivityAtom];
+}
+
+// @public
+const withReactivity: (keys: readonly Top[] | ReadonlyRecord<string, readonly Top[]>) => <A extends Atom_2<Top>>(atom: A) => A;
+
+// @public
+const withRefresh: {
+    (duration: Duration.Input): <A extends Atom_2<Top>>(self: A) => WithoutSerializable<A>;
+    <A extends Atom_2<Top>>(self: A, duration: Duration.Input): WithoutSerializable<A>;
+};
+
+// @public
+interface WithServerValue extends Blueprint.Operation {
+    // (undocumented)
+    readonly last: <A extends Atom_2>(read: ServerRead<Type<A>>) => (self: A) => A;
+    // (undocumented)
+    readonly lastFirst: never;
+    // (undocumented)
+    readonly lastRest: readonly [];
+    // (undocumented)
+    readonly out: this['Self'];
+    // (undocumented)
+    readonly params: readonly [read: ServerRead<ValueOf<this['Index']>>];
+}
+
+// @public
+const withServerValue: {
+    <A extends Atom_2>(read: ServerRead<Type<A>>): (self: A) => A;
+    <A extends Atom_2>(self: A, read: ServerRead<Type<A>>): A;
+};
+
+// @public
+interface WithServerValueInitial extends Blueprint.Step<readonly []> {
+    // (undocumented)
+    readonly last: <A extends Atom_2<Result<Top, Top>>>(self: A) => A;
+}
+
+// @public
+const withServerValueInitial: <A extends Atom_2<Result<Top, Top>>>(self: A) => A;
+
+// @public
+type Writable<R, W = R> = Blueprint.Blueprint<TypeId$1, AtomSpec, WritableOps, {
+    readonly Value: R;
+    readonly Write: (value: W) => void;
+}>;
+
+// @public
+const writable: {
+    <R, W>(read: (get: AtomContext) => R, write: (ctx: WriteContext<R>, value: W) => void, refresh?: Refresh): Writable<R, W>;
+    <R, W>(write: (ctx: WriteContext<R>, value: W) => void, refresh?: Refresh): (read: (get: AtomContext) => R) => Writable<R, W>;
+};
+
+// @public
+interface WritableOps extends AtomOps {
+    // (undocumented)
+    readonly write: Write;
+}
+
+// @public
+interface Write extends Blueprint.Target {
+    // (undocumented)
+    readonly target: (ctx: WriteContext<ValueOf<this['Index']>>, value: WriteOf<this['Index']>) => void;
+}
+
+// @public
+interface WriteContext<A> {
+    // (undocumented)
+    get<T>(this: WriteContext<A>, atom: Atom_2<T>): T;
+    // (undocumented)
+    refreshSelf(this: WriteContext<A>): void;
+    // (undocumented)
+    readonly registry: Registry;
+    // (undocumented)
+    set<R, W>(this: WriteContext<A>, atom: Writable<R, W>, value: W): void;
+    // (undocumented)
+    setSelf(this: WriteContext<A>, a: A): void;
+}
+
+// @public
+type WriteOf<X> = X extends {
+    readonly Write: (value: infer W) => void;
+} ? W : never;
+
+// @public (undocumented)
+declare global {
+    interface ErrorConstructor {
+        stackTraceLimit: number;
+    }
 }
 
 // (No @packageDocumentation comment for this package)

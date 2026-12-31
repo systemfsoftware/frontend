@@ -4,10 +4,166 @@
 
 ```ts
 
+import { Atom } from '@systemfsoftware/effect-atom';
+import { Blueprint } from '@systemfsoftware/effect-cell-types';
+import { Context } from 'react';
+import * as Effect from 'effect/Effect';
+import { FC } from 'react';
+import type { FunctionComponentElement } from 'react';
+import type { ProviderProps } from 'react';
+import { ReactNode } from 'react';
+
+// @public (undocumented)
+type AnyAtom<Val = unknown> = Atom.Atom<Val>;
+
 // @public (undocumented)
 export namespace AtomReact {
     export { AnyAtom, FieldOf, ProviderOf, RegistryContext, RegistryProvider, RegistryProviderOptions, ScopedAtom, ScopedAtomContext, ScopedAtomIndex, ScopedAtomOps, ScopedAtomProvider, ScopedAtomSpec, ScopedAtomUse, TypeId, make, scheduleTask, useAtom, useAtomMount, useAtomRef, useAtomRefProp, useAtomRefPropValue, useAtomRefresh, useAtomSet, useAtomSetResult, useAtomSuspense, useAtomUpdate, useAtomValue, useRegistry };
 }
+
+// @public
+type FieldOf<X, K extends keyof ScopedAtomIndex> = (X & ScopedAtomIndex)[K];
+
+// @public
+const make: <A extends AnyAtom, Input = never>(f: (() => A) | ((input: Input) => A)) => ScopedAtom<A, Input>;
+
+// @public
+type ProviderOf<X> = [FieldOf<X, 'Input'>] extends [never] ? FC<{
+    readonly children?: ReactNode | undefined;
+}> : FC<{
+    readonly children?: ReactNode | undefined;
+    readonly value: FieldOf<X, 'Input'>;
+}>;
+
+// @public
+const RegistryContext: Context<Atom.Registry.Registry | undefined>;
+
+// @public
+const RegistryProvider: (options: RegistryProviderOptions) => FunctionComponentElement<ProviderProps<Atom.Registry.Registry | undefined>>;
+
+// @public
+type RegistryProviderOptions = {
+    readonly registry: Atom.Registry.Registry;
+    readonly children?: ReactNode | undefined;
+};
+
+// @public
+function scheduleTask(f: () => void): () => void;
+
+// @public
+type ScopedAtom<A extends AnyAtom, Input = never> = Blueprint.Blueprint<TypeId, ScopedAtomSpec, ScopedAtomOps, {
+    readonly Atom: A;
+    readonly Input: Input;
+}>;
+
+// @public
+interface ScopedAtomContext extends Blueprint.Target {
+    // (undocumented)
+    readonly target: Context<FieldOf<this['Index'], 'Atom'> | undefined>;
+}
+
+// @public
+interface ScopedAtomIndex {
+    // (undocumented)
+    readonly Atom: Atom.Top;
+    // (undocumented)
+    readonly Input: Atom.Top;
+}
+
+// @public
+interface ScopedAtomOps {
+    // (undocumented)
+    readonly Context: ScopedAtomContext;
+    // (undocumented)
+    readonly Provider: ScopedAtomProvider;
+    // (undocumented)
+    readonly use: ScopedAtomUse;
+}
+
+// @public
+interface ScopedAtomProvider extends Blueprint.Target {
+    // (undocumented)
+    readonly target: ProviderOf<this['Index']>;
+}
+
+// @public
+interface ScopedAtomSpec {
+    // (undocumented)
+    readonly Context: Atom.Top;
+    // (undocumented)
+    readonly factory: (() => AnyAtom) | ((input: never) => AnyAtom);
+    // (undocumented)
+    readonly Provider: Atom.Top;
+    // (undocumented)
+    readonly use: () => AnyAtom;
+}
+
+// @public
+interface ScopedAtomUse extends Blueprint.Target {
+    // (undocumented)
+    readonly target: () => FieldOf<this['Index'], 'Atom'>;
+}
+
+// @public
+const TypeId: unique symbol;
+
+// @public
+type TypeId = typeof TypeId;
+
+// @public
+const useAtom: <R, W>(atom: Atom.Writable<R, W>) => readonly [value: R, write: (value: W) => void];
+
+// @public
+const useAtomMount: <A>(atom: Atom.Atom<A>) => void;
+
+// @public
+const useAtomRef: <A>(ref: Atom.Ref.ReadonlyRef<A>) => A;
+
+// @public
+const useAtomRefProp: {
+    <A, K extends keyof A>(prop: K): (ref: Atom.Ref.AtomRef<A>) => Atom.Ref.AtomRef<A[K]>;
+    <A, K extends keyof A>(ref: Atom.Ref.AtomRef<A>, prop: K): Atom.Ref.AtomRef<A[K]>;
+};
+
+// @public
+const useAtomRefPropValue: {
+    <A, K extends keyof A>(prop: K): (ref: Atom.Ref.AtomRef<A>) => A[K];
+    <A, K extends keyof A>(ref: Atom.Ref.AtomRef<A>, prop: K): A[K];
+};
+
+// @public
+const useAtomRefresh: <A>(atom: Atom.Atom<A>) => () => void;
+
+// @public
+const useAtomSet: <R, W>(atom: Atom.Writable<R, W>) => (value: W) => void;
+
+// @public
+const useAtomSetResult: <A, E, W>(atom: Atom.Writable<Atom.AsyncResult.Result<A, E>, W>) => (value: W) => Effect.Effect<A, E>;
+
+// @public
+const useAtomSuspense: {
+    <A, E>(options?: {
+        readonly suspendOnWaiting?: boolean | undefined;
+        readonly includeFailure?: boolean | undefined;
+    }): (atom: Atom.Atom<Atom.AsyncResult.Result<A, E>>) => Atom.AsyncResult.Success<A, E> | Atom.AsyncResult.Failure<A, E>;
+    <A, E>(atom: Atom.Atom<Atom.AsyncResult.Result<A, E>>, options?: {
+        readonly suspendOnWaiting?: boolean | undefined;
+        readonly includeFailure?: boolean | undefined;
+    }): Atom.AsyncResult.Success<A, E> | Atom.AsyncResult.Failure<A, E>;
+};
+
+// @public
+const useAtomUpdate: <R, W>(atom: Atom.Writable<R, W>) => (f: (previous: R) => W) => void;
+
+// @public
+const useAtomValue: {
+    <A>(atom: Atom.Atom<A>): A;
+    <A, B>(atom: Atom.Atom<A>, f: (_: A) => B): B;
+    <A, B>(f: (_: A) => B): (atom: Atom.Atom<A>) => B;
+};
+
+// @public
+function useRegistry(): Atom.Registry.Registry;
 
 // (No @packageDocumentation comment for this package)
 

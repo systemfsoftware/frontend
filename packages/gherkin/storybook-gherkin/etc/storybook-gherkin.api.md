@@ -5,7 +5,7 @@
 ```ts
 
 import { Assertion } from 'vitest';
-import { Canvas as Canvas_2 } from 'storybook/internal/csf';
+import { Canvas as Canvas$1 } from 'storybook/internal/csf';
 import { Context } from 'effect';
 import { Effect } from 'effect';
 import { Meta } from 'storybook/internal/csf';
@@ -16,7 +16,7 @@ import { screen as screen_2 } from 'storybook/test';
 import { Simplify } from 'type-fest';
 import { UnionToIntersection } from 'type-fest';
 import { UserEventObject } from 'storybook/test';
-import { YieldableError } from 'effect/Cause';
+import type { YieldableError } from 'effect/Cause';
 
 // @public (undocumented)
 export const And: ContinuationStepCtor;
@@ -54,7 +54,7 @@ const BackgroundNotGiven_base: Schema.Class<BackgroundNotGiven, Schema.TaggedStr
 export const But: ContinuationStepCtor;
 
 // @public (undocumented)
-export type Canvas = Canvas_2;
+export type Canvas = Canvas$1;
 
 // @public (undocumented)
 export type CapsOf<THoles extends readonly Hole[]> = THoles extends readonly [] ? {} : Simplify<UnionToIntersection<{ [K in keyof THoles]: THoles[K] extends Capture<infer N, infer A> ? { [P in N]: A; } : {}; }[number]>>;
@@ -406,7 +406,7 @@ export type PhaseTransition<K, S extends SequenceState> = [K] extends [never] ? 
 export type RealExpect = <A = unknown>(actual: A, message?: string) => object;
 
 // @public (undocumented)
-interface Report_2<Result = unknown> {
+export interface Report<Result = unknown> {
     // (undocumented)
     readonly result: Result;
     // (undocumented)
@@ -416,14 +416,13 @@ interface Report_2<Result = unknown> {
     // (undocumented)
     readonly version?: number;
 }
-export { Report_2 as Report }
 
 // @public (undocumented)
 export interface ReportingAPI {
     // (undocumented)
-    readonly addReport: (report: Report_2) => void;
+    readonly addReport: (report: Report) => void;
     // (undocumented)
-    readonly reports: Report_2[];
+    readonly reports: Report[];
 }
 
 // @public (undocumented)
@@ -635,13 +634,14 @@ export interface WhenContext {
 }
 
 // @public (undocumented)
-export interface Witness {
+interface Witness {
     // (undocumented)
     readonly [witnessTag]: string;
 }
 
 // @public (undocumented)
-export const Witness: WitnessHelpers;
+const Witness: WitnessHelpers;
+export type { Witness }
 
 // @public (undocumented)
 export type WitnessAssertion<T> = { readonly [K in keyof Assertion<Promise<void>, T>]: WitnessMember<Assertion<Promise<void>, T>[K]>; };

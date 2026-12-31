@@ -1,5 +1,6 @@
 {
   "extends": "@systemfsoftware/tsconfig/tsc/dom/library-monorepo",
+  "include": ["raw"],
   "compilerOptions": {
     "customConditions": []
   }

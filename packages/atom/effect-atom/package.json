@@ -34,8 +34,8 @@
     "dist"
   ],
   "scripts": {
-    "clean": "rimraf dist",
-    "build": "tsdown -l warn && pnpm dts:check && pnpm api:check",
+    "clean": "rimraf dist raw",
+    "build": "tsdown -l warn && pnpm api:check && pnpm dts:check",
     "typecheck": "tsc -b",
     "test": "vitest run --passWithNoTests",
     "test:watch": "vitest",
@@ -45,8 +45,8 @@
     "attw": "attw --pack .",
     "mutation": "stryker run",
     "dts:check": "tsc --noEmit -p tsconfig.dts.json",
-    "api:check": "api-extractor-quiet run",
-    "api:update": "api-extractor run --local"
+    "api:check": "api-extractor check --declarations raw --tsconfig tsconfig.api.json",
+    "api:update": "api-extractor update --declarations raw --tsconfig tsconfig.api.json"
   },
   "dependencies": {
     "@systemfsoftware/effect-cell-types": "^12.1.4"
@@ -55,7 +55,7 @@
     "effect": "catalog:peers"
   },
   "devDependencies": {
-    "@microsoft/api-extractor": "catalog:",
+    "@systemfsoftware/api-extractor": "catalog:",
     "@systemfsoftware/arethetypeswrong-cli": "^4.2.0",
     "@systemfsoftware/conformance-spec": "^1.1.4",
     "@systemfsoftware/differential-spec": "^1.1.4",
