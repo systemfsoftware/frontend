@@ -20,10 +20,10 @@ catalog:
   "@effect/sql-d1": 4.2.2
   "@effect/sql-sqlite-do": 4.2.2
   "@effect/tsgo": 0.80.0
-  "@microsoft/api-extractor": 7.61.2
   "@rolldown/plugin-babel": 0.3.2
   "@storybook/addon-vitest": 11.1.0
   "@storybook/react-vite": 11.1.0
+  "@systemfsoftware/api-extractor": 1.0.0-beta.2
   "@tanstack/react-router": 1.172.1
   "@tanstack/react-start": 1.170.3
   "@tanstack/router-cli": 1.168.4

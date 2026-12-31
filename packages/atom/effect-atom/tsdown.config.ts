@@ -24,18 +24,33 @@ const injectTypes = (exports: Record<string, ExportEntry>): Record<string, Expor
   return exports
 }
 
-export default defineConfig({
-  ...quietBuild,
-  entry: {
-    mod: './src/mod.ts',
+export default defineConfig([
+  {
+    ...quietBuild,
+    entry: {
+      mod: './src/mod.ts',
+    },
+    format: 'esm',
+    dts: false,
+    exports: {
+      devExports: '@systemfsoftware/source',
+      customExports: injectTypes,
+    },
+    outExtensions: () => ({ js: '.mjs' }),
+    deps: { onlyBundle: false },
+    tsconfig: './tsconfig.build.json',
   },
-  format: 'esm',
-  dts: true,
-  exports: {
-    devExports: '@systemfsoftware/source',
-    customExports: injectTypes,
+  {
+    ...quietBuild,
+    entry: {
+      mod: './src/mod.ts',
+    },
+    format: 'esm',
+    dts: { dtsOnly: true },
+    outDir: 'raw',
+    exports: false,
+    outExtensions: () => ({ dts: '.d.ts' }),
+    deps: { onlyBundle: false },
+    tsconfig: './tsconfig.build.json',
   },
-  outExtensions: () => ({ js: '.mjs', dts: '.d.ts' }),
-  deps: { onlyBundle: false },
-  tsconfig: './tsconfig.build.json',
-})
+])

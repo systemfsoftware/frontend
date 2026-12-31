@@ -37,12 +37,11 @@
         "tsconfig.*.json",
         "package.json",
         "tsdown.config.*",
-        "api-extractor.json",
-        "api-extractor.*.json",
         "etc/*.api.md"
       ],
       "outputs": [
-        "dist/**"
+        "dist/**",
+        "raw/**"
       ],
       "dependsOn": [
         "^build"
