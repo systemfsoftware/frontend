@@ -7,6 +7,12 @@
   dir: packages/atom/effect-atom-react
   intents:
     - quiet-lions-bump
+"@systemfsoftware/effect-atom-react@4.0.0":
+  dir: packages/atom/effect-atom-react
+  intents:
+    - great-forks-drum
+    - require-node-26
+    - wide-wolves-peel
 "@systemfsoftware/effect-atom@8.0.2":
   dir: packages/atom/effect-atom
   intents:
@@ -21,6 +27,12 @@
   intents:
     - calm-names-print
     - quiet-lions-bump
+"@systemfsoftware/effect-atom@9.0.0":
+  dir: packages/atom/effect-atom
+  intents:
+    - great-forks-drum
+    - honest-plums-cough
+    - require-node-26
 "@systemfsoftware/oxlint-config-frontend@0.1.4":
   dir: packages/oxlint-presets/oxlint-config-frontend
   intents:
@@ -29,6 +41,11 @@
   dir: packages/oxlint-presets/oxlint-config-frontend
   intents:
     - quiet-lions-bump
+"@systemfsoftware/oxlint-config-frontend@1.0.0":
+  dir: packages/oxlint-presets/oxlint-config-frontend
+  intents:
+    - no-complexity-limit
+    - require-node-26
 "@systemfsoftware/storybook-gherkin@7.0.1":
   dir: packages/gherkin/storybook-gherkin
   intents:
@@ -37,3 +54,10 @@
   dir: packages/gherkin/storybook-gherkin
   intents:
     - quiet-lions-bump
+"@systemfsoftware/storybook-gherkin@8.0.0":
+  dir: packages/gherkin/storybook-gherkin
+  intents:
+    - great-forks-drum
+    - new-bees-stare
+    - quick-insects-happen
+    - require-node-26

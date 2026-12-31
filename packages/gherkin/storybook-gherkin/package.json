@@ -4,7 +4,7 @@
     "node": ">=26.0.0"
   },
   "license": "Apache-2.0",
-  "version": "7.0.2",
+  "version": "8.0.0",
   "author": "TODO <todo@example.com>",
   "repository": {
     "type": "git",
@@ -69,9 +69,9 @@
   },
   "devDependencies": {
     "@effect/platform-node": "catalog:",
-    "@systemfsoftware/api-extractor": "catalog:",
     "@storybook/addon-vitest": "catalog:",
     "@storybook/react-vite": "catalog:",
+    "@systemfsoftware/api-extractor": "catalog:",
     "@systemfsoftware/arethetypeswrong-cli": "^4.2.0",
     "@systemfsoftware/conformance-spec": "^1.1.4",
     "@systemfsoftware/effect-gherkin-spec": "^8.1.4",
