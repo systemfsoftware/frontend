@@ -1,5 +1,15 @@
 # @systemfsoftware/oxlint-config-frontend
 
+## 1.0.0
+
+### Major Changes
+
+- Require Node.js 26 or later. The packages now declare `engines.node` as `>=26.0.0`, the line the workspace tests on.
+
+### Minor Changes
+
+- Set `complexity` to off in the frontend lint preset so function branching is not limited, while every other rule stays in force.
+
 ## 0.1.5
 
 ### Patch Changes

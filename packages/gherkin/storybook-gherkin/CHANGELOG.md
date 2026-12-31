@@ -1,5 +1,21 @@
 # @systemfsoftware/storybook-gherkin
 
+## 8.0.0
+
+### Major Changes
+
+- Require Node.js 26 or later. The packages now declare `engines.node` as `>=26.0.0`, the line the workspace tests on.
+
+### Minor Changes
+
+- Types that public scenario and witness signatures mention are now exported or written out in full in the API report, so the report no longer contains forgotten-export warnings.
+
+- Export the witness and sequence brand symbols the public types mention.
+
+### Patch Changes
+
+- Write the published declaration files and API reports with @systemfsoftware/api-extractor, from the raw declarations the bundler writes.
+
 ## 7.0.2
 
 ### Patch Changes

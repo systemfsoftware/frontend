@@ -1,5 +1,22 @@
 # @systemfsoftware/effect-atom-react
 
+## 4.0.0
+
+### Major Changes
+
+- Require Node.js 26 or later. The packages now declare `engines.node` as `>=26.0.0`, the line the workspace tests on.
+
+### Minor Changes
+
+- Export the scoped atom helper types the public API mentions.
+
+### Patch Changes
+
+- Write the published declaration files and API reports with @systemfsoftware/api-extractor, from the raw declarations the bundler writes.
+
+- Updated dependencies:
+  - @systemfsoftware/effect-atom@9.0.0
+
 ## 3.0.5
 
 ### Patch Changes

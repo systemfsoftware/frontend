@@ -4,7 +4,7 @@
     "node": ">=26.0.0"
   },
   "license": "Apache-2.0",
-  "version": "3.0.5",
+  "version": "4.0.0",
   "author": "TODO <todo@example.com>",
   "repository": {
     "type": "git",

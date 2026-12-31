@@ -1,5 +1,19 @@
 # @systemfsoftware/effect-atom
 
+## 9.0.0
+
+### Major Changes
+
+- Require Node.js 26 or later. The packages now declare `engines.node` as `>=26.0.0`, the line the workspace tests on.
+
+### Minor Changes
+
+- Export every type the public API mentions, read the registry implementation through its public engine interface, and keep one shared top type.
+
+### Patch Changes
+
+- Write the published declaration files and API reports with @systemfsoftware/api-extractor, from the raw declarations the bundler writes.
+
 ## 8.0.4
 
 ### Patch Changes
