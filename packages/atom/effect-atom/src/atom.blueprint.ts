@@ -1605,14 +1605,14 @@ function readResultFn<Arg, A, E, R0>(
     get: FnContext,
   ) => Effect.Effect<A, E, Scope.Scope | Current | R0> | Stream.Stream<A, E, Current | R0>,
   initialValue: AsyncResult.Result<A, E>,
-  fibersAtom: Atom<Set<Fiber.Fiber<A, E>>> | undefined,
+  fibers: Set<Fiber.Fiber<A, E>> | undefined,
   services?: Context.Context<never>,
 ): AsyncResult.Result<A, E | Cause.NoSuchElementError> {
   const [counter, arg] = get.get(argAtom)
   if (counter === 0) {
     return initialValue
   }
-  return readResultFnCalled(get, arg, f, initialValue, resultFnFibers(get, fibersAtom), services)
+  return readResultFnCalled(get, arg, f, initialValue, fibers, services)
 }
 
 function resultFnFibers<A, E>(
@@ -1677,11 +1677,23 @@ function joinResultFnFibers<A, E, R0>(
     Effect.forkDetach(value, { startImmediately: true }),
     (fiber) => {
       fibers.add(fiber)
+      const running = [...fibers]
       fiber.addObserver(() => fibers.delete(fiber))
-      return Effect.map(Fiber.joinAll(fibers), (arr) => Option.getOrThrow(Arr.head(arr)))
+      return Effect.map(Fiber.joinAll(running), (arr) => Option.getOrThrow(Arr.head(arr)))
     },
   )
 }
+
+function stopResultFnFibers<A, E>(
+  registry: Registry.Registry,
+  fibersAtom: Atom<Set<Fiber.Fiber<A, E>>> | undefined,
+): void {
+  if (fibersAtom !== undefined) {
+    Registry.refresh(registry, fibersAtom)
+  }
+}
+
+const isStopSignal = (arg: unknown): arg is Reset | Interrupt => arg === Reset || arg === Interrupt
 
 function writeResultFnArg<Arg, A, E>(
   ctx: WriteContext<AsyncResult.Result<A, E | Cause.NoSuchElementError>>,
@@ -2938,8 +2950,9 @@ function makeResultFn<Arg, E, A, R0 = never>(
     get: AtomContext,
     services?: Context.Context<never>,
   ): AsyncResult.Result<A, E | Cause.NoSuchElementError> {
+    const fibers = resultFnFibers(get, fibersAtom)
     get.isFn = true
-    return readResultFn(get, argAtom, f, initialValue, fibersAtom, services)
+    return readResultFn(get, argAtom, f, initialValue, fibers, services)
   }
   function write(
     ctx: WriteContext<AsyncResult.Result<A, E | Cause.NoSuchElementError>>,
@@ -2948,6 +2961,9 @@ function makeResultFn<Arg, E, A, R0 = never>(
     batch(ctx.registry, () => {
       writeResultFnArg(ctx, argAtom, arg)
       ctx.refreshSelf()
+      if (isStopSignal(arg)) {
+        stopResultFnFibers(ctx.registry, fibersAtom)
+      }
     })
   }
   return [read, write, argAtom] as const
