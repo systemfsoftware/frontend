@@ -33,6 +33,10 @@
     - great-forks-drum
     - honest-plums-cough
     - require-node-26
+"@systemfsoftware/effect-atom@9.0.1":
+  dir: packages/atom/effect-atom
+  intents:
+    - patient-runs-finish
 "@systemfsoftware/oxlint-config-frontend@0.1.4":
   dir: packages/oxlint-presets/oxlint-config-frontend
   intents:
